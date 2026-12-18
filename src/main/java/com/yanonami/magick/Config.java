@@ -37,8 +37,13 @@ public class Config
             .comment("A list of items to log on common setup.")
             .defineListAllowEmpty("items", List.of("minecraft:iron_ingot"), Config::validateItemName);
 
+    private static final ForgeConfigSpec.IntValue MANA_REGEN_PER_SECOND = BUILDER
+            .comment("How much mana a player regenerates per second (max mana is 200)")
+            .defineInRange("manaRegenPerSecond", 2, 0, 200);
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
+    public static int manaRegenPerSecond = 2;
     public static boolean logDirtBlock;
     public static int magicNumber;
     public static String magicNumberIntroduction;
@@ -52,6 +57,7 @@ public class Config
     @SubscribeEvent
     static void onLoad(final ModConfigEvent event)
     {
+        manaRegenPerSecond = MANA_REGEN_PER_SECOND.get();
         logDirtBlock = LOG_DIRT_BLOCK.get();
         magicNumber = MAGIC_NUMBER.get();
         magicNumberIntroduction = MAGIC_NUMBER_INTRODUCTION.get();

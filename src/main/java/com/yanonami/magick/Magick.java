@@ -1,9 +1,24 @@
 package com.yanonami.magick;
 
 import com.mojang.logging.LogUtils;
+import com.yanonami.magick.network.ModNetwork;
+import com.yanonami.magick.registry.ModBlockEntities;
+import com.yanonami.magick.registry.ModBlocks;
+import com.yanonami.magick.registry.ModItems;
+import com.yanonami.magick.registry.ModEffects;
+import com.yanonami.magick.registry.ModEntities;
+import com.yanonami.magick.registry.ModMenus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraftforge.common.brewing.BrewingRecipe;
+import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
+import net.minecraftforge.common.crafting.StrictNBTIngredient;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -74,6 +89,13 @@ public class Magick
         // Register the Deferred Register to the mod event bus so tabs get registered
         CREATIVE_MODE_TABS.register(modEventBus);
 
+        ModBlocks.register(modEventBus);
+        ModItems.register(modEventBus);
+        ModBlockEntities.register(modEventBus);
+        ModMenus.register(modEventBus);
+        ModEntities.register(modEventBus);
+        ModEffects.register(modEventBus);
+
         // Register ourselves for server and other game events we are interested in
         MinecraftForge.EVENT_BUS.register(this);
 
@@ -89,12 +111,24 @@ public class Magick
         // Some common setup code
         LOGGER.info("HELLO FROM COMMON SETUP");
 
+        event.enqueueWork(ModNetwork::register);
+        event.enqueueWork(Magick::registerBrewing);
+
         if (Config.logDirtBlock)
             LOGGER.info("DIRT BLOCK >> {}", ForgeRegistries.BLOCKS.getKey(Blocks.DIRT));
 
         LOGGER.info(Config.magicNumberIntroduction + Config.magicNumber);
 
         Config.items.forEach((item) -> LOGGER.info("ITEM >> {}", item.toString()));
+    }
+
+    /** Poção Estranha + lápis-lazúli no suporte de poções = Poção de Mana. */
+    private static void registerBrewing()
+    {
+        BrewingRecipeRegistry.addRecipe(new BrewingRecipe(
+                StrictNBTIngredient.of(PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.AWKWARD)),
+                Ingredient.of(Items.LAPIS_LAZULI),
+                new ItemStack(ModItems.MANA_POTION.get())));
     }
 
     // Add the example block item to the building blocks tab
