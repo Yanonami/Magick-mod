@@ -32,9 +32,15 @@ public final class BoxDrawer
     public static void box(PoseStack pose, VertexConsumer buffer, float x0, float y0, float z0, float x1, float y1, float z1,
                            TextureAtlasSprite sprite, float r, float g, float b, int light)
     {
+        box(pose, buffer, x0, y0, z0, x1, y1, z1, sprite.getU0(), sprite.getU1(), sprite.getV0(), sprite.getV1(), r, g, b, light);
+    }
+
+    /** Caixa com um pedaço (u0..u1, v0..v1) de uma textura qualquer em cada face. */
+    public static void box(PoseStack pose, VertexConsumer buffer, float x0, float y0, float z0, float x1, float y1, float z1,
+                           float u0, float u1, float v0, float v1, float r, float g, float b, int light)
+    {
         Matrix4f m = pose.last().pose();
         Matrix3f n = pose.last().normal();
-        float u0 = sprite.getU0(), u1 = sprite.getU1(), v0 = sprite.getV0(), v1 = sprite.getV1();
         // baixo, cima
         quad(buffer, m, n, 0, -1, 0, x0, y0, z1, x1, y0, z1, x1, y0, z0, x0, y0, z0, u0, u1, v0, v1, r, g, b, light);
         quad(buffer, m, n, 0, 1, 0, x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1, u0, u1, v0, v1, r, g, b, light);

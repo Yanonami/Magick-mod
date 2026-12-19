@@ -1,5 +1,9 @@
 package com.yanonami.magick.client;
 
+import com.yanonami.magick.registry.ModEntities;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import com.yanonami.magick.Magick;
 import com.yanonami.magick.item.ManaPotionItem;
 import com.yanonami.magick.item.SpellPageItem;
@@ -28,37 +32,33 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Tela do Compêndio Arcano: um livro aberto com abas na lateral. A primeira aba (Fundamentos)
- * explica os blocos e itens básicos; depois há uma aba por elemento, com uma página dupla por magia:
- * à esquerda a arte, o custo e a descrição; à direita os ingredientes do ritual na Mesa Arcana.
+ * Tela do Compêndio Arcano: um livro aberto que começa num sumário. Os temas (Blocos, Magias, Mobs)
+ * são post-its na borda direita e levam ao sumário de cada um; em Magias e Mobs, cada elemento é um
+ * capítulo com uma página sobre o elemento e links para as magias (arte, custo, ritual na Mesa Arcana)
+ * ou criaturas dele. A seta na borda esquerda (ou o botão direito, ou Backspace) volta para onde se estava.
  *
- * As abas de elemento são montadas a partir de {@link SpellRecipes}: toda magia nova com receita
+ * Os capítulos de magia são montados a partir de {@link SpellRecipes}: toda magia nova com receita
  * aparece aqui sozinha. Só falta a descrição no arquivo de idioma ("guide.magick.<id do item>").
  */
 public class GuideScreen extends Screen
 {
     private static final int W = 292, H = 184;
     private static final int PAGE_W = 128;
-    private static final int TAB_W = 26, TAB_H = 24;
-
     private static final int COVER = 0xFF4A2C1A, COVER_EDGE = 0xFF2A180C;
     private static final int PAPER = 0xFFF4EBD6, PAPER_SHADE = 0xFFE2D5B8;
     private static final int INK = 0xFF2B1D14, INK_SOFT = 0xFF6B5A48;
     private static final int SLOT = 0xFFC9B994, SLOT_EDGE = 0xFF8C7A5C;
 
-    private final List<Tab> tabs = new ArrayList<>();
-    private int tab;
     private int spread;
     private int left, top;
     private PageButton next, previous;
     private ItemStack hovered = ItemStack.EMPTY;
-
-    private record Tab(Component name, ItemStack icon, int color, List<Spread> spreads) {}
 
     /** Uma página dupla: o que vai à esquerda e o que vai à direita. */
     private interface Spread
@@ -67,6 +67,29 @@ public class GuideScreen extends Screen
 
         void right(GuiGraphics g, int x, int y, int mx, int my);
     }
+
+    /** O que está aberto: as páginas duplas que as setas folheiam, a cor da fita e o tema (post-it) a que pertence. */
+    private record View(List<Spread> spreads, int color, int topic) {}
+
+    /** Tema (post-it na borda direita): leva ao sumário dele. */
+    private record Topic(Component name, ItemStack icon, int color, View index) {}
+
+    /** Linha de sumário: ícone, nome e para onde leva. */
+    private record Link(ItemStack icon, Component name, int color, Runnable open) {}
+
+    /** Área clicável de um link desenhado neste quadro. */
+    private record Hit(int x0, int y0, int x1, int y1, Runnable open) {}
+
+    /** Onde se estava antes de seguir um link (para a seta de voltar). */
+    private record Place(View view, int spread) {}
+
+    /** Uma criatura do Compêndio, para agrupar por elemento. */
+    private record MobPage(SpellElement element, ItemStack egg, Component name, Spread spread) {}
+
+    private final List<Topic> topics = new ArrayList<>();
+    private final ArrayDeque<Place> history = new ArrayDeque<>();
+    private final List<Hit> hits = new ArrayList<>();
+    private View home, view;
 
     public static void open()
     {
@@ -81,9 +104,10 @@ public class GuideScreen extends Screen
     @Override
     protected void init()
     {
-        left = (width - W) / 2 + TAB_W / 2;
+        left = (width - W) / 2;
         top = (height - H) / 2;
-        buildTabs();
+        if (home == null)
+            buildBook();
         previous = addRenderableWidget(new PageButton(left + 14, top + H - 22, false, b -> turn(-1), true));
         next = addRenderableWidget(new PageButton(left + W - 37, top + H - 22, true, b -> turn(1), true));
         updateButtons();
@@ -91,28 +115,299 @@ public class GuideScreen extends Screen
 
     // ---------- conteúdo ----------
 
-    private void buildTabs()
+    private void buildBook()
     {
-        tabs.clear();
-        List<Spread> basics = new ArrayList<>();
-        basics.add(textAndRecipe("welcome", "spellbook", ModItems.SPELLBOOK.get().getDefaultInstance()));
-        basics.add(textAndRecipe("sorcery_table", "sorcery_table", ModItems.SORCERY_TABLE.get().getDefaultInstance()));
-        basics.add(textAndRecipe("arcane_table", "arcane_table", ModItems.ARCANE_TABLE.get().getDefaultInstance()));
-        basics.add(manaPotion());
-        tabs.add(new Tab(Component.translatable("guide.magick.tab.basics"), ModItems.ARCANE_TABLE.get().getDefaultInstance(),
-                0xD9A441, basics));
+        topics.clear();
 
+        // Blocos.
+        ItemStack sorcery = ModItems.SORCERY_TABLE.get().getDefaultInstance(), arcane = ModItems.ARCANE_TABLE.get().getDefaultInstance();
+        View blockPages = new View(List.of(textAndRecipe("sorcery_table", "sorcery_table", sorcery),
+                textAndRecipe("arcane_table", "arcane_table", arcane)), 0xD9A441, 0);
+        View blocks = new View(List.of(index("guide.magick.tab.blocks", "guide.magick.blocks.text", List.of(
+                new Link(sorcery, sorcery.getHoverName(), 0x8C6A4A, to(blockPages, 0)),
+                new Link(arcane, arcane.getHoverName(), 0xD9A441, to(blockPages, 1))))), 0xD9A441, 0);
+        topics.add(new Topic(Component.translatable("guide.magick.tab.blocks"), arcane, 0xD9A441, blocks));
+
+        // Magias: o livro e a poção, e um capítulo por elemento (página do elemento com links para as magias dele).
+        ItemStack book = ModItems.SPELLBOOK.get().getDefaultInstance(), potion = ModItems.MANA_POTION.get().getDefaultInstance();
+        View basics = new View(List.of(textAndRecipe("welcome", "spellbook", book), manaPotion()), 0x6A7FD0, 1);
+        List<Link> spellLinks = new ArrayList<>();
+        spellLinks.add(new Link(book, book.getHoverName(), 0x6A7FD0, to(basics, 0)));
+        spellLinks.add(new Link(potion, potion.getHoverName(), 0x6A7FD0, to(basics, 1)));
         for (SpellElement element : SpellElement.values())
         {
-            List<Spread> spells = new ArrayList<>();
-            for (SpellRecipes.Recipe recipe : SpellRecipes.all())
-                if (recipe.element() == element)
-                    spells.add(spell(recipe));
-            if (!spells.isEmpty())
-                tabs.add(new Tab(element.displayName(), SpellRecipes.all().stream()
-                        .filter(r -> r.element() == element).findFirst().orElseThrow().result(), element.glowColor(), spells));
+            List<SpellRecipes.Recipe> recipes = SpellRecipes.all().stream().filter(r -> r.element() == element).toList();
+            if (recipes.isEmpty())
+                continue;
+            ItemStack essence = ModItems.essence(element).getDefaultInstance();
+            List<Spread> pages = new ArrayList<>();
+            pages.add(essence(element));
+            recipes.forEach(r -> pages.add(spell(r)));
+            View spells = new View(pages, element.glowColor(), 1);
+            List<Link> links = new ArrayList<>();
+            links.add(new Link(essence, essence.getHoverName(), element.glowColor(), to(spells, 0)));
+            for (int i = 0; i < recipes.size(); i++)
+                links.add(new Link(recipes.get(i).result(), recipes.get(i).result().getHoverName(), element.glowColor(), to(spells, i + 1)));
+            View chapter = new View(List.of(elementPage(element, Component.translatable("guide.magick.tab.spells"), links)), element.glowColor(), 1);
+            spellLinks.add(new Link(recipes.get(0).result(), element.displayName(), element.glowColor(), to(chapter, 0)));
         }
-        tab = Mth.clamp(tab, 0, tabs.size() - 1);
+        View spellIndex = new View(List.of(index("guide.magick.tab.spells", "guide.magick.spells.text", spellLinks)), 0x6A7FD0, 1);
+        topics.add(new Topic(Component.translatable("guide.magick.tab.spells"), book, 0x6A7FD0, spellIndex));
+
+        // Mobs: um capítulo por elemento (página do elemento com links para as criaturas dele).
+        List<MobPage> mobs = new ArrayList<>();
+        mobs.add(mob(ModItems.SOUP_GOLEM_SPAWN_EGG.get().getDefaultInstance(), ModEntities.SOUP_GOLEM.get(), "soup_golem", SpellElement.FIRE));
+        mobs.add(mob(ModItems.PAN_SPIDER_SPAWN_EGG.get().getDefaultInstance(), ModEntities.PAN_SPIDER.get(), "pan_spider", SpellElement.FIRE, 62));
+        mobs.add(mob(ModItems.FURNACE_KNIGHT_SPAWN_EGG.get().getDefaultInstance(), ModEntities.FURNACE_KNIGHT.get(), "furnace_knight", SpellElement.FIRE, 38));
+        mobs.add(mob(ModItems.PALE_KRAKEN_SPAWN_EGG.get().getDefaultInstance(), ModEntities.PALE_KRAKEN.get(), "pale_kraken", SpellElement.WATER, 11, 90f, 22));
+        mobs.add(mob(ModItems.FROG_WANDERER_SPAWN_EGG.get().getDefaultInstance(), ModEntities.FROG_WANDERER.get(), "frog_wanderer", SpellElement.WATER, 52));
+        mobs.add(mob(ModItems.SHADOW_MAW_SPAWN_EGG.get().getDefaultInstance(), ModEntities.SHADOW_MAW.get(), "shadow_maw", SpellElement.DEATH, 44, 30f, 0));
+        mobs.add(mob(ModItems.SHADOW_ALPHA_SPAWN_EGG.get().getDefaultInstance(), ModEntities.SHADOW_ALPHA.get(), "shadow_alpha", SpellElement.DEATH, 26, 40f, 0));
+        mobs.add(mob(ModItems.INK_KNIGHT_SPAWN_EGG.get().getDefaultInstance(), ModEntities.INK_KNIGHT.get(), "ink_knight", SpellElement.DEATH, 34));
+        mobs.add(mob(ModItems.CARNIVOROUS_DRYAD_SPAWN_EGG.get().getDefaultInstance(), ModEntities.CARNIVOROUS_DRYAD.get(), "carnivorous_dryad", SpellElement.NATURE, 38));
+        mobs.add(mob(ModItems.GROVE_KNIGHT_SPAWN_EGG.get().getDefaultInstance(), ModEntities.GROVE_KNIGHT.get(), "grove_knight", SpellElement.NATURE, 24, 35f, 0));
+        mobs.add(mob(ModItems.TOME_GOLEM_SPAWN_EGG.get().getDefaultInstance(), ModEntities.TOME_GOLEM.get(), "tome_golem", SpellElement.GRAVITY, 27, 20f, 0));
+        mobs.add(mob(ModItems.BLADE_PENITENT_SPAWN_EGG.get().getDefaultInstance(), ModEntities.BLADE_PENITENT.get(), "blade_penitent", SpellElement.GRAVITY, 30));
+        mobs.add(mob(ModItems.CANINE_SISTER_SPAWN_EGG.get().getDefaultInstance(), ModEntities.CANINE_SISTER.get(), "canine_sister", SpellElement.LIGHT, 40));
+        mobs.add(mob(ModItems.WANDERING_LANTERN_SPAWN_EGG.get().getDefaultInstance(), ModEntities.WANDERING_LANTERN.get(), "wandering_lantern", SpellElement.LIGHT, 62));
+        mobs.add(mob(ModItems.STILT_REAPER_SPAWN_EGG.get().getDefaultInstance(), ModEntities.STILT_REAPER.get(), "stilt_reaper", SpellElement.AIR, 22));
+        mobs.add(mob(ModItems.APPLE_JESTER_SPAWN_EGG.get().getDefaultInstance(), ModEntities.APPLE_JESTER.get(), "apple_jester", SpellElement.AIR, 50));
+        mobs.add(mob(ModItems.FROST_CAT_SPAWN_EGG.get().getDefaultInstance(), ModEntities.FROST_CAT.get(), "frost_cat", SpellElement.ICE, 40, 40f, 0));
+        mobs.add(mob(ModItems.THUNDER_BARD_SPAWN_EGG.get().getDefaultInstance(), ModEntities.THUNDER_BARD.get(), "thunder_bard", SpellElement.LIGHTNING, 28, 20f, 0));
+        List<Link> mobLinks = new ArrayList<>();
+        for (SpellElement element : SpellElement.values())
+        {
+            List<MobPage> found = mobs.stream().filter(m -> m.element() == element).toList();
+            if (found.isEmpty())
+                continue;
+            View pages = new View(found.stream().map(MobPage::spread).toList(), element.glowColor(), 2);
+            List<Link> links = new ArrayList<>();
+            for (int i = 0; i < found.size(); i++)
+                links.add(new Link(found.get(i).egg(), found.get(i).name(), element.glowColor(), to(pages, i)));
+            View chapter = new View(List.of(elementPage(element, Component.translatable("guide.magick.tab.creatures"), links)), element.glowColor(), 2);
+            mobLinks.add(new Link(ModItems.essence(element).getDefaultInstance(), element.displayName(), element.glowColor(), to(chapter, 0)));
+        }
+        ItemStack egg = ModItems.SOUP_GOLEM_SPAWN_EGG.get().getDefaultInstance();
+        View mobIndex = new View(List.of(index("guide.magick.tab.mobs", "guide.magick.mobs.text", mobLinks)), 0xC06A3A, 2);
+        topics.add(new Topic(Component.translatable("guide.magick.tab.mobs"), egg, 0xC06A3A, mobIndex));
+
+        // Início: o sumário com os temas.
+        List<Link> contents = new ArrayList<>();
+        for (int i = 0; i < topics.size(); i++)
+        {
+            int topic = i;
+            contents.add(new Link(topics.get(i).icon(), topics.get(i).name(), topics.get(i).color(), () -> openTopic(topic)));
+        }
+        home = new View(List.of(index("item.magick.arcane_compendium", "guide.magick.home.text", contents)), 0x6A7FD0, -1);
+        view = home;
+        spread = 0;
+    }
+
+    /** Ação de um link: abre a página dupla {@code page} da vista, lembrando de onde veio. */
+    private Runnable to(View target, int page)
+    {
+        return () -> {
+            history.push(new Place(view, spread));
+            view = target;
+            spread = page;
+            updateButtons();
+        };
+    }
+
+    private void openTopic(int topic)
+    {
+        history.clear();
+        history.push(new Place(home, 0));
+        view = topics.get(topic).index();
+        spread = 0;
+        updateButtons();
+    }
+
+    private void back()
+    {
+        if (history.isEmpty())
+            return;
+        Place place = history.pop();
+        view = place.view();
+        spread = place.spread();
+        updateButtons();
+    }
+
+    private MobPage mob(ItemStack egg, EntityType<? extends LivingEntity> type, String key, SpellElement element)
+    {
+        return new MobPage(element, egg, type.getDescription(), creature(type, key, element));
+    }
+
+    private MobPage mob(ItemStack egg, EntityType<? extends LivingEntity> type, String key, SpellElement element, int size)
+    {
+        return new MobPage(element, egg, type.getDescription(), creature(type, key, element, size));
+    }
+
+    private MobPage mob(ItemStack egg, EntityType<? extends LivingEntity> type, String key, SpellElement element, int size, float yaw, int lift)
+    {
+        return new MobPage(element, egg, type.getDescription(), creature(type, key, element, size, yaw, lift));
+    }
+
+    /** Sumário: título e texto à esquerda; à direita, a lista de links. */
+    private Spread index(String titleKey, String textKey, List<Link> links)
+    {
+        return new Spread()
+        {
+            @Override
+            public void left(GuiGraphics g, int x, int y, int mx, int my)
+            {
+                header(g, Component.translatable(titleKey), x, y);
+                g.drawWordWrap(font, Component.translatable(textKey), x, y + 22, PAGE_W, INK);
+            }
+
+            @Override
+            public void right(GuiGraphics g, int x, int y, int mx, int my)
+            {
+                header(g, Component.translatable("guide.magick.contents"), x, y);
+                links(g, links, x, y + 20, mx, my);
+            }
+        };
+    }
+
+    /** Página de um elemento: o que ele é à esquerda; à direita, links para as magias ou criaturas dele. */
+    private Spread elementPage(SpellElement element, Component listTitle, List<Link> links)
+    {
+        ItemStack essence = ModItems.essence(element).getDefaultInstance();
+        return new Spread()
+        {
+            @Override
+            public void left(GuiGraphics g, int x, int y, int mx, int my)
+            {
+                drawItem(g, essence, x, y - 2, mx, my);
+                g.drawString(font, element.displayName().copy().withStyle(ChatFormatting.BOLD), x + 20, y + 3, darken(element.glowColor()), false);
+                g.fill(x, y + 17, x + PAGE_W, y + 18, 0xFF000000 | element.glowColor());
+                g.drawWordWrap(font, Component.translatable("guide.magick.element." + element.name().toLowerCase(Locale.ROOT)), x, y + 24, PAGE_W, INK);
+            }
+
+            @Override
+            public void right(GuiGraphics g, int x, int y, int mx, int my)
+            {
+                header(g, listTitle, x, y);
+                links(g, links, x, y + 20, mx, my);
+            }
+        };
+    }
+
+    /** Lista de links no estilo de sumário: ícone, nome, pontilhado e número; o nome muda de cor com o mouse em cima. */
+    private void links(GuiGraphics g, List<Link> links, int x, int y, int mx, int my)
+    {
+        for (int i = 0; i < links.size(); i++)
+        {
+            Link link = links.get(i);
+            int ry = y + i * 12;
+            boolean over = mx >= x && mx < x + PAGE_W && my >= ry && my < ry + 12;
+            int color = over ? darken(link.color()) : INK;
+            String number = String.valueOf(i + 1);
+            String name = font.plainSubstrByWidth(link.name().getString(), PAGE_W - 22 - font.width(number));
+            smallItem(g, link.icon(), x, ry);
+            g.drawString(font, name, x + 15, ry + 2, color, false);
+            int dotsEnd = x + PAGE_W - font.width(number) - 2;
+            for (int d = x + 17 + font.width(name); d < dotsEnd; d += 3)
+                g.fill(d, ry + 9, d + 1, ry + 10, over ? color : INK_SOFT);
+            g.drawString(font, number, x + PAGE_W - font.width(number), ry + 2, color, false);
+            if (over)
+                g.fill(x + 15, ry + 11, x + 15 + font.width(name), ry + 12, color);
+            hits.add(new Hit(x, ry, x + PAGE_W, ry + 12, link.open()));
+        }
+    }
+
+    /** Primeira página de cada elemento: o item do elemento (pedido em todo ritual dele) e a receita. */
+    private Spread essence(SpellElement element)
+    {
+        ItemStack item = ModItems.essence(element).getDefaultInstance();
+        return new Spread()
+        {
+            @Override
+            public void left(GuiGraphics g, int x, int y, int mx, int my)
+            {
+                drawItem(g, item, x, y - 2, mx, my);
+                g.drawString(font, item.getHoverName().copy().withStyle(ChatFormatting.BOLD), x + 20, y + 3,
+                        darken(element.glowColor()), false);
+                g.drawWordWrap(font, Component.translatable("guide.magick.essence.text", item.getHoverName(), element.displayName()),
+                        x, y + 22, PAGE_W, INK);
+            }
+
+            @Override
+            public void right(GuiGraphics g, int x, int y, int mx, int my)
+            {
+                header(g, Component.translatable("guide.magick.crafting"), x, y);
+                craftingGrid(g, ForgeRegistries.ITEMS.getKey(item.getItem()), x + 10, y + 26, mx, my);
+            }
+        };
+    }
+
+    /** Página de criatura: nome, modelo 3D (segue o mouse) e onde vive à esquerda; comportamento à direita. */
+    private Spread creature(EntityType<? extends LivingEntity> type, String key, SpellElement element)
+    {
+        return creature(type, key, element, 70, 0f, 0);
+    }
+
+    private Spread creature(EntityType<? extends LivingEntity> type, String key, SpellElement element, int size)
+    {
+        return creature(type, key, element, size, 0f, 0);
+    }
+
+    /**
+     * Igual, com o tamanho do modelo na página (para as criaturas grandes caberem no quadro), um giro
+     * extra (em graus; 90 mostra de perfil as criaturas compridas) e quanto subir o modelo no quadro.
+     */
+    private Spread creature(EntityType<? extends LivingEntity> type, String key, SpellElement element, int size, float yaw, int lift)
+    {
+        return new Spread()
+        {
+            private LivingEntity preview;
+
+            @Override
+            public void left(GuiGraphics g, int x, int y, int mx, int my)
+            {
+                g.drawString(font, type.getDescription().copy().withStyle(ChatFormatting.BOLD), x, y, darken(element.glowColor()), false);
+                g.drawString(font, Component.translatable("tooltip.magick.element", element.displayName()), x, y + 11, INK_SOFT, false);
+                if (preview == null && minecraft != null && minecraft.level != null)
+                {
+                    preview = type.create(minecraft.level);
+                    if (preview instanceof com.yanonami.magick.entity.PaleKrakenEntity kraken)
+                        kraken.setGuidePreview();
+                }
+                int cx = x + PAGE_W / 2, cy = y + 104 - lift;
+                g.fill(x + 14, y + 26, x + PAGE_W - 14, y + 110, 0x22000000 | (element.paperColor() & 0xFFFFFF));
+                if (preview != null)
+                    renderFollowingMouse(g, cx, cy, size, cx - mx, cy - 50 - my, yaw, preview);
+                g.drawWordWrap(font, Component.translatable("guide.magick." + key + ".where"), x, y + 116, PAGE_W, INK_SOFT);
+            }
+
+            @Override
+            public void right(GuiGraphics g, int x, int y, int mx, int my)
+            {
+                header(g, Component.translatable("guide.magick.behavior"), x, y);
+                g.drawWordWrap(font, Component.translatable("guide.magick." + key + ".text"), x, y + 22, PAGE_W, INK);
+            }
+        };
+    }
+
+    /** Como o InventoryScreen.renderEntityInInventoryFollowsMouse, com um giro extra do corpo. */
+    private static void renderFollowingMouse(GuiGraphics g, int x, int y, int scale, float dx, float dy, float yaw, LivingEntity entity)
+    {
+        float ax = (float) Math.atan(dx / 40f), ay = (float) Math.atan(dy / 40f);
+        org.joml.Quaternionf pose = new org.joml.Quaternionf().rotateZ(Mth.PI);
+        org.joml.Quaternionf camera = new org.joml.Quaternionf().rotateX(ay * 20f * Mth.DEG_TO_RAD);
+        pose.mul(camera);
+        float bodyRot = entity.yBodyRot, yRot = entity.getYRot(), xRot = entity.getXRot(), headO = entity.yHeadRotO, head = entity.yHeadRot;
+        entity.yBodyRot = 180f + ax * 20f + yaw;
+        entity.setYRot(180f + ax * 40f + yaw);
+        entity.setXRot(-ay * 20f);
+        entity.yHeadRot = entity.getYRot();
+        entity.yHeadRotO = entity.getYRot();
+        InventoryScreen.renderEntityInInventory(g, x, y, scale, pose, camera, entity);
+        entity.yBodyRot = bodyRot;
+        entity.setYRot(yRot);
+        entity.setXRot(xRot);
+        entity.yHeadRotO = headO;
+        entity.yHeadRot = head;
     }
 
     /** Página dos Fundamentos: título e texto à esquerda, receita de mesa de trabalho à direita. */
@@ -237,7 +532,7 @@ public class GuideScreen extends Screen
     {
         renderBackground(g);
         hovered = ItemStack.EMPTY;
-        drawTabs(g, mx, my);
+        hits.clear();
 
         // Capa e as duas folhas.
         g.fill(left - 4, top - 4, left + W + 4, top + H + 4, COVER_EDGE);
@@ -246,56 +541,109 @@ public class GuideScreen extends Screen
         g.fill(left + W / 2 + 1, top + 4, left + W - 4, top + H - 4, PAPER);
         g.fill(left + W / 2 - 4, top + 4, left + W / 2 - 1, top + H - 4, PAPER_SHADE);
         g.fill(left + W / 2 + 1, top + 4, left + W / 2 + 4, top + H - 4, PAPER_SHADE);
-        // Fita da cor da aba atual.
-        Tab current = tabs.get(tab);
-        g.fill(left + W / 2 - 1, top - 3, left + W / 2 + 1, top + H + 3, 0xFF000000 | current.color());
+        // Fita da cor do que está aberto.
+        g.fill(left + W / 2 - 1, top - 3, left + W / 2 + 1, top + H + 3, 0xFF000000 | view.color());
+        drawTabs(g, mx, my);
 
-        Spread s = current.spreads().get(spread);
+        Spread s = view.spreads().get(spread);
         s.left(g, left + 12, top + 12, mx, my);
         s.right(g, left + W / 2 + 8, top + 12, mx, my);
 
-        Component pageInfo = Component.literal((spread + 1) + " / " + current.spreads().size());
-        g.drawCenteredString(font, pageInfo, left + W / 2, top + H + 8, 0xFFFFFFFF);
+        if (view.spreads().size() > 1)
+        {
+            String pageInfo = (spread + 1) + " / " + view.spreads().size();
+            g.drawString(font, pageInfo, left + W * 3 / 4 - font.width(pageInfo) / 2, top + H - 17, INK_SOFT, false);
+        }
 
         super.render(g, mx, my, partialTick);
 
         if (!hovered.isEmpty())
             g.renderTooltip(font, hovered, mx, my);
-        else
-        {
-            int hoveredTab = tabAt(mx, my);
-            if (hoveredTab >= 0)
-                g.renderTooltip(font, tabs.get(hoveredTab).name(), mx, my);
-        }
+        else if (topicAt(mx, my) >= 0)
+            g.renderTooltip(font, topics.get(topicAt(mx, my)).name(), mx, my);
+        else if (overBack(mx, my))
+            g.renderTooltip(font, Component.translatable("guide.magick.back"), mx, my);
     }
+
+    // Post-its: os temas saem da folha direita (ponta de seta); a seta de voltar sai da folha esquerda.
+    private static final int TOPIC_H = 22, TOPIC_OUT = 20, BACK_H = 20, BACK_OUT = 18;
 
     private void drawTabs(GuiGraphics g, int mx, int my)
     {
-        for (int i = 0; i < tabs.size(); i++)
+        int hoveredTopic = topicAt(mx, my);
+        for (int i = 0; i < topics.size(); i++)
         {
-            Tab t = tabs.get(i);
-            boolean selected = i == tab;
-            int x = left - TAB_W - (selected ? 6 : 2), y = tabY(i);
-            g.fill(x, y, left, y + TAB_H, COVER_EDGE);
-            g.fill(x + 1, y + 1, left, y + TAB_H - 1, 0xFF000000 | (selected ? t.color() : darken(t.color())));
-            g.renderItem(t.icon(), x + 5, y + 4);
+            Topic t = topics.get(i);
+            boolean open = i == view.topic();
+            int out = TOPIC_OUT + (open ? 5 : i == hoveredTopic ? 2 : 0);
+            int y = topicY(i);
+            ribbonSide(g, left + W - 9, left + W + out, y, TOPIC_H, true, open ? t.color() : darken(t.color()));
+            g.renderItem(t.icon(), left + W + out - 17, y + 3);
+        }
+        if (!history.isEmpty())
+        {
+            int out = BACK_OUT + (overBack(mx, my) ? 3 : 0), y = top + 12;
+            ribbonSide(g, left + 9, left - out, y, BACK_H, true, 0x6A7FD0);
+            // Seta branca apontando para a esquerda.
+            int ax = left - out + 3, ay = y + BACK_H / 2;
+            for (int i = 0; i < 5; i++)
+                g.fill(ax + i, ay - i, ax + i + 1, ay + i + 1, 0xFFFFFFFF);
+            g.fill(ax + 2, ay - 1, ax + 12, ay + 1, 0xFFFFFFFF);
         }
     }
 
-    private int tabY(int i)
+    /** Ícone de item a 3/4 do tamanho (12 px). */
+    private static void smallItem(GuiGraphics g, ItemStack stack, float x, float y)
     {
-        return top + 6 + i * (TAB_H + 3);
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(0.75f, 0.75f, 1f);
+        g.renderItem(stack, 0, 0);
+        g.pose().popPose();
     }
 
-    private int tabAt(double mx, double my)
+    /**
+     * Fita deitada: começa dentro da folha (em {@code inner}) e sai do livro até {@code outer}, com a
+     * ponta em seta ({@code pointed}) ou em rabo de andorinha. Contorno escuro, sombra onde entra na folha.
+     */
+    private void ribbonSide(GuiGraphics g, int inner, int outer, int y, int h, boolean pointed, int color)
     {
-        for (int i = 0; i < tabs.size(); i++)
+        int dir = outer > inner ? 1 : -1;
+        for (int pass = 0; pass < 2; pass++)
         {
-            int y = tabY(i);
-            if (mx >= left - TAB_W - 6 && mx < left && my >= y && my < y + TAB_H)
+            int inset = pass, fill = pass == 0 ? COVER_EDGE : 0xFF000000 | color;
+            for (int r = inset; r < h - inset; r++)
+            {
+                float d = Math.abs(r - (h - 1) / 2f);
+                int end = pointed ? outer + dir * (Math.round(h / 2f - d) - inset) : outer - dir * (Math.round((h / 2f - d) * 0.6f) + inset);
+                int a = Math.min(inner, end), b = Math.max(inner, end);
+                g.fill(a, y + r, b, y + r + 1, fill);
+            }
+        }
+        int edgeX = dir > 0 ? left + W - 4 : left + 4;
+        g.fill(Math.min(inner, outer), y + 1, Math.max(inner, outer), y + 2, 0x40FFFFFF);
+        g.fill(edgeX - (dir > 0 ? 1 : 0), y + 1, edgeX + (dir > 0 ? 0 : 1), y + h - 1, 0x60000000);
+    }
+
+    private int topicY(int i)
+    {
+        return top + 12 + i * (TOPIC_H + 4);
+    }
+
+    private int topicAt(double mx, double my)
+    {
+        for (int i = 0; i < topics.size(); i++)
+        {
+            int y = topicY(i);
+            if (mx >= left + W && mx < left + W + TOPIC_OUT + 16 && my >= y && my < y + TOPIC_H)
                 return i;
         }
         return -1;
+    }
+
+    private boolean overBack(double mx, double my)
+    {
+        return !history.isEmpty() && mx >= left - BACK_OUT - 12 && mx < left && my >= top + 12 && my < top + 12 + BACK_H;
     }
 
     private void header(GuiGraphics g, Component text, int x, int y)
@@ -364,16 +712,38 @@ public class GuideScreen extends Screen
     @Override
     public boolean mouseClicked(double mx, double my, int button)
     {
-        int clicked = tabAt(mx, my);
-        if (clicked >= 0 && clicked != tab)
+        if (button == 1 && !history.isEmpty())
         {
-            tab = clicked;
-            spread = 0;
-            updateButtons();
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1f));
+            back();
+            pageSound();
             return true;
         }
+        int topic = topicAt(mx, my);
+        if (topic >= 0)
+        {
+            openTopic(topic);
+            pageSound();
+            return true;
+        }
+        if (overBack(mx, my))
+        {
+            back();
+            pageSound();
+            return true;
+        }
+        for (Hit hit : List.copyOf(hits))
+            if (mx >= hit.x0() && mx < hit.x1() && my >= hit.y0() && my < hit.y1())
+            {
+                hit.open().run();
+                pageSound();
+                return true;
+            }
         return super.mouseClicked(mx, my, button);
+    }
+
+    private void pageSound()
+    {
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1f));
     }
 
     @Override
@@ -389,22 +759,26 @@ public class GuideScreen extends Screen
             turn(-1);
             return true;
         }
+        if (key == 259 && !history.isEmpty()) // backspace: voltar
+        {
+            back();
+            pageSound();
+            return true;
+        }
         return super.keyPressed(key, scan, modifiers);
     }
 
     private void turn(int direction)
     {
-        int count = tabs.get(tab).spreads().size();
-        spread = Mth.clamp(spread + direction, 0, count - 1);
+        spread = Mth.clamp(spread + direction, 0, view.spreads().size() - 1);
         updateButtons();
     }
 
     private void updateButtons()
     {
-        if (next == null)
+        if (next == null || view == null)
             return;
-        int count = tabs.get(tab).spreads().size();
         previous.visible = spread > 0;
-        next.visible = spread < count - 1;
+        next.visible = spread < view.spreads().size() - 1;
     }
 }

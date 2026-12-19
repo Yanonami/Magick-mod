@@ -25,6 +25,8 @@ public final class ModParticles
     public static final RegistryObject<MagicParticleType> EMBER = PARTICLES.register("ember", MagicParticleType::new);
     /** Floco de neve caindo devagar e girando (Gelo). */
     public static final RegistryObject<MagicParticleType> FROST = PARTICLES.register("frost", MagicParticleType::new);
+    public static final RegistryObject<MagicParticleType> DROPLET = PARTICLES.register("droplet", MagicParticleType::new);
+    public static final RegistryObject<MagicParticleType> BUBBLE = PARTICLES.register("bubble", MagicParticleType::new);
     /** Anel que cresce rápido e some (impactos e lançamentos). */
     public static final RegistryObject<MagicParticleType> SHOCKWAVE = PARTICLES.register("shockwave", MagicParticleType::new);
 

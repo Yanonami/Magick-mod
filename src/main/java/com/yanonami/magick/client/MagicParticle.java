@@ -27,7 +27,7 @@ public class MagicParticle extends TextureSheetParticle
 {
     public enum Kind
     {
-        SPARK(true), SHOCKWAVE(true), LEAF(false), ASH(false), DEBRIS(false), EMBER(true), FROST(false);
+        SPARK(true), SHOCKWAVE(true), LEAF(false), ASH(false), DEBRIS(false), EMBER(true), FROST(false), DROPLET(false), BUBBLE(false);
 
         final boolean glows;
 
@@ -125,6 +125,17 @@ public class MagicParticle extends TextureSheetParticle
                 size = 0.09f;
                 hasPhysics = true;
             }
+            case BUBBLE -> {
+                lifetime = 18 + random.nextInt(18);
+                friction = 0.9f;
+                size = 0.1f;
+            }
+            case DROPLET -> {
+                lifetime = 25 + random.nextInt(15);
+                friction = 0.98f;
+                size = 0.08f;
+                hasPhysics = true;
+            }
             default -> { // DEBRIS
                 lifetime = 25 + random.nextInt(20);
                 friction = 0.9f;
@@ -191,6 +202,25 @@ public class MagicParticle extends TextureSheetParticle
                 quadSize = baseSize * (1f - t * 0.7f);
                 alpha = random.nextInt(4) == 0 ? 0.5f : 1f - t * 0.5f;
                 setColor(baseR, Math.max(0.2f, baseG * (1f - t * 0.6f)), baseB * (1f - t)); // amarelo -> vermelho
+            }
+            case BUBBLE -> {
+                // Bolha subindo, balançando; no fim incha e estoura.
+                yd = Math.min(yd + 0.002, 0.04);
+                xd += Mth.sin(age * 0.4f + phase) * 0.003;
+                if (t > 0.85f)
+                {
+                    quadSize = baseSize * (1f + (t - 0.85f) * 4f);
+                    alpha = (1f - t) * 6.6f;
+                }
+                else
+                    alpha = 0.85f;
+            }
+            case DROPLET -> {
+                // Gota caindo e estourando ao tocar o chão.
+                yd -= 0.025;
+                if (onGround)
+                    remove();
+                alpha = t > 0.8f ? (1f - t) * 5f : 0.9f;
             }
             case FROST -> {
                 // Floco de neve caindo devagar, girando e derretendo no fim.

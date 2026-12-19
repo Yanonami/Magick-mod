@@ -25,6 +25,9 @@ public final class SpellFx
 
     public static MagicParticleOptions spark(SpellElement element, boolean core, float scale)
     {
+        // Água não solta faíscas: no lugar delas, bolhas.
+        if (element == SpellElement.WATER)
+            return MagicParticleOptions.of(ModParticles.BUBBLE.get(), core ? 0xEAF7FF : 0x9FD6FF, scale * 0.9f);
         return MagicParticleOptions.of(ModParticles.SPARK.get(), core ? element.coreColor() : element.glowColor(), scale);
     }
 
@@ -41,6 +44,11 @@ public final class SpellFx
             case GRAVITY -> MagicParticleOptions.of(ModParticles.DEBRIS.get(), 0x8C7FA6, scale);
             case FIRE -> MagicParticleOptions.of(ModParticles.EMBER.get(), 0xFF8A2A, scale);
             case ICE -> MagicParticleOptions.of(ModParticles.FROST.get(), 0xDDF4FF, scale);
+            case EARTH -> MagicParticleOptions.of(ModParticles.DEBRIS.get(), 0x8A6A45, scale);
+            case WATER -> MagicParticleOptions.of(ModParticles.DROPLET.get(), 0x5AA8FF, scale);
+            case LIGHTNING -> MagicParticleOptions.of(ModParticles.SPARK.get(), 0xFFF3A0, scale * 0.8f);
+            case AIR -> MagicParticleOptions.of(ModParticles.ASH.get(), 0xE6FFF8, scale);
+            case LIGHT -> MagicParticleOptions.of(ModParticles.SPARK.get(), 0xFFE07A, scale);
         };
     }
 
@@ -148,6 +156,16 @@ public final class SpellFx
     /** Raio elétrico em zigue-zague de "from" a "to", feito de faíscas. */
     public static void crackle(Level level, SpellElement element, Vec3 from, Vec3 to, RandomSource random)
     {
+        if (element == SpellElement.WATER)
+        {
+            // Na Água, no lugar do raio: uma fileira de bolhas.
+            for (int i = 0; i < 5; i++)
+            {
+                Vec3 q = from.lerp(to, random.nextDouble()).add(jitter(random, 0.1));
+                emit(level, spark(element, i % 2 == 0, 1.1f), q.x, q.y, q.z, 0, 0.02, 0);
+            }
+            return;
+        }
         int segments = 7;
         Vec3 step = to.subtract(from).scale(1.0 / segments);
         double wobble = step.length() * 0.6;

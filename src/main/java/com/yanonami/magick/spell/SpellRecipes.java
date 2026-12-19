@@ -12,7 +12,8 @@ import java.util.Optional;
 
 /**
  * Receitas da Mesa Arcana: cada uma é um conjunto de itens (sem ordem) que vira uma página de magia.
- * A mesa só cria a página quando tem exatamente esses itens, um de cada.
+ * A mesa só cria a página quando tem exatamente esses itens, um de cada. Toda receita leva
+ * também o item do elemento da magia (Carapaça Aquática, Brasa Eterna...), somado em withEssence.
  */
 public final class SpellRecipes
 {
@@ -27,6 +28,13 @@ public final class SpellRecipes
     private static List<Recipe> recipes;
 
     private SpellRecipes() {}
+
+    /** Receita de página: papel, bolsa de tinta e três itens próprios. */
+    private static Recipe page(net.minecraft.world.item.Item page, net.minecraft.world.item.Item a, net.minecraft.world.item.Item b, net.minecraft.world.item.Item c)
+    {
+        return new Recipe(List.of(Ingredient.of(Items.PAPER), Ingredient.of(Items.INK_SAC), Ingredient.of(a), Ingredient.of(b), Ingredient.of(c)),
+                new ItemStack(page));
+    }
 
     public static List<Recipe> all()
     {
@@ -72,9 +80,33 @@ public final class SpellRecipes
                             Ingredient.of(Items.PACKED_ICE),
                             Ingredient.of(Items.SNOWBALL),
                             Ingredient.of(Items.PRISMARINE_CRYSTALS)),
-                            new ItemStack(ModItems.ICE_PAGE.get())));
+                            new ItemStack(ModItems.ICE_PAGE.get())),
+                    // Terra
+                    page(ModItems.BOULDER_PAGE.get(), Items.COBBLESTONE, Items.FLINT, Items.CLAY_BALL),
+                    page(ModItems.SPIKES_PAGE.get(), Items.POINTED_DRIPSTONE, Items.CACTUS, Items.IRON_NUGGET),
+                    page(ModItems.AVALANCHE_PAGE.get(), Items.GRAVEL, Items.COARSE_DIRT, Items.GUNPOWDER),
+                    page(ModItems.WALL_PAGE.get(), Items.STONE_BRICKS, Items.BRICK, Items.IRON_INGOT),
+                    page(ModItems.FISTS_PAGE.get(), Items.COBBLED_DEEPSLATE, Items.LEATHER, Items.IRON_NUGGET),
+                    // Fogo, Água e Raio (segunda leva)
+                    page(ModItems.FLAME_STEPS_PAGE.get(), Items.RABBIT_FOOT, Items.BLAZE_ROD, Items.SUGAR),
+                    page(ModItems.WATER_BOLT_PAGE.get(), Items.PRISMARINE_SHARD, Items.GLASS_BOTTLE, Items.KELP),
+                    page(ModItems.WATER_BUBBLE_PAGE.get(), Items.GLASS, Items.SLIME_BALL, Items.PUFFERFISH),
+                    page(ModItems.LIGHTNING_PAGE.get(), Items.COPPER_INGOT, Items.LIGHTNING_ROD, Items.GLOWSTONE_DUST),
+                    // Ar e Luz
+                    page(ModItems.HURRICANE_PAGE.get(), Items.FEATHER, Items.PHANTOM_MEMBRANE, Items.STRING),
+                    page(ModItems.LIGHT_ARSENAL_PAGE.get(), Items.GOLD_INGOT, Items.IRON_SWORD, Items.GLOWSTONE_DUST))
+                    // Toda magia pede também o item do seu elemento (Carapaça Aquática, Brasa Eterna...).
+                    .stream().map(SpellRecipes::withEssence).toList();
         }
         return recipes;
+    }
+
+    /** A receita com o item do elemento da magia somado aos ingredientes. */
+    private static Recipe withEssence(Recipe recipe)
+    {
+        List<Ingredient> ingredients = new java.util.ArrayList<>(recipe.ingredients());
+        ingredients.add(Ingredient.of(ModItems.essence(recipe.element())));
+        return new Recipe(List.copyOf(ingredients), recipe.result());
     }
 
     /** A receita que usa exatamente estes itens (em qualquer ordem), se houver. */

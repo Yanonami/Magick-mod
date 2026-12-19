@@ -1,6 +1,7 @@
 package com.yanonami.magick.registry;
 
 import com.yanonami.magick.Magick;
+import com.yanonami.magick.item.EssenceItem;
 import com.yanonami.magick.item.GuideBookItem;
 import com.yanonami.magick.item.ManaPotionItem;
 import com.yanonami.magick.item.SpellPageItem;
@@ -8,7 +9,20 @@ import com.yanonami.magick.item.SpellbookItem;
 import com.yanonami.magick.spell.DecaySpell;
 import com.yanonami.magick.spell.FloraSpell;
 import com.yanonami.magick.spell.GravitySpell;
+import net.minecraftforge.common.ForgeSpawnEggItem;
 import com.yanonami.magick.spell.FireSpell;
+import com.yanonami.magick.spell.AvalancheSpell;
+import com.yanonami.magick.spell.BoulderSpell;
+import com.yanonami.magick.spell.EarthWallSpell;
+import com.yanonami.magick.spell.Spell;
+import com.yanonami.magick.spell.FlameStepsSpell;
+import com.yanonami.magick.spell.HurricaneSpell;
+import com.yanonami.magick.spell.LightArsenalSpell;
+import com.yanonami.magick.spell.LightningCrescentSpell;
+import com.yanonami.magick.spell.WaterBoltSpell;
+import com.yanonami.magick.spell.WaterBubbleSpell;
+import com.yanonami.magick.spell.StoneFistsSpell;
+import com.yanonami.magick.spell.StoneSpikesSpell;
 import com.yanonami.magick.spell.IceSpell;
 import com.yanonami.magick.spell.SpellElement;
 import net.minecraft.core.registries.Registries;
@@ -48,6 +62,105 @@ public final class ModItems
                     ResourceLocation.fromNamespaceAndPath(Magick.MODID, "textures/page/gravity_page.png"),
                     new GravitySpell(), SpellElement.GRAVITY));
 
+    // ---------- Terra ----------
+
+    public static final RegistryObject<Item> BOULDER_PAGE = earthPage("boulder_page", new BoulderSpell());
+    public static final RegistryObject<Item> SPIKES_PAGE = earthPage("spikes_page", new StoneSpikesSpell());
+    public static final RegistryObject<Item> AVALANCHE_PAGE = earthPage("avalanche_page", new AvalancheSpell());
+    public static final RegistryObject<Item> WALL_PAGE = earthPage("wall_page", new EarthWallSpell());
+    public static final RegistryObject<Item> FISTS_PAGE = earthPage("fists_page", new StoneFistsSpell());
+
+    private static RegistryObject<Item> earthPage(String id, Spell spell)
+    {
+        return page(id, spell, SpellElement.EARTH);
+    }
+
+    /** Página de magia com a arte em textures/page/<id>.png. */
+    private static RegistryObject<Item> page(String id, Spell spell, SpellElement element)
+    {
+        return ITEMS.register(id, () -> new SpellPageItem(new Item.Properties().stacksTo(16),
+                ResourceLocation.fromNamespaceAndPath(Magick.MODID, "textures/page/" + id + ".png"), spell, element));
+    }
+
+    // ---------- Fogo, Água e Raio (segunda leva) ----------
+
+    public static final RegistryObject<Item> FLAME_STEPS_PAGE = page("flame_steps_page", new FlameStepsSpell(), SpellElement.FIRE);
+    public static final RegistryObject<Item> WATER_BOLT_PAGE = page("water_bolt_page", new WaterBoltSpell(), SpellElement.WATER);
+    public static final RegistryObject<Item> WATER_BUBBLE_PAGE = page("water_bubble_page", new WaterBubbleSpell(), SpellElement.WATER);
+    public static final RegistryObject<Item> LIGHTNING_PAGE = page("lightning_page", new LightningCrescentSpell(), SpellElement.LIGHTNING);
+
+    // ---------- Ar e Luz ----------
+
+    public static final RegistryObject<Item> HURRICANE_PAGE = page("hurricane_page", new HurricaneSpell(), SpellElement.AIR);
+    public static final RegistryObject<Item> LIGHT_ARSENAL_PAGE = page("light_arsenal_page", new LightArsenalSpell(), SpellElement.LIGHT);
+
+    // ---------- Itens de elemento (um por elemento, pedido no ritual de toda magia dele) ----------
+
+    private static final java.util.Map<SpellElement, RegistryObject<Item>> ESSENCES = new java.util.EnumMap<>(SpellElement.class);
+
+    public static final RegistryObject<Item> CURSED_BONE = essence("cursed_bone", SpellElement.DEATH);
+    public static final RegistryObject<Item> LIVING_SEED = essence("living_seed", SpellElement.NATURE);
+    public static final RegistryObject<Item> VOID_CORE = essence("void_core", SpellElement.GRAVITY);
+    public static final RegistryObject<Item> ETERNAL_EMBER = essence("eternal_ember", SpellElement.FIRE);
+    public static final RegistryObject<Item> GLACIAL_CRYSTAL = essence("glacial_crystal", SpellElement.ICE);
+    public static final RegistryObject<Item> STONE_HEART = essence("stone_heart", SpellElement.EARTH);
+    public static final RegistryObject<Item> AQUATIC_CARAPACE = essence("aquatic_carapace", SpellElement.WATER);
+    public static final RegistryObject<Item> STORM_CRYSTAL = essence("storm_crystal", SpellElement.LIGHTNING);
+    public static final RegistryObject<Item> WIND_FEATHER = essence("wind_feather", SpellElement.AIR);
+    public static final RegistryObject<Item> SUN_SHARD = essence("sun_shard", SpellElement.LIGHT);
+
+    private static RegistryObject<Item> essence(String id, SpellElement element)
+    {
+        RegistryObject<Item> item = ITEMS.register(id, () -> new EssenceItem(new Item.Properties(), element));
+        ESSENCES.put(element, item);
+        return item;
+    }
+
+    /** O item do elemento. */
+    public static Item essence(SpellElement element)
+    {
+        return ESSENCES.get(element).get();
+    }
+
+    /** Ovo do Golem de Sopa. */
+    public static final RegistryObject<Item> SOUP_GOLEM_SPAWN_EGG = ITEMS.register("soup_golem_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.SOUP_GOLEM, 0x2E2E34, 0xD9622B, new Item.Properties()));
+    public static final RegistryObject<Item> PAN_SPIDER_SPAWN_EGG = ITEMS.register("pan_spider_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.PAN_SPIDER, 0x2A2A30, 0xF2C23A, new Item.Properties()));
+    public static final RegistryObject<Item> FURNACE_KNIGHT_SPAWN_EGG = ITEMS.register("furnace_knight_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.FURNACE_KNIGHT, 0x4A5868, 0xFF8A22, new Item.Properties()));
+    public static final RegistryObject<Item> PALE_KRAKEN_SPAWN_EGG = ITEMS.register("pale_kraken_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.PALE_KRAKEN, 0xC6D6DC, 0x5E7684, new Item.Properties()));
+    public static final RegistryObject<Item> FROG_WANDERER_SPAWN_EGG = ITEMS.register("frog_wanderer_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.FROG_WANDERER, 0x5E9A3A, 0xC8B898, new Item.Properties()));
+    public static final RegistryObject<Item> SHADOW_MAW_SPAWN_EGG = ITEMS.register("shadow_maw_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.SHADOW_MAW, 0x16181C, 0x3AF0C8, new Item.Properties()));
+    public static final RegistryObject<Item> SHADOW_ALPHA_SPAWN_EGG = ITEMS.register("shadow_alpha_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.SHADOW_ALPHA, 0x101216, 0x48E0FF, new Item.Properties()));
+    public static final RegistryObject<Item> INK_KNIGHT_SPAWN_EGG = ITEMS.register("ink_knight_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.INK_KNIGHT, 0x22304A, 0xD8D0C0, new Item.Properties()));
+    public static final RegistryObject<Item> CARNIVOROUS_DRYAD_SPAWN_EGG = ITEMS.register("carnivorous_dryad_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.CARNIVOROUS_DRYAD, 0x5A9A2E, 0xE0507A, new Item.Properties()));
+    public static final RegistryObject<Item> GROVE_KNIGHT_SPAWN_EGG = ITEMS.register("grove_knight_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.GROVE_KNIGHT, 0x4A3A2A, 0x7AA83A, new Item.Properties()));
+
+    public static final RegistryObject<Item> TOME_GOLEM_SPAWN_EGG = ITEMS.register("tome_golem_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.TOME_GOLEM, 0x6A2A22, 0xC060FF, new Item.Properties()));
+    public static final RegistryObject<Item> BLADE_PENITENT_SPAWN_EGG = ITEMS.register("blade_penitent_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.BLADE_PENITENT, 0x16121A, 0xA8241E, new Item.Properties()));
+    public static final RegistryObject<Item> CANINE_SISTER_SPAWN_EGG = ITEMS.register("canine_sister_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.CANINE_SISTER, 0xF2F0EA, 0xD8924A, new Item.Properties()));
+    public static final RegistryObject<Item> WANDERING_LANTERN_SPAWN_EGG = ITEMS.register("wandering_lantern_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.WANDERING_LANTERN, 0xB88A3A, 0xFFE08A, new Item.Properties()));
+    public static final RegistryObject<Item> STILT_REAPER_SPAWN_EGG = ITEMS.register("stilt_reaper_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.STILT_REAPER, 0x3A3F4A, 0x9FF0DC, new Item.Properties()));
+    public static final RegistryObject<Item> APPLE_JESTER_SPAWN_EGG = ITEMS.register("apple_jester_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.APPLE_JESTER, 0xC8262A, 0x3A8A3A, new Item.Properties()));
+    public static final RegistryObject<Item> FROST_CAT_SPAWN_EGG = ITEMS.register("frost_cat_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.FROST_CAT, 0xDDEBF5, 0x48C8FF, new Item.Properties()));
+    public static final RegistryObject<Item> THUNDER_BARD_SPAWN_EGG = ITEMS.register("thunder_bard_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.THUNDER_BARD, 0x6A2A8A, 0xFFE040, new Item.Properties()));
+
     /** Página "Fogo": projétil que estoura em velas que derretem e explodem. */
     public static final RegistryObject<Item> FIRE_PAGE = ITEMS.register("fire_page",
             () -> new SpellPageItem(new Item.Properties().stacksTo(16),
@@ -76,19 +189,42 @@ public final class ModItems
     public static final RegistryObject<CreativeModeTab> MAGICK_TAB = TABS.register("magick", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.magick"))
             .icon(() -> SPELLBOOK.get().getDefaultInstance())
-            .displayItems((parameters, output) -> {
-                output.accept(SPELLBOOK.get());
-                output.accept(ARCANE_COMPENDIUM.get());
-                output.accept(SIGIL_PAGE.get());
-                output.accept(WINGS_PAGE.get());
-                output.accept(GRAVITY_PAGE.get());
-                output.accept(FIRE_PAGE.get());
-                output.accept(ICE_PAGE.get());
-                output.accept(MANA_POTION.get());
-                output.accept(SORCERY_TABLE.get());
-                output.accept(ARCANE_TABLE.get());
-            })
+            .displayItems((parameters, output) -> sortedForTab().forEach(output::accept))
             .build());
+
+    /**
+     * Todos os itens do mod, na ordem da aba do criativo: blocos, armas (o Livro de Magias conta como
+     * arma), utilitários (poções, o Compêndio), mobs (ovos), e por último as magias: os itens de
+     * elemento e as páginas, agrupados por elemento. Item novo entra sozinho no grupo certo.
+     */
+    private static java.util.List<Item> sortedForTab()
+    {
+        java.util.List<Item> items = new java.util.ArrayList<>(ITEMS.getEntries().stream().map(RegistryObject::get).toList());
+        java.util.Map<Item, Integer> order = new java.util.HashMap<>();
+        for (int i = 0; i < items.size(); i++)
+            order.put(items.get(i), i);
+        items.sort(java.util.Comparator.comparingInt(ModItems::tabGroup)
+                .thenComparingInt(item -> item instanceof SpellPageItem page ? page.getElement().ordinal()
+                        : item instanceof EssenceItem essence ? essence.getElement().ordinal() : 0)
+                .thenComparingInt(item -> item instanceof EssenceItem ? 0 : 1)
+                .thenComparingInt(order::get));
+        return items;
+    }
+
+    /** Grupo do item na aba do criativo (menor vem primeiro). */
+    private static int tabGroup(Item item)
+    {
+        if (item instanceof BlockItem)
+            return 0;
+        if (item instanceof SpellbookItem || item instanceof net.minecraft.world.item.SwordItem
+                || item instanceof net.minecraft.world.item.ProjectileWeaponItem)
+            return 1;
+        if (item instanceof net.minecraft.world.item.SpawnEggItem)
+            return 3;
+        if (item instanceof SpellPageItem || item instanceof EssenceItem)
+            return 4;
+        return 2; // utilitários: poções, Compêndio e o resto
+    }
 
     private ModItems() {}
 

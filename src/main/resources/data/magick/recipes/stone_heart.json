@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:lapis_lazuli" },
+    { "item": "minecraft:cobblestone" },
+    { "item": "minecraft:flint" }
+  ],
+  "result": { "item": "magick:stone_heart" }
+}

@@ -8,7 +8,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork
 {
-    private static final String PROTOCOL = "3";
+    private static final String PROTOCOL = "4";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Magick.MODID, "main"),
@@ -45,6 +45,11 @@ public final class ModNetwork
                 .encoder(IceLaunchPacket::encode)
                 .decoder(IceLaunchPacket::new)
                 .consumerMainThread(IceLaunchPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(SpellVisualPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SpellVisualPacket::encode)
+                .decoder(SpellVisualPacket::new)
+                .consumerMainThread(SpellVisualPacket::handle)
                 .add();
     }
 }

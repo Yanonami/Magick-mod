@@ -5,6 +5,7 @@ import com.yanonami.magick.mana.ManaCapability;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import com.yanonami.magick.spell.Spell;
+import com.yanonami.magick.spell.SpellCooldowns;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -72,6 +73,9 @@ public class SpellbookItem extends Item implements DyeableLeatherItem
 
         if (player instanceof ServerPlayer caster && level instanceof ServerLevel server)
         {
+            // Cada magia tem a sua recarga (a das outras páginas não atrapalha).
+            if (SpellCooldowns.remaining(caster, spell) > 0)
+                return InteractionResultHolder.fail(book);
             if (!spell.canCast(server, caster))
                 return InteractionResultHolder.fail(book);
             // Gasta mana também no criativo, para o HUD de mana refletir os lançamentos.
@@ -84,7 +88,7 @@ public class SpellbookItem extends Item implements DyeableLeatherItem
             }
             spell.cast(server, caster);
             if (!spell.isChanneled())
-                caster.getCooldowns().addCooldown(this, spell.cooldownTicks());
+                SpellCooldowns.start(caster, spell);
         }
         if (spell.isChanneled())
         {
@@ -132,7 +136,7 @@ public class SpellbookItem extends Item implements DyeableLeatherItem
         if (spell != null && spell.isChanneled())
         {
             spell.channelStop(server, caster);
-            caster.getCooldowns().addCooldown(this, spell.cooldownTicks());
+            SpellCooldowns.start(caster, spell);
         }
     }
 

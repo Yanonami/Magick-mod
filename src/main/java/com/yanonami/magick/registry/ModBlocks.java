@@ -2,6 +2,7 @@ package com.yanonami.magick.registry;
 
 import com.yanonami.magick.Magick;
 import com.yanonami.magick.block.ArcaneTableBlock;
+import com.yanonami.magick.block.EarthWallBlock;
 import com.yanonami.magick.block.SorceryTableBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -30,6 +31,14 @@ public final class ModBlocks
                     .sound(SoundType.WOOD)
                     .lightLevel(state -> 5)
                     .noOcclusion()));
+
+    /** Bloco da Muralha de Pedra: só existe erguido pela magia e desmorona sozinho. */
+    public static final RegistryObject<Block> EARTH_WALL = BLOCKS.register("earth_wall",
+            () -> new EarthWallBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DIRT)
+                    .strength(2f, 6f)
+                    .sound(SoundType.DRIPSTONE_BLOCK)
+                    .noLootTable()));
 
     private ModBlocks() {}
 

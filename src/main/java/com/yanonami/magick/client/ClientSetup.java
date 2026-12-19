@@ -50,12 +50,65 @@ public final class ClientSetup
         event.registerEntityRenderer(ModEntities.FIREBOLT.get(), FireboltRenderer::new);
         event.registerEntityRenderer(ModEntities.MELTING_CANDLE.get(), MeltingCandleRenderer::new);
         event.registerEntityRenderer(ModEntities.ICE_SPIKE.get(), IceSpikeRenderer::new);
+        event.registerEntityRenderer(ModEntities.SOUP_GOLEM.get(), SoupGolemRenderer::new);
+        event.registerEntityRenderer(ModEntities.PAN_SPIDER.get(), c -> new MagickMobRenderer<>(c, new PanSpiderModel(c.bakeLayer(PanSpiderModel.LAYER)), "pan_spider", 0.6f, 1f, true));
+        event.registerEntityRenderer(ModEntities.FURNACE_KNIGHT.get(), c -> new MagickMobRenderer<>(c, new FurnaceKnightModel(c.bakeLayer(FurnaceKnightModel.LAYER)), "furnace_knight", 0.6f, 1f, true));
+        event.registerEntityRenderer(ModEntities.PALE_KRAKEN.get(), c -> new MagickMobRenderer<>(c, new PaleKrakenModel(c.bakeLayer(PaleKrakenModel.LAYER)), "pale_kraken", 1.2f, 1.7f, true));
+        event.registerEntityRenderer(ModEntities.FROG_WANDERER.get(), FrogWandererRenderer::new);
+        event.registerEntityRenderer(ModEntities.SHADOW_MAW.get(), c -> new MagickMobRenderer<>(c, new ShadowMawModel(c.bakeLayer(ShadowMawModel.LAYER)), "shadow_maw", 0.6f, 1f, true));
+        event.registerEntityRenderer(ModEntities.SHADOW_ALPHA.get(), c -> new MagickMobRenderer<>(c, new ShadowAlphaModel(c.bakeLayer(ShadowAlphaModel.LAYER)), "shadow_alpha", 0.9f, 1f, true));
+        event.registerEntityRenderer(ModEntities.INK_KNIGHT.get(), c -> new MagickMobRenderer<>(c, new InkKnightModel(c.bakeLayer(InkKnightModel.LAYER)), "ink_knight", 0.5f, 1f, true));
+        event.registerEntityRenderer(ModEntities.INK_BLOB.get(), c -> new MagickMobRenderer<>(c, new InkBlobModel(c.bakeLayer(InkBlobModel.LAYER)), "ink_blob", 0.35f, 1f, true));
+        event.registerEntityRenderer(ModEntities.CARNIVOROUS_DRYAD.get(), CarnivorousDryadRenderer::new);
+        event.registerEntityRenderer(ModEntities.GROVE_KNIGHT.get(), c -> new MagickMobRenderer<>(c, new GroveKnightModel(c.bakeLayer(GroveKnightModel.LAYER)), "grove_knight", 1.1f, 1f, true));
+        event.registerEntityRenderer(ModEntities.TOME_GOLEM.get(), c -> new MagickMobRenderer<>(c, new TomeGolemModel(c.bakeLayer(TomeGolemModel.LAYER)), "tome_golem", 1.0f, 1.25f, true));
+        event.registerEntityRenderer(ModEntities.BLADE_PENITENT.get(), c -> new MagickMobRenderer<>(c, new BladePenitentModel(c.bakeLayer(BladePenitentModel.LAYER)), "blade_penitent", 0.6f, 1f, false));
+        event.registerEntityRenderer(ModEntities.CANINE_SISTER.get(), c -> new MagickMobRenderer<>(c, new CanineSisterModel(c.bakeLayer(CanineSisterModel.LAYER)), "canine_sister", 0.5f, 0.9f, false));
+        event.registerEntityRenderer(ModEntities.WANDERING_LANTERN.get(), c -> new MagickMobRenderer<>(c, new WanderingLanternModel(c.bakeLayer(WanderingLanternModel.LAYER)), "wandering_lantern", 0.35f, 0.6f, true));
+        event.registerEntityRenderer(ModEntities.FLYING_TOME.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntities.FLYING_BLADE.get(), FlyingBladeRenderer::new);
+        event.registerEntityRenderer(ModEntities.STILT_REAPER.get(), c -> new MagickMobRenderer<>(c, new StiltReaperModel(c.bakeLayer(StiltReaperModel.LAYER)), "stilt_reaper", 0.6f, 1f, true));
+        event.registerEntityRenderer(ModEntities.APPLE_JESTER.get(), c -> new MagickMobRenderer<>(c, new AppleJesterModel(c.bakeLayer(AppleJesterModel.LAYER)), "apple_jester", 0.4f, 0.85f, true));
+        event.registerEntityRenderer(ModEntities.FROST_CAT.get(), c -> new MagickMobRenderer<>(c, new FrostCatModel(c.bakeLayer(FrostCatModel.LAYER)), "frost_cat", 0.45f, 0.95f, true));
+        event.registerEntityRenderer(ModEntities.THUNDER_BARD.get(), c -> new MagickMobRenderer<>(c, new ThunderBardModel(c.bakeLayer(ThunderBardModel.LAYER)), "thunder_bard", 0.8f, 1f, true));
+        event.registerEntityRenderer(ModEntities.WIND_APPLE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntities.INK_GLOB.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntities.POISON_SEED.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntities.BOILING_FLAME.get(), BoilingFlameRenderer::new);
+        event.registerEntityRenderer(ModEntities.BOULDER.get(), BoulderRenderer::new);
+        event.registerEntityRenderer(ModEntities.STONE_SPIKE.get(), StoneSpikeRenderer::new);
+        event.registerEntityRenderer(ModEntities.AVALANCHE.get(), AvalancheRenderer::new);
+        event.registerEntityRenderer(ModEntities.WATER_BOLT.get(), WaterBoltRenderer::new);
+        event.registerEntityRenderer(ModEntities.WATER_BUBBLE.get(), WaterBubbleRenderer::new);
+        event.registerEntityRenderer(ModEntities.LIGHTNING_CRESCENT.get(), LightningCrescentRenderer::new);
+        event.registerEntityRenderer(ModEntities.HURRICANE.get(), HurricaneRenderer::new);
+        event.registerEntityRenderer(ModEntities.LIGHT_BLADE.get(), LightBladeRenderer::new);
     }
 
     @SubscribeEvent
     public static void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event)
     {
         event.registerLayerDefinition(SpellbookOpenModel.LAYER, SpellbookOpenModel::createLayer);
+        event.registerLayerDefinition(SoupGolemModel.LAYER, SoupGolemModel::createLayer);
+        event.registerLayerDefinition(PanSpiderModel.LAYER, com.yanonami.magick.client.mesh.PanSpiderMesh::create);
+        event.registerLayerDefinition(FurnaceKnightModel.LAYER, com.yanonami.magick.client.mesh.FurnaceKnightMesh::create);
+        event.registerLayerDefinition(PaleKrakenModel.LAYER, com.yanonami.magick.client.mesh.PaleKrakenMesh::create);
+        event.registerLayerDefinition(FrogWandererModel.LAYER, com.yanonami.magick.client.mesh.FrogWandererMesh::create);
+        event.registerLayerDefinition(ShadowMawModel.LAYER, com.yanonami.magick.client.mesh.ShadowMawMesh::create);
+        event.registerLayerDefinition(ShadowAlphaModel.LAYER, com.yanonami.magick.client.mesh.ShadowAlphaMesh::create);
+        event.registerLayerDefinition(InkKnightModel.LAYER, com.yanonami.magick.client.mesh.InkKnightMesh::create);
+        event.registerLayerDefinition(InkBlobModel.LAYER, com.yanonami.magick.client.mesh.InkBlobMesh::create);
+        event.registerLayerDefinition(CarnivorousDryadModel.LAYER, com.yanonami.magick.client.mesh.CarnivorousDryadMesh::create);
+        event.registerLayerDefinition(GroveKnightModel.LAYER, com.yanonami.magick.client.mesh.GroveKnightMesh::create);
+        event.registerLayerDefinition(StiltReaperModel.LAYER, com.yanonami.magick.client.mesh.StiltReaperMesh::create);
+        event.registerLayerDefinition(AppleJesterModel.LAYER, com.yanonami.magick.client.mesh.AppleJesterMesh::create);
+        event.registerLayerDefinition(FrostCatModel.LAYER, com.yanonami.magick.client.mesh.FrostCatMesh::create);
+        event.registerLayerDefinition(ThunderBardModel.LAYER, com.yanonami.magick.client.mesh.ThunderBardMesh::create);
+        event.registerLayerDefinition(TomeGolemModel.LAYER, com.yanonami.magick.client.mesh.TomeGolemMesh::create);
+        event.registerLayerDefinition(BladePenitentModel.LAYER, com.yanonami.magick.client.mesh.BladePenitentMesh::create);
+        event.registerLayerDefinition(FlyingBladeRenderer.LAYER, com.yanonami.magick.client.mesh.FlyingBladeMesh::create);
+        event.registerLayerDefinition(CanineSisterModel.LAYER, com.yanonami.magick.client.mesh.CanineSisterMesh::create);
+        event.registerLayerDefinition(WanderingLanternModel.LAYER, com.yanonami.magick.client.mesh.WanderingLanternMesh::create);
     }
 
     /** Põe o livro aberto na mão de jogadores e de qualquer criatura com braços (zumbis, armor stands...). */
@@ -64,7 +117,14 @@ public final class ClientSetup
     public static void onAddLayers(EntityRenderersEvent.AddLayers event)
     {
         for (String skin : event.getSkins())
+        {
             addHeldBookLayer(event.getSkin(skin));
+            if (event.getSkin(skin) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer player)
+            {
+                player.addLayer(new StoneFistsClient.Layer(player));
+                player.addLayer(new FlameStepsClient.Layer(player));
+            }
+        }
         for (EntityType<?> type : ForgeRegistries.ENTITY_TYPES.getValues())
         {
             EntityRenderer<?> renderer;
@@ -110,7 +170,10 @@ public final class ClientSetup
         event.register((stack, tintIndex) -> tintIndex == 0 && stack.getItem() instanceof SpellPageItem page
                         ? page.getElement().paperColor() : -1,
                 ModItems.SIGIL_PAGE.get(), ModItems.WINGS_PAGE.get(), ModItems.GRAVITY_PAGE.get(),
-                ModItems.FIRE_PAGE.get(), ModItems.ICE_PAGE.get());
+                ModItems.FIRE_PAGE.get(), ModItems.ICE_PAGE.get(), ModItems.BOULDER_PAGE.get(), ModItems.SPIKES_PAGE.get(),
+                ModItems.AVALANCHE_PAGE.get(), ModItems.WALL_PAGE.get(), ModItems.FISTS_PAGE.get(),
+                ModItems.FLAME_STEPS_PAGE.get(), ModItems.WATER_BOLT_PAGE.get(), ModItems.WATER_BUBBLE_PAGE.get(), ModItems.LIGHTNING_PAGE.get(),
+                ModItems.HURRICANE_PAGE.get(), ModItems.LIGHT_ARSENAL_PAGE.get());
     }
 
     /** Partículas das magias: faíscas, ondas de choque e a partícula de cada elemento (mesma classe, comportamentos diferentes). */
@@ -123,6 +186,8 @@ public final class ClientSetup
         event.registerSpriteSet(ModParticles.DEBRIS.get(), sprites -> new MagicParticle.Provider(sprites, MagicParticle.Kind.DEBRIS));
         event.registerSpriteSet(ModParticles.EMBER.get(), sprites -> new MagicParticle.Provider(sprites, MagicParticle.Kind.EMBER));
         event.registerSpriteSet(ModParticles.FROST.get(), sprites -> new MagicParticle.Provider(sprites, MagicParticle.Kind.FROST));
+        event.registerSpriteSet(ModParticles.DROPLET.get(), sprites -> new MagicParticle.Provider(sprites, MagicParticle.Kind.DROPLET));
+        event.registerSpriteSet(ModParticles.BUBBLE.get(), sprites -> new MagicParticle.Provider(sprites, MagicParticle.Kind.BUBBLE));
         event.registerSpriteSet(ModParticles.SHOCKWAVE.get(), sprites -> new MagicParticle.Provider(sprites, MagicParticle.Kind.SHOCKWAVE));
     }
 }

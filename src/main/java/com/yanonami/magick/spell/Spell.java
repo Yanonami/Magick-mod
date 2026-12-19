@@ -12,7 +12,7 @@ public interface Spell
     /** Mana gasta a cada lançamento (nos contínuos, ao começar). */
     int manaCost();
 
-    /** Tempo de recarga do livro depois de lançar (nos contínuos, depois de soltar), em ticks (20 = 1 segundo). */
+    /** Tempo de recarga desta magia depois de lançar (nos contínuos, depois de soltar), em ticks (20 = 1 segundo). Cada magia tem a sua ({@link SpellCooldowns}). */
     int cooldownTicks();
 
     /**
