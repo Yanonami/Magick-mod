@@ -2,6 +2,7 @@ package com.yanonami.magick.registry;
 
 import com.yanonami.magick.Magick;
 import com.yanonami.magick.effect.DecayEffect;
+import com.yanonami.magick.effect.RootedEffect;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -13,6 +14,7 @@ public final class ModEffects
     public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, Magick.MODID);
 
     public static final RegistryObject<MobEffect> DECAY = EFFECTS.register("decay", DecayEffect::new);
+    public static final RegistryObject<MobEffect> ROOTED = EFFECTS.register("rooted", RootedEffect::new);
 
     private ModEffects() {}
 

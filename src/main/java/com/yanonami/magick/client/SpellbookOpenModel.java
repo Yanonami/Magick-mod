@@ -100,11 +100,12 @@ public class SpellbookOpenModel
         seam.render(pose, buffer, light, overlay, r, g, b, 1f);
     }
 
-    public void renderPages(PoseStack pose, VertexConsumer buffer, int light, int overlay)
+    /** As folhas, tingidas com a cor do papel (a do elemento da página selecionada, ou branco). */
+    public void renderPages(PoseStack pose, VertexConsumer buffer, int light, int overlay, float r, float g, float b)
     {
-        leftPages.render(pose, buffer, light, overlay);
-        rightPages.render(pose, buffer, light, overlay);
-        flipPage1.render(pose, buffer, light, overlay);
-        flipPage2.render(pose, buffer, light, overlay);
+        leftPages.render(pose, buffer, light, overlay, r, g, b, 1f);
+        rightPages.render(pose, buffer, light, overlay, r, g, b, 1f);
+        flipPage1.render(pose, buffer, light, overlay, r, g, b, 1f);
+        flipPage2.render(pose, buffer, light, overlay, r, g, b, 1f);
     }
 }

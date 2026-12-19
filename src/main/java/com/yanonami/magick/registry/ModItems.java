@@ -5,6 +5,8 @@ import com.yanonami.magick.item.ManaPotionItem;
 import com.yanonami.magick.item.SpellPageItem;
 import com.yanonami.magick.item.SpellbookItem;
 import com.yanonami.magick.spell.DecaySpell;
+import com.yanonami.magick.spell.FloraSpell;
+import com.yanonami.magick.spell.SpellElement;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -28,18 +30,22 @@ public final class ModItems
     public static final RegistryObject<Item> SIGIL_PAGE = ITEMS.register("sigil_page",
             () -> new SpellPageItem(new Item.Properties().stacksTo(16),
                     ResourceLocation.fromNamespaceAndPath(Magick.MODID, "textures/page/sigil_page.png"),
-                    new DecaySpell()));
+                    new DecaySpell(), SpellElement.DEATH));
 
+    /** Página "Flora" (o id continua wings_page para não perder as páginas já existentes). */
     public static final RegistryObject<Item> WINGS_PAGE = ITEMS.register("wings_page",
             () -> new SpellPageItem(new Item.Properties().stacksTo(16),
                     ResourceLocation.fromNamespaceAndPath(Magick.MODID, "textures/page/wings_page.png"),
-                    null));
+                    new FloraSpell(), SpellElement.NATURE));
 
     public static final RegistryObject<Item> MANA_POTION = ITEMS.register("mana_potion",
             () -> new ManaPotionItem(new Item.Properties().stacksTo(1)));
 
     public static final RegistryObject<Item> SORCERY_TABLE = ITEMS.register("sorcery_table",
             () -> new BlockItem(ModBlocks.SORCERY_TABLE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> ARCANE_TABLE = ITEMS.register("arcane_table",
+            () -> new BlockItem(ModBlocks.ARCANE_TABLE.get(), new Item.Properties()));
 
     public static final RegistryObject<CreativeModeTab> MAGICK_TAB = TABS.register("magick", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.magick"))
@@ -50,6 +56,7 @@ public final class ModItems
                 output.accept(WINGS_PAGE.get());
                 output.accept(MANA_POTION.get());
                 output.accept(SORCERY_TABLE.get());
+                output.accept(ARCANE_TABLE.get());
             })
             .build());
 

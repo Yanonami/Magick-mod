@@ -1,6 +1,7 @@
 package com.yanonami.magick.registry;
 
 import com.yanonami.magick.Magick;
+import com.yanonami.magick.block.ArcaneTableBlock;
 import com.yanonami.magick.block.SorceryTableBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -20,6 +21,14 @@ public final class ModBlocks
                     .mapColor(MapColor.COLOR_BROWN)
                     .strength(2.5f)
                     .sound(SoundType.WOOD)
+                    .noOcclusion()));
+
+    public static final RegistryObject<Block> ARCANE_TABLE = BLOCKS.register("arcane_table",
+            () -> new ArcaneTableBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BROWN)
+                    .strength(2.5f)
+                    .sound(SoundType.WOOD)
+                    .lightLevel(state -> 5)
                     .noOcclusion()));
 
     private ModBlocks() {}

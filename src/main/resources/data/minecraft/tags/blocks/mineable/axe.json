@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "magick:sorcery_table"
+    "magick:sorcery_table",
+    "magick:arcane_table"
   ]
 }

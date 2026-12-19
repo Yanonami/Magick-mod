@@ -2,6 +2,7 @@ package com.yanonami.magick.client;
 
 import com.yanonami.magick.Magick;
 import com.yanonami.magick.item.ManaPotionItem;
+import com.yanonami.magick.item.SpellPageItem;
 import com.yanonami.magick.item.SpellbookItem;
 import com.yanonami.magick.registry.ModBlockEntities;
 import com.yanonami.magick.registry.ModItems;
@@ -39,8 +40,11 @@ public final class ClientSetup
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event)
     {
         event.registerBlockEntityRenderer(ModBlockEntities.SORCERY_TABLE.get(), SorceryTableRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ARCANE_TABLE.get(), ArcaneTableRenderer::new);
         // O projétil da Decadência é só partículas, sem modelo.
         event.registerEntityRenderer(ModEntities.DECAY_BOLT.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.FLORA_SEED.get(), FloraSeedRenderer::new);
+        event.registerEntityRenderer(ModEntities.FLORA_TREE.get(), FloraTreeRenderer::new);
     }
 
     @SubscribeEvent
@@ -97,5 +101,9 @@ public final class ClientSetup
                 ModItems.SPELLBOOK.get());
         // Líquido da Poção de Mana (camada 0 = potion_overlay do vanilla) no azul das bolinhas.
         event.register((stack, tintIndex) -> tintIndex == 0 ? ManaPotionItem.COLOR : -1, ModItems.MANA_POTION.get());
+        // Papel das páginas (camada 0) na cor do elemento da magia; a tinta (camada 1) não muda.
+        event.register((stack, tintIndex) -> tintIndex == 0 && stack.getItem() instanceof SpellPageItem page
+                        ? page.getElement().paperColor() : -1,
+                ModItems.SIGIL_PAGE.get(), ModItems.WINGS_PAGE.get());
     }
 }

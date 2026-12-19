@@ -177,11 +177,21 @@ public final class SpellbookAnimation
 
         model.renderCover(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(COVER_TEXTURE)),
                 light, OverlayTexture.NO_OVERLAY, r, g, b);
+        // Folhas na cor do papel do elemento da página selecionada.
+        ItemStack selected = SpellbookData.getSelectedPage(stack);
+        float pr = 1f, pg = 1f, pb = 1f;
+        if (selected.getItem() instanceof SpellPageItem page)
+        {
+            int paper = page.getElement().paperColor();
+            pr = (paper >> 16 & 0xFF) / 255f;
+            pg = (paper >> 8 & 0xFF) / 255f;
+            pb = (paper & 0xFF) / 255f;
+        }
         model.renderPages(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(PAGES_TEXTURE)),
-                light, OverlayTexture.NO_OVERLAY);
+                light, OverlayTexture.NO_OVERLAY, pr, pg, pb);
 
         // A arte da página selecionada, desenhada na folha da direita.
-        if (open > 0.5f && SpellbookData.getSelectedPage(stack).getItem() instanceof SpellPageItem page)
+        if (open > 0.5f && selected.getItem() instanceof SpellPageItem page)
         {
             pose.pushPose();
             model.translateToRightPage(pose);

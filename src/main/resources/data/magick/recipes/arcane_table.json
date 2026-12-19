@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CAC",
+    "DDD",
+    "S S"
+  ],
+  "key": {
+    "C": { "item": "minecraft:candle" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "D": { "item": "minecraft:dark_oak_planks" },
+    "S": { "item": "minecraft:stick" }
+  },
+  "result": { "item": "magick:arcane_table" }
+}
