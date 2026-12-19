@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-A Minecraft Forge mod for **Minecraft 1.20.1 / Forge 47.4.28**, built with ForgeGradle 6 and targeting **Java 17**. The code is still the Forge MDK example content, renamed (mod id `magick`, package `com.yanonami.magick`, main class `Magick`, author Yanonami). It uses Mojang's `official` mappings, so Minecraft classes and methods have their Mojang names (e.g. `BlockBehaviour.Properties`, `MapColor`).
+A Minecraft Forge mod for **Minecraft 1.20.1 / Forge 47.4.28**, built with ForgeGradle 6 and targeting **Java 17**. It is a magic mod (spellbook, spell pages, mana, Sorcery and Arcane tables), started from the Forge MDK, whose example block/item/tab still remain in `Magick.java` (mod id `magick`, package `com.yanonami.magick`, main class `Magick`, author Yanonami). It uses Mojang's `official` mappings, so Minecraft classes and methods have their Mojang names (e.g. `BlockBehaviour.Properties`, `MapColor`).
 
 ## Commands
 
@@ -29,4 +29,11 @@ Gradle runs with `-Xmx3G` and no daemon (`gradle.properties`), so first setup (d
 - **Two event buses:** lifecycle and registration events (`FMLCommonSetupEvent`, `BuildCreativeModeTabContentsEvent`, `ModConfigEvent`) go on the **mod bus**; gameplay and server events (`ServerStartingEvent`, etc.) go on `MinecraftForge.EVENT_BUS`. Static `@Mod.EventBusSubscriber` classes choose the bus via `bus = ...`; client-only code must use `value = Dist.CLIENT` so it never loads on a dedicated server.
 - **Config:** `Config` builds a `ForgeConfigSpec` (registered as `COMMON`, producing `run/config/magick-common.toml`) and copies values into static fields in its `ModConfigEvent` listener. Read config through those static fields, which are populated only after config load.
 - **Access transformers** are disabled; to use them, uncomment `accessTransformer` in `build.gradle` and create `src/main/resources/META-INF/accesstransformer.cfg`.
+- **Spells:** each spell is a `SpellPageItem` (registered in `ModItems`) holding a `Spell` and a `SpellElement`. Its Arcane Table recipe lives in `SpellRecipes`. Visual effects should use the shared pattern in `SpellFx` (cast burst, trail, impact, aura) with the element's palette. Channeled (hold right-click) spells override `isChanneled`, `channelTick` and `channelStop`.
+- **Checklist for every new spell (required, the user asked for this):**
+  1. Add a `SpellElement` value if the element is new (paper, glow and core colors; ritual particles and sounds).
+  2. Add the page art (`textures/page/<id>.png`, 64x64 ink on transparent) and item icon (`textures/item/<id>.png`), plus the item model and the color-handler entry in `ClientSetup`.
+  3. Add the recipe to `SpellRecipes`.
+  4. **Update the Arcane Compendium** (`client/GuideScreen`): spell tabs and pages are built from `SpellRecipes`, so a new spell appears there by itself, but it still needs the `guide.magick.<item id>` description (short, about 150 characters, so it fits the page) in both `pt_br.json` and `en_us.json`. If the spell adds a new block, item or crafting recipe, add a page for it to the Basics tab in `GuideScreen.buildTabs`.
+  5. Add translations for the item, element and any effects in both languages.
 - **Mod dependencies** (e.g. JEI) must be wrapped in `fg.deobf(...)` in `build.gradle` so they are remapped to dev mappings.

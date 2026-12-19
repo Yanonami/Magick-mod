@@ -2,6 +2,8 @@ package com.yanonami.magick.entity;
 
 import com.yanonami.magick.registry.ModEffects;
 import com.yanonami.magick.registry.ModEntities;
+import com.yanonami.magick.spell.SpellElement;
+import com.yanonami.magick.spell.SpellFx;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -51,6 +53,7 @@ public class FloraSeedEntity extends ThrowableProjectile
         super.tick();
         if (level().isClientSide)
         {
+            SpellFx.trail(level(), SpellElement.NATURE, position().add(0, 0.15, 0), random);
             if (tickCount % 2 == 0)
                 level().addParticle(ParticleTypes.COMPOSTER, getX(), getY() + 0.1, getZ(), 0, 0, 0);
             if (random.nextInt(4) == 0)
@@ -71,6 +74,7 @@ public class FloraSeedEntity extends ThrowableProjectile
         target.addEffect(new MobEffectInstance(ModEffects.ROOTED.get(), HOLD_TICKS, 0), getOwner());
         target.addEffect(new MobEffectInstance(MobEffects.POISON, HOLD_TICKS, POISON_LEVEL), getOwner());
         level().addFreshEntity(new FloraTreeEntity(level(), target));
+        SpellFx.impact(level(), SpellElement.NATURE, target.getBoundingBox().getCenter(), 1f);
     }
 
     @Override
@@ -80,7 +84,10 @@ public class FloraSeedEntity extends ThrowableProjectile
         if (!level().isClientSide)
         {
             if (level() instanceof ServerLevel server)
+            {
                 server.sendParticles(ParticleTypes.COMPOSTER, getX(), getY(), getZ(), 12, 0.2, 0.2, 0.2, 0.02);
+                SpellFx.impact(server, SpellElement.NATURE, position(), 0.6f);
+            }
             level().playSound(null, getX(), getY(), getZ(), SoundEvents.AZALEA_LEAVES_PLACE, SoundSource.PLAYERS, 1f, 1f);
             discard();
         }

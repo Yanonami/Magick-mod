@@ -48,7 +48,31 @@ public final class SpellRecipes
                             Ingredient.of(ItemTags.SAPLINGS),
                             Ingredient.of(Items.BONE_MEAL),
                             Ingredient.of(ItemTags.SMALL_FLOWERS)),
-                            new ItemStack(ModItems.WINGS_PAGE.get())));
+                            new ItemStack(ModItems.WINGS_PAGE.get())),
+                    // Gravidade
+                    new Recipe(List.of(
+                            Ingredient.of(Items.PAPER),
+                            Ingredient.of(Items.INK_SAC),
+                            Ingredient.of(Items.ENDER_PEARL),
+                            Ingredient.of(Items.PHANTOM_MEMBRANE),
+                            Ingredient.of(Items.AMETHYST_SHARD)),
+                            new ItemStack(ModItems.GRAVITY_PAGE.get())),
+                    // Fogo
+                    new Recipe(List.of(
+                            Ingredient.of(Items.PAPER),
+                            Ingredient.of(Items.INK_SAC),
+                            Ingredient.of(Items.BLAZE_POWDER),
+                            Ingredient.of(ItemTags.CANDLES),
+                            Ingredient.of(Items.MAGMA_CREAM)),
+                            new ItemStack(ModItems.FIRE_PAGE.get())),
+                    // Gelo
+                    new Recipe(List.of(
+                            Ingredient.of(Items.PAPER),
+                            Ingredient.of(Items.INK_SAC),
+                            Ingredient.of(Items.PACKED_ICE),
+                            Ingredient.of(Items.SNOWBALL),
+                            Ingredient.of(Items.PRISMARINE_CRYSTALS)),
+                            new ItemStack(ModItems.ICE_PAGE.get())));
         }
         return recipes;
     }

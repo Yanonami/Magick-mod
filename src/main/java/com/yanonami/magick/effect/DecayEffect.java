@@ -1,6 +1,8 @@
 package com.yanonami.magick.effect;
 
 import net.minecraft.core.particles.DustParticleOptions;
+import com.yanonami.magick.spell.SpellElement;
+import com.yanonami.magick.spell.SpellFx;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -53,6 +55,9 @@ public class DecayEffect extends MobEffect
                     entity.getX() + Mth.cos(angle) * radius, entity.getY() + rise, entity.getZ() + Mth.sin(angle) * radius,
                     1, 0, 0, 0, 0);
         }
+        // Faíscas verde-tóxicas do padrão das magias, a cada 2 ticks.
+        if (entity.tickCount % 2 == 0)
+            SpellFx.aura(level, SpellElement.DEATH, entity, 2);
         if (entity.tickCount % 4 == 0)
             level.sendParticles(ParticleTypes.SQUID_INK, entity.getX(), entity.getY() + height * 0.5, entity.getZ(),
                     1, radius * 0.6, height * 0.3, radius * 0.6, 0.01);

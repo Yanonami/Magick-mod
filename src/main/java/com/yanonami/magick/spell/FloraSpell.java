@@ -29,6 +29,7 @@ public class FloraSpell implements Spell
         FloraSeedEntity seed = new FloraSeedEntity(level, caster);
         seed.shootFromRotation(caster, caster.getXRot(), caster.getYRot(), 0f, SPEED, 0f);
         level.addFreshEntity(seed);
+        SpellFx.castBurst(level, SpellElement.NATURE, SpellFx.handPosition(caster), caster.getViewVector(1f));
         level.playSound(null, caster.getX(), caster.getY(), caster.getZ(),
                 SoundEvents.AZALEA_LEAVES_BREAK, SoundSource.PLAYERS, 1f, 1.2f);
         level.playSound(null, caster.getX(), caster.getY(), caster.getZ(),

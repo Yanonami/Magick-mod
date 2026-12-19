@@ -2,6 +2,9 @@ package com.yanonami.magick.effect;
 
 import com.yanonami.magick.Magick;
 import com.yanonami.magick.registry.ModEffects;
+import com.yanonami.magick.spell.SpellElement;
+import com.yanonami.magick.spell.SpellFx;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,12 +26,26 @@ public class RootedEffect extends MobEffect
                 -1.0, AttributeModifier.Operation.MULTIPLY_TOTAL);
     }
 
-    /** Anula o pulo de quem está enraizado (roda no cliente do jogador e no servidor). */
+    @Override
+    public boolean isDurationEffectTick(int duration, int amplifier)
+    {
+        return duration % 2 == 0;
+    }
+
+    /** Aura padrão das magias (faíscas verdes e douradas subindo em espiral). */
+    @Override
+    public void applyEffectTick(LivingEntity entity, int amplifier)
+    {
+        if (entity.level() instanceof ServerLevel)
+            SpellFx.aura(entity.level(), SpellElement.NATURE, entity, 2);
+    }
+
+    /** Anula o pulo de quem está enraizado ou suspenso (roda no cliente do jogador e no servidor). */
     @SubscribeEvent
     public static void onJump(LivingEvent.LivingJumpEvent event)
     {
         LivingEntity entity = event.getEntity();
-        if (entity.hasEffect(ModEffects.ROOTED.get()))
+        if (entity.hasEffect(ModEffects.ROOTED.get()) || entity.hasEffect(ModEffects.SUSPENDED.get()))
         {
             Vec3 motion = entity.getDeltaMovement();
             entity.setDeltaMovement(motion.x, Math.min(0, motion.y), motion.z);

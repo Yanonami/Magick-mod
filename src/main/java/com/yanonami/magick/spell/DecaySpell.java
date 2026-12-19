@@ -29,6 +29,7 @@ public class DecaySpell implements Spell
         DecayBoltEntity bolt = new DecayBoltEntity(level, caster);
         bolt.shootFromRotation(caster, caster.getXRot(), caster.getYRot(), 0f, SPEED, 0f);
         level.addFreshEntity(bolt);
+        SpellFx.castBurst(level, SpellElement.DEATH, SpellFx.handPosition(caster), caster.getViewVector(1f));
         level.playSound(null, caster.getX(), caster.getY(), caster.getZ(),
                 SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 0.8f, 0.7f);
     }

@@ -1,11 +1,15 @@
 package com.yanonami.magick.registry;
 
 import com.yanonami.magick.Magick;
+import com.yanonami.magick.item.GuideBookItem;
 import com.yanonami.magick.item.ManaPotionItem;
 import com.yanonami.magick.item.SpellPageItem;
 import com.yanonami.magick.item.SpellbookItem;
 import com.yanonami.magick.spell.DecaySpell;
 import com.yanonami.magick.spell.FloraSpell;
+import com.yanonami.magick.spell.GravitySpell;
+import com.yanonami.magick.spell.FireSpell;
+import com.yanonami.magick.spell.IceSpell;
 import com.yanonami.magick.spell.SpellElement;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -38,6 +42,28 @@ public final class ModItems
                     ResourceLocation.fromNamespaceAndPath(Magick.MODID, "textures/page/wings_page.png"),
                     new FloraSpell(), SpellElement.NATURE));
 
+    /** Página "Gravidade": raio contínuo que agarra, move e arremessa criaturas. */
+    public static final RegistryObject<Item> GRAVITY_PAGE = ITEMS.register("gravity_page",
+            () -> new SpellPageItem(new Item.Properties().stacksTo(16),
+                    ResourceLocation.fromNamespaceAndPath(Magick.MODID, "textures/page/gravity_page.png"),
+                    new GravitySpell(), SpellElement.GRAVITY));
+
+    /** Página "Fogo": projétil que estoura em velas que derretem e explodem. */
+    public static final RegistryObject<Item> FIRE_PAGE = ITEMS.register("fire_page",
+            () -> new SpellPageItem(new Item.Properties().stacksTo(16),
+                    ResourceLocation.fromNamespaceAndPath(Magick.MODID, "textures/page/fire_page.png"),
+                    new FireSpell(), SpellElement.FIRE));
+
+    /** Página "Gelo": estacas em arco sobre o jogador, lançadas teleguiadas. */
+    public static final RegistryObject<Item> ICE_PAGE = ITEMS.register("ice_page",
+            () -> new SpellPageItem(new Item.Properties().stacksTo(16),
+                    ResourceLocation.fromNamespaceAndPath(Magick.MODID, "textures/page/ice_page.png"),
+                    new IceSpell(), SpellElement.ICE));
+
+    /** Compêndio Arcano: livro de consulta com as receitas de todas as magias. */
+    public static final RegistryObject<Item> ARCANE_COMPENDIUM = ITEMS.register("arcane_compendium",
+            () -> new GuideBookItem(new Item.Properties().stacksTo(1)));
+
     public static final RegistryObject<Item> MANA_POTION = ITEMS.register("mana_potion",
             () -> new ManaPotionItem(new Item.Properties().stacksTo(1)));
 
@@ -52,8 +78,12 @@ public final class ModItems
             .icon(() -> SPELLBOOK.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
                 output.accept(SPELLBOOK.get());
+                output.accept(ARCANE_COMPENDIUM.get());
                 output.accept(SIGIL_PAGE.get());
                 output.accept(WINGS_PAGE.get());
+                output.accept(GRAVITY_PAGE.get());
+                output.accept(FIRE_PAGE.get());
+                output.accept(ICE_PAGE.get());
                 output.accept(MANA_POTION.get());
                 output.accept(SORCERY_TABLE.get());
                 output.accept(ARCANE_TABLE.get());

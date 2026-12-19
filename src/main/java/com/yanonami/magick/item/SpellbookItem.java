@@ -1,12 +1,16 @@
 package com.yanonami.magick.item;
 
+import com.yanonami.magick.client.ClientManaData;
 import com.yanonami.magick.mana.ManaCapability;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import com.yanonami.magick.spell.Spell;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -14,6 +18,7 @@ import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
@@ -28,6 +33,8 @@ public class SpellbookItem extends Item implements DyeableLeatherItem
 {
     /** Cor da capa antes de ser tingida. */
     public static final int DEFAULT_COLOR = 0x8A8A8A;
+    /** Duração máxima de um feitiço contínuo (na prática, até soltar o botão). */
+    private static final int CHANNEL_DURATION = 72000;
 
     public SpellbookItem(Properties properties)
     {
@@ -48,17 +55,25 @@ public class SpellbookItem extends Item implements DyeableLeatherItem
         return slotChanged || oldStack.getItem() != newStack.getItem();
     }
 
+    /** O feitiço da página selecionada, se houver. */
+    public static @Nullable Spell selectedSpell(ItemStack book)
+    {
+        return SpellbookData.getSelectedPage(book).getItem() instanceof SpellPageItem page ? page.getSpell() : null;
+    }
+
     /** Botão direito no ar: lança o feitiço da página selecionada, se ela tiver um e houver mana. */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand)
     {
         ItemStack book = player.getItemInHand(hand);
-        if (!(SpellbookData.getSelectedPage(book).getItem() instanceof SpellPageItem page) || page.getSpell() == null)
+        Spell spell = selectedSpell(book);
+        if (spell == null)
             return InteractionResultHolder.pass(book);
-        Spell spell = page.getSpell();
 
         if (player instanceof ServerPlayer caster && level instanceof ServerLevel server)
         {
+            if (!spell.canCast(server, caster))
+                return InteractionResultHolder.fail(book);
             // Gasta mana também no criativo, para o HUD de mana refletir os lançamentos.
             boolean paid = ManaCapability.get(caster).map(mana -> mana.consume(spell.manaCost())).orElse(false);
             if (!paid)
@@ -68,9 +83,57 @@ public class SpellbookItem extends Item implements DyeableLeatherItem
                 return InteractionResultHolder.fail(book);
             }
             spell.cast(server, caster);
-            caster.getCooldowns().addCooldown(this, spell.cooldownTicks());
+            if (!spell.isChanneled())
+                caster.getCooldowns().addCooldown(this, spell.cooldownTicks());
+        }
+        if (spell.isChanneled())
+        {
+            // No cliente, sem mana não começa (senão o raio apareceria sem efeito até soltar o botão).
+            if (level.isClientSide && DistExecutor.unsafeCallWhenOn(Dist.CLIENT,
+                    () -> () -> ClientManaData.getMana() < spell.manaCost()) == Boolean.TRUE)
+                return InteractionResultHolder.fail(book);
+            player.startUsingItem(hand);
+            return InteractionResultHolder.consume(book);
         }
         return InteractionResultHolder.sidedSuccess(book, level.isClientSide);
+    }
+
+    @Override
+    public int getUseDuration(ItemStack stack)
+    {
+        Spell spell = selectedSpell(stack);
+        return spell != null && spell.isChanneled() ? CHANNEL_DURATION : 0;
+    }
+
+    @Override
+    public UseAnim getUseAnimation(ItemStack stack)
+    {
+        return UseAnim.NONE;
+    }
+
+    /** A cada tick com o botão pressionado: mantém o feitiço contínuo. */
+    @Override
+    public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remainingTicks)
+    {
+        if (!(entity instanceof ServerPlayer caster) || !(level instanceof ServerLevel server))
+            return;
+        Spell spell = selectedSpell(stack);
+        if (spell == null || !spell.isChanneled() || !spell.channelTick(server, caster, CHANNEL_DURATION - remainingTicks))
+            caster.stopUsingItem();
+    }
+
+    /** Chamado sempre que o uso acaba: soltou o botão, trocou de item, morreu, ou o servidor cortou. */
+    @Override
+    public void onStopUsing(ItemStack stack, LivingEntity entity, int count)
+    {
+        if (!(entity instanceof ServerPlayer caster) || !(entity.level() instanceof ServerLevel server))
+            return;
+        Spell spell = selectedSpell(stack);
+        if (spell != null && spell.isChanneled())
+        {
+            spell.channelStop(server, caster);
+            caster.getCooldowns().addCooldown(this, spell.cooldownTicks());
+        }
     }
 
     @Override

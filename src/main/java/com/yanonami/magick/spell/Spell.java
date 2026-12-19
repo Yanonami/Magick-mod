@@ -3,15 +3,46 @@ package com.yanonami.magick.spell;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Feitiço lançado pela página selecionada do livro quando o jogador clica com o botão direito. */
+/**
+ * Feitiço lançado pela página selecionada do livro quando o jogador clica com o botão direito.
+ * Um feitiço contínuo ({@link #isChanneled()}) dura enquanto o botão estiver pressionado.
+ */
 public interface Spell
 {
-    /** Mana gasta a cada lançamento. */
+    /** Mana gasta a cada lançamento (nos contínuos, ao começar). */
     int manaCost();
 
-    /** Tempo de recarga do livro depois de lançar, em ticks (20 = 1 segundo). */
+    /** Tempo de recarga do livro depois de lançar (nos contínuos, depois de soltar), em ticks (20 = 1 segundo). */
     int cooldownTicks();
 
-    /** Executa o feitiço no servidor (a mana já foi descontada). */
+    /**
+     * Servidor, antes de cobrar a mana: se o feitiço pode ser lançado agora (por exemplo, o Gelo
+     * não passa de 5 estacas). Se não puder, avise o jogador aqui.
+     */
+    default boolean canCast(ServerLevel level, ServerPlayer caster)
+    {
+        return true;
+    }
+
+    /** Executa o feitiço no servidor (a mana já foi descontada). Nos contínuos, é o começo. */
     void cast(ServerLevel level, ServerPlayer caster);
+
+    /** Se o feitiço continua enquanto o jogador segura o botão direito. */
+    default boolean isChanneled()
+    {
+        return false;
+    }
+
+    /**
+     * Servidor, a cada tick enquanto o botão está pressionado (só nos contínuos).
+     * @param ticks há quantos ticks o feitiço está ativo
+     * @return false para encerrar (por exemplo, sem mana)
+     */
+    default boolean channelTick(ServerLevel level, ServerPlayer caster, int ticks)
+    {
+        return true;
+    }
+
+    /** Servidor: o feitiço contínuo terminou (soltou o botão, trocou de item, acabou a mana...). */
+    default void channelStop(ServerLevel level, ServerPlayer caster) {}
 }

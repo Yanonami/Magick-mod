@@ -8,6 +8,7 @@ import com.yanonami.magick.registry.ModItems;
 import com.yanonami.magick.registry.ModEffects;
 import com.yanonami.magick.registry.ModEntities;
 import com.yanonami.magick.registry.ModMenus;
+import com.yanonami.magick.registry.ModParticles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.food.FoodProperties;
@@ -95,6 +96,7 @@ public class Magick
         ModMenus.register(modEventBus);
         ModEntities.register(modEventBus);
         ModEffects.register(modEventBus);
+        ModParticles.register(modEventBus);
 
         // Register ourselves for server and other game events we are interested in
         MinecraftForge.EVENT_BUS.register(this);

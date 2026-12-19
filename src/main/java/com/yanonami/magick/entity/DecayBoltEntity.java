@@ -2,6 +2,8 @@ package com.yanonami.magick.entity;
 
 import com.yanonami.magick.registry.ModEffects;
 import com.yanonami.magick.registry.ModEntities;
+import com.yanonami.magick.spell.SpellElement;
+import com.yanonami.magick.spell.SpellFx;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -55,8 +57,9 @@ public class DecayBoltEntity extends ThrowableProjectile
         super.tick();
         if (level().isClientSide)
         {
-            // Rastro preto.
-            for (int i = 0; i < 3; i++)
+            // Rastro padrão das magias (energia verde-tóxica) com a tinta preta da Morte por cima.
+            SpellFx.trail(level(), SpellElement.DEATH, position(), random);
+            for (int i = 0; i < 2; i++)
                 level().addParticle(ParticleTypes.SQUID_INK, getX() + (random.nextDouble() - 0.5) * 0.3,
                         getY() + (random.nextDouble() - 0.5) * 0.3, getZ() + (random.nextDouble() - 0.5) * 0.3,
                         0, 0, 0);
@@ -92,6 +95,7 @@ public class DecayBoltEntity extends ThrowableProjectile
                     60, w, h, w, 0.02);
             server.sendParticles(ParticleTypes.LARGE_SMOKE, living.getX(), living.getY() + h, living.getZ(),
                     20, w, h, w, 0.01);
+            SpellFx.impact(server, SpellElement.DEATH, living.getBoundingBox().getCenter(), 0.9f);
         }
     }
 
@@ -102,7 +106,10 @@ public class DecayBoltEntity extends ThrowableProjectile
         if (!level().isClientSide)
         {
             if (level() instanceof ServerLevel server)
+            {
                 server.sendParticles(ParticleTypes.SQUID_INK, getX(), getY(), getZ(), 15, 0.2, 0.2, 0.2, 0.05);
+                SpellFx.impact(server, SpellElement.DEATH, position(), 0.6f);
+            }
             level().playSound(null, getX(), getY(), getZ(), SoundEvents.SQUID_SQUIRT, SoundSource.PLAYERS, 1f, 0.6f);
             discard();
         }

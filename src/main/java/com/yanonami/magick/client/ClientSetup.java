@@ -8,6 +8,8 @@ import com.yanonami.magick.registry.ModBlockEntities;
 import com.yanonami.magick.registry.ModItems;
 import com.yanonami.magick.registry.ModEntities;
 import com.yanonami.magick.registry.ModMenus;
+import com.yanonami.magick.registry.ModParticles;
+import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -45,6 +47,9 @@ public final class ClientSetup
         event.registerEntityRenderer(ModEntities.DECAY_BOLT.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.FLORA_SEED.get(), FloraSeedRenderer::new);
         event.registerEntityRenderer(ModEntities.FLORA_TREE.get(), FloraTreeRenderer::new);
+        event.registerEntityRenderer(ModEntities.FIREBOLT.get(), FireboltRenderer::new);
+        event.registerEntityRenderer(ModEntities.MELTING_CANDLE.get(), MeltingCandleRenderer::new);
+        event.registerEntityRenderer(ModEntities.ICE_SPIKE.get(), IceSpikeRenderer::new);
     }
 
     @SubscribeEvent
@@ -104,6 +109,20 @@ public final class ClientSetup
         // Papel das páginas (camada 0) na cor do elemento da magia; a tinta (camada 1) não muda.
         event.register((stack, tintIndex) -> tintIndex == 0 && stack.getItem() instanceof SpellPageItem page
                         ? page.getElement().paperColor() : -1,
-                ModItems.SIGIL_PAGE.get(), ModItems.WINGS_PAGE.get());
+                ModItems.SIGIL_PAGE.get(), ModItems.WINGS_PAGE.get(), ModItems.GRAVITY_PAGE.get(),
+                ModItems.FIRE_PAGE.get(), ModItems.ICE_PAGE.get());
+    }
+
+    /** Partículas das magias: faíscas, ondas de choque e a partícula de cada elemento (mesma classe, comportamentos diferentes). */
+    @SubscribeEvent
+    public static void onRegisterParticles(RegisterParticleProvidersEvent event)
+    {
+        event.registerSpriteSet(ModParticles.SPARK.get(), sprites -> new MagicParticle.Provider(sprites, MagicParticle.Kind.SPARK));
+        event.registerSpriteSet(ModParticles.LEAF.get(), sprites -> new MagicParticle.Provider(sprites, MagicParticle.Kind.LEAF));
+        event.registerSpriteSet(ModParticles.ASH.get(), sprites -> new MagicParticle.Provider(sprites, MagicParticle.Kind.ASH));
+        event.registerSpriteSet(ModParticles.DEBRIS.get(), sprites -> new MagicParticle.Provider(sprites, MagicParticle.Kind.DEBRIS));
+        event.registerSpriteSet(ModParticles.EMBER.get(), sprites -> new MagicParticle.Provider(sprites, MagicParticle.Kind.EMBER));
+        event.registerSpriteSet(ModParticles.FROST.get(), sprites -> new MagicParticle.Provider(sprites, MagicParticle.Kind.FROST));
+        event.registerSpriteSet(ModParticles.SHOCKWAVE.get(), sprites -> new MagicParticle.Provider(sprites, MagicParticle.Kind.SHOCKWAVE));
     }
 }
