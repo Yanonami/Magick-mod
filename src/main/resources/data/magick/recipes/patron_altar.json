@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" D ", "RGR", "OOO"],
+  "key": {
+    "D": { "item": "minecraft:diamond" },
+    "R": { "item": "magick:rune_stone" },
+    "G": { "item": "minecraft:gold_block" },
+    "O": { "item": "minecraft:obsidian" }
+  },
+  "result": { "item": "magick:patron_altar" }
+}

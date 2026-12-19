@@ -25,6 +25,7 @@ public final class ModEffects
     public static final RegistryObject<MobEffect> STONE_FISTS = EFFECTS.register("stone_fists", StoneFistsEffect::new);
     public static final RegistryObject<MobEffect> FLAME_STEPS = EFFECTS.register("flame_steps", FlameStepsEffect::new);
     public static final RegistryObject<MobEffect> ELECTROCUTED = EFFECTS.register("electrocuted", ElectrocutedEffect::new);
+    public static final RegistryObject<MobEffect> CHAINED = EFFECTS.register("chained", com.yanonami.magick.effect.ChainedEffect::new);
 
     private ModEffects() {}
 

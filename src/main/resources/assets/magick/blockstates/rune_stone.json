@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "lit=false,turn=0": { "model": "magick:block/rune_stone" },
+    "lit=false,turn=1": { "model": "magick:block/rune_stone", "y": 90 },
+    "lit=false,turn=2": { "model": "magick:block/rune_stone", "y": 180 },
+    "lit=false,turn=3": { "model": "magick:block/rune_stone", "y": 270 },
+    "lit=true,turn=0": { "model": "magick:block/rune_stone_lit" },
+    "lit=true,turn=1": { "model": "magick:block/rune_stone_lit", "y": 90 },
+    "lit=true,turn=2": { "model": "magick:block/rune_stone_lit", "y": 180 },
+    "lit=true,turn=3": { "model": "magick:block/rune_stone_lit", "y": 270 }
+  }
+}

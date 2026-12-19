@@ -224,6 +224,46 @@ public final class ModEntities
                     .updateInterval(10)
                     .build("wind_apple"));
 
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.MossColossusEntity>> MOSS_COLOSSUS = ENTITIES.register("moss_colossus",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.MossColossusEntity::new, MobCategory.MONSTER)
+                    .sized(2.4f, 3.2f)
+                    .clientTrackingRange(12)
+                    .build("moss_colossus"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.ColossusRockEntity>> COLOSSUS_ROCK = ENTITIES.register("colossus_rock",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.ColossusRockEntity>of(com.yanonami.magick.entity.ColossusRockEntity::new, MobCategory.MISC)
+                    .sized(0.8f, 0.8f)
+                    .clientTrackingRange(8)
+                    .updateInterval(10)
+                    .build("colossus_rock"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.FirePatronEntity>> FIRE_PATRON = ENTITIES.register("fire_patron",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.FirePatronEntity::new, MobCategory.MONSTER)
+                    .sized(0.95f, 1.4f)
+                    .fireImmune()
+                    .clientTrackingRange(10)
+                    .build("fire_patron"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.PatronFireballEntity>> PATRON_FIREBALL = ENTITIES.register("patron_fireball",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.PatronFireballEntity>of(com.yanonami.magick.entity.PatronFireballEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f)
+                    .clientTrackingRange(8)
+                    .updateInterval(10)
+                    .build("patron_fireball"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.WaterPatronEntity>> WATER_PATRON = ENTITIES.register("water_patron",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.WaterPatronEntity::new, MobCategory.MONSTER)
+                    .sized(0.9f, 1.0f)
+                    .clientTrackingRange(10)
+                    .build("water_patron"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.PatronBubbleEntity>> PATRON_BUBBLE = ENTITIES.register("patron_bubble",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.PatronBubbleEntity>of(com.yanonami.magick.entity.PatronBubbleEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f)
+                    .clientTrackingRange(8)
+                    .updateInterval(10)
+                    .build("patron_bubble"));
+
     public static final RegistryObject<EntityType<InkGlobEntity>> INK_GLOB = ENTITIES.register("ink_glob",
             () -> EntityType.Builder.<InkGlobEntity>of(InkGlobEntity::new, MobCategory.MISC)
                     .sized(0.3f, 0.3f)
@@ -293,6 +333,13 @@ public final class ModEntities
                     .clientTrackingRange(8)
                     .updateInterval(1)
                     .build("light_blade"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.LightChainsEntity>> LIGHT_CHAINS = ENTITIES.register("light_chains",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.LightChainsEntity>of(com.yanonami.magick.entity.LightChainsEntity::new, MobCategory.MISC)
+                    .sized(0.2f, 0.2f)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .build("light_chains"));
 
     public static final RegistryObject<EntityType<LightningCrescentEntity>> LIGHTNING_CRESCENT = ENTITIES.register("lightning_crescent",
             () -> EntityType.Builder.<LightningCrescentEntity>of(LightningCrescentEntity::new, MobCategory.MISC)

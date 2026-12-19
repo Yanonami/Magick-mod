@@ -40,6 +40,41 @@ public final class ModBlocks
                     .sound(SoundType.DRIPSTONE_BLOCK)
                     .noLootTable()));
 
+    /** Blocos do ritual do patrono. */
+    public static final RegistryObject<Block> RUNE_STONE = BLOCKS.register("rune_stone",
+            () -> new com.yanonami.magick.block.RuneStoneBlock(runeProperties(), false));
+
+    public static final RegistryObject<Block> RUNE_STONE_CORNER = BLOCKS.register("rune_stone_corner",
+            () -> new com.yanonami.magick.block.RuneStoneBlock(runeProperties(), true));
+
+    public static final RegistryObject<Block> RUNE_PILLAR = BLOCKS.register("rune_pillar",
+            () -> new com.yanonami.magick.block.RunePillarBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .strength(3f, 6f)
+                    .sound(SoundType.DEEPSLATE_BRICKS)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(state -> 5)
+                    .noOcclusion()));
+
+    public static final RegistryObject<Block> PATRON_ALTAR = BLOCKS.register("patron_altar",
+            () -> new com.yanonami.magick.block.PatronAltarBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.DEEPSLATE)
+                    .strength(4f, 12f)
+                    .sound(SoundType.DEEPSLATE_BRICKS)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(state -> 7)
+                    .noOcclusion()));
+
+    private static BlockBehaviour.Properties runeProperties()
+    {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.DEEPSLATE)
+                .strength(3f, 6f)
+                .sound(SoundType.DEEPSLATE_BRICKS)
+                .requiresCorrectToolForDrops()
+                .lightLevel(state -> state.getValue(com.yanonami.magick.block.RuneStoneBlock.LIT) ? 6 : 0);
+    }
+
     private ModBlocks() {}
 
     public static void register(IEventBus modBus)

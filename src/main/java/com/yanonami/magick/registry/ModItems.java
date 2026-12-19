@@ -93,6 +93,7 @@ public final class ModItems
 
     public static final RegistryObject<Item> HURRICANE_PAGE = page("hurricane_page", new HurricaneSpell(), SpellElement.AIR);
     public static final RegistryObject<Item> LIGHT_ARSENAL_PAGE = page("light_arsenal_page", new LightArsenalSpell(), SpellElement.LIGHT);
+    public static final RegistryObject<Item> LIGHT_CHAINS_PAGE = page("light_chains_page", new com.yanonami.magick.spell.LightChainsSpell(), SpellElement.LIGHT);
 
     // ---------- Itens de elemento (um por elemento, pedido no ritual de toda magia dele) ----------
 
@@ -160,6 +161,12 @@ public final class ModItems
             () -> new ForgeSpawnEggItem(ModEntities.FROST_CAT, 0xDDEBF5, 0x48C8FF, new Item.Properties()));
     public static final RegistryObject<Item> THUNDER_BARD_SPAWN_EGG = ITEMS.register("thunder_bard_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.THUNDER_BARD, 0x6A2A8A, 0xFFE040, new Item.Properties()));
+    public static final RegistryObject<Item> MOSS_COLOSSUS_SPAWN_EGG = ITEMS.register("moss_colossus_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.MOSS_COLOSSUS, 0x4A4E58, 0x40E0C0, new Item.Properties()));
+    public static final RegistryObject<Item> FIRE_PATRON_SPAWN_EGG = ITEMS.register("fire_patron_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.FIRE_PATRON, 0xC2481E, 0xFFC830, new Item.Properties()));
+    public static final RegistryObject<Item> WATER_PATRON_SPAWN_EGG = ITEMS.register("water_patron_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.WATER_PATRON, 0xF0ECE4, 0x1E5AB4, new Item.Properties()));
 
     /** Página "Fogo": projétil que estoura em velas que derretem e explodem. */
     public static final RegistryObject<Item> FIRE_PAGE = ITEMS.register("fire_page",
@@ -185,6 +192,27 @@ public final class ModItems
 
     public static final RegistryObject<Item> ARCANE_TABLE = ITEMS.register("arcane_table",
             () -> new BlockItem(ModBlocks.ARCANE_TABLE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RUNE_STONE = ITEMS.register("rune_stone",
+            () -> new BlockItem(ModBlocks.RUNE_STONE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RUNE_STONE_CORNER = ITEMS.register("rune_stone_corner",
+            () -> new BlockItem(ModBlocks.RUNE_STONE_CORNER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> RUNE_PILLAR = ITEMS.register("rune_pillar",
+            () -> new BlockItem(ModBlocks.RUNE_PILLAR.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> PATRON_ALTAR = ITEMS.register("patron_altar",
+            () -> new BlockItem(ModBlocks.PATRON_ALTAR.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> FIRE_PATRON_FRAGMENT = ITEMS.register("fire_patron_fragment",
+            () -> new com.yanonami.magick.item.PatronFragmentItem(new Item.Properties().stacksTo(64).rarity(net.minecraft.world.item.Rarity.EPIC), SpellElement.FIRE));
+
+    public static final RegistryObject<Item> WATER_PATRON_FRAGMENT = ITEMS.register("water_patron_fragment",
+            () -> new com.yanonami.magick.item.PatronFragmentItem(new Item.Properties().stacksTo(64).rarity(net.minecraft.world.item.Rarity.EPIC), SpellElement.WATER));
+
+    public static final RegistryObject<Item> SACRIFICIAL_DAGGER = ITEMS.register("sacrificial_dagger",
+            () -> new com.yanonami.magick.item.SacrificialDaggerItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
 
     public static final RegistryObject<CreativeModeTab> MAGICK_TAB = TABS.register("magick", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.magick"))

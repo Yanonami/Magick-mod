@@ -38,6 +38,22 @@ public class MobKit
         return rgb | GLOW_FLAG;
     }
 
+    private static final int TINT1_FLAG = 0x02000000, TINT2_FLAG = 0x04000000;
+
+    /** Pixel que pode ser recolorido (canal 1, ex.: pelagem): também vai para &lt;id&gt;_tint1.png em tons de cinza. */
+    public static int tint1(int rgb)
+    {
+        return rgb | TINT1_FLAG;
+    }
+
+    /** Pixel que pode ser recolorido (canal 2, ex.: juba): também vai para &lt;id&gt;_tint2.png. */
+    public static int tint2(int rgb)
+    {
+        return rgb | TINT2_FLAG;
+    }
+
+    static BufferedImage tintMask1, tintMask2;
+
     public static final class Box
     {
         int u, v;
@@ -154,6 +170,8 @@ public class MobKit
         allocate(m);
         BufferedImage tex = new BufferedImage(m.texW, m.texH, BufferedImage.TYPE_INT_ARGB);
         BufferedImage glow = new BufferedImage(m.texW, m.texH, BufferedImage.TYPE_INT_ARGB);
+        tintMask1 = new BufferedImage(m.texW, m.texH, BufferedImage.TYPE_INT_ARGB);
+        tintMask2 = new BufferedImage(m.texW, m.texH, BufferedImage.TYPE_INT_ARGB);
         Map<String, Box> painted = new HashMap<>();
         boolean anyGlow = false;
         for (Part p : m.parts)
@@ -174,9 +192,47 @@ public class MobKit
         ImageIO.write(tex, "png", new File(textures, "entity/" + m.id + ".png"));
         if (anyGlow)
             ImageIO.write(glow, "png", new File(textures, "entity/" + m.id + "_glow.png"));
+        writeTint(tintMask1, new File(textures, "entity/" + m.id + "_tint1.png"));
+        writeTint(tintMask2, new File(textures, "entity/" + m.id + "_tint2.png"));
         writeMesh(m, javaDir);
         if (previewDir != null)
             preview(m, tex, new File(previewDir, m.id + ".png"));
+    }
+
+    /**
+     * Grava a máscara de recolorir em tons de cinza: a luminosidade de cada pixel, ajustada para a
+     * média ficar clara (o jogo multiplica pela cor escolhida). Sem pixels marcados, não grava nada.
+     */
+    static void writeTint(BufferedImage mask, File out) throws Exception
+    {
+        double sum = 0;
+        int n = 0;
+        for (int y = 0; y < mask.getHeight(); y++)
+            for (int x = 0; x < mask.getWidth(); x++)
+                if ((mask.getRGB(x, y) >>> 24) != 0)
+                {
+                    sum += lum(mask.getRGB(x, y));
+                    n++;
+                }
+        if (n == 0)
+        {
+            out.delete();
+            return;
+        }
+        double k = 215.0 / (sum / n);
+        for (int y = 0; y < mask.getHeight(); y++)
+            for (int x = 0; x < mask.getWidth(); x++)
+                if ((mask.getRGB(x, y) >>> 24) != 0)
+                {
+                    int g = clamp((int) Math.round(lum(mask.getRGB(x, y)) * k));
+                    mask.setRGB(x, y, 0xFF000000 | g << 16 | g << 8 | g);
+                }
+        ImageIO.write(mask, "png", out);
+    }
+
+    static double lum(int c)
+    {
+        return 0.299 * ((c >> 16) & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255);
     }
 
     /** Distribui na textura as caixas sem lugar: maiores primeiro, na primeira posição livre. */
@@ -262,6 +318,10 @@ public class MobKit
                     if (c == CLEAR)
                         continue;
                     tex.setRGB(r[0] + x, r[1] + y, 0xFF000000 | (c & 0xFFFFFF));
+                    if ((c & TINT1_FLAG) != 0)
+                        tintMask1.setRGB(r[0] + x, r[1] + y, 0xFF000000 | (c & 0xFFFFFF));
+                    if ((c & TINT2_FLAG) != 0)
+                        tintMask2.setRGB(r[0] + x, r[1] + y, 0xFF000000 | (c & 0xFFFFFF));
                     if ((c & GLOW_FLAG) != 0)
                     {
                         glow.setRGB(r[0] + x, r[1] + y, 0xFF000000 | (c & 0xFFFFFF));

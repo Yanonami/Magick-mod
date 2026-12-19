@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["A", "G", "O"],
+  "key": {
+    "A": { "item": "minecraft:amethyst_shard" },
+    "G": { "item": "minecraft:gold_ingot" },
+    "O": { "item": "minecraft:obsidian" }
+  },
+  "result": { "item": "magick:sacrificial_dagger" }
+}

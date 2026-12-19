@@ -66,6 +66,26 @@ public class MorePages
                 "..................",
                 ".................."}), new File(root, "mob_effect/electrocuted.png"));
         write(scorch(), new File(root, "misc/scorch.png"));
+        write(lightChains(), new File(root, "page/light_chains_page.png"));
+        write(effectIcon(new String[]{
+                "..................",
+                ".oooo........oooo.",
+                ".oyyo........oyyo.",
+                ".oyyoo......ooyyo.",
+                ".ooyyoo....ooyyoo.",
+                "..ooyyoo..ooyyoo..",
+                "...ooyyooooyyoo...",
+                "....ooyWyyWyoo....",
+                ".....oyoooyo......",
+                "....ooyWyyWyoo....",
+                "...ooyyooooyyoo...",
+                "..ooyyoo..ooyyoo..",
+                ".ooyyoo....ooyyoo.",
+                ".oyyoo......ooyyo.",
+                ".oyyo........oyyo.",
+                ".oooo........oooo.",
+                "..................",
+                ".................."}), new File(root, "mob_effect/chained.png"));
     }
 
     // ---------- molduras ----------
@@ -343,6 +363,30 @@ public class MorePages
             inkShape(g, head, 1.0);
             inkLine(g, x, 27, x, 47, 1.0);
         }
+        g.dispose();
+        return downsample(big);
+    }
+
+    /** Correntes de Luz: quatro correntes em X, de elos alternados, presas num aro no meio. */
+    static BufferedImage lightChains()
+    {
+        BufferedImage big = canvas();
+        Graphics2D g = sunCircle(big);
+        for (int c = 0; c < 4; c++)
+        {
+            double ang = Math.PI / 4 + c * Math.PI / 2;
+            for (int k = 0; k < 3; k++)
+            {
+                double d = 8.5 + k * 5.6;
+                double cx = 32 + Math.cos(ang) * d, cy = 33 + Math.sin(ang) * d;
+                Shape link = k % 2 == 0
+                        ? new RoundRectangle2D.Double(-3.6, -2.1, 7.2, 4.2, 4, 4)
+                        : new RoundRectangle2D.Double(-3.6, -0.7, 7.2, 1.4, 1.4, 1.4);
+                inkShape(g, AffineTransform.getTranslateInstance(cx, cy).createTransformedShape(
+                        AffineTransform.getRotateInstance(ang).createTransformedShape(link)), 1.1);
+            }
+        }
+        inkCircle(g, 32, 33, 4.6, 1.2);
         g.dispose();
         return downsample(big);
     }

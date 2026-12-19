@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "magick:rune_stone",
+    "magick:rune_stone_corner",
+    "magick:rune_pillar",
+    "magick:patron_altar"
+  ]
+}

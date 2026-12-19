@@ -1,0 +1,10 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": ["minecraft:nether_wastes", "minecraft:basalt_deltas", "minecraft:crimson_forest", "minecraft:badlands", "minecraft:eroded_badlands", "minecraft:wooded_badlands"],
+  "spawners": {
+    "type": "magick:fire_patron",
+    "weight": 1,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

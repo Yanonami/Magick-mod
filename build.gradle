@@ -84,6 +84,8 @@ minecraft {
         client {
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             property 'forge.enabledGameTestNamespaces', mod_id
+            // Memória do Minecraft ao rodar o jogo de teste.
+            jvmArgs '-Xmx9G', '-Xms2G'
         }
 
         server {

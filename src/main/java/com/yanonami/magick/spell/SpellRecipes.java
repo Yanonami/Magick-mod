@@ -94,7 +94,8 @@ public final class SpellRecipes
                     page(ModItems.LIGHTNING_PAGE.get(), Items.COPPER_INGOT, Items.LIGHTNING_ROD, Items.GLOWSTONE_DUST),
                     // Ar e Luz
                     page(ModItems.HURRICANE_PAGE.get(), Items.FEATHER, Items.PHANTOM_MEMBRANE, Items.STRING),
-                    page(ModItems.LIGHT_ARSENAL_PAGE.get(), Items.GOLD_INGOT, Items.IRON_SWORD, Items.GLOWSTONE_DUST))
+                    page(ModItems.LIGHT_ARSENAL_PAGE.get(), Items.GOLD_INGOT, Items.IRON_SWORD, Items.GLOWSTONE_DUST),
+                    page(ModItems.LIGHT_CHAINS_PAGE.get(), Items.CHAIN, Items.GOLD_INGOT, Items.GLOWSTONE_DUST))
                     // Toda magia pede também o item do seu elemento (Carapaça Aquática, Brasa Eterna...).
                     .stream().map(SpellRecipes::withEssence).toList();
         }

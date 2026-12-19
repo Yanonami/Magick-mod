@@ -72,6 +72,12 @@ public final class ClientSetup
         event.registerEntityRenderer(ModEntities.FROST_CAT.get(), c -> new MagickMobRenderer<>(c, new FrostCatModel(c.bakeLayer(FrostCatModel.LAYER)), "frost_cat", 0.45f, 0.95f, true));
         event.registerEntityRenderer(ModEntities.THUNDER_BARD.get(), c -> new MagickMobRenderer<>(c, new ThunderBardModel(c.bakeLayer(ThunderBardModel.LAYER)), "thunder_bard", 0.8f, 1f, true));
         event.registerEntityRenderer(ModEntities.WIND_APPLE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntities.FIRE_PATRON.get(), c -> new PatronRenderer<>(c, new FirePatronModel(c.bakeLayer(FirePatronModel.LAYER)), "fire_patron", 0.6f, 0.75f));
+        event.registerEntityRenderer(ModEntities.WATER_PATRON.get(), c -> new PatronRenderer<>(c, new WaterPatronModel(c.bakeLayer(WaterPatronModel.LAYER)), "water_patron", 0.7f, 0.8f));
+        event.registerEntityRenderer(ModEntities.PATRON_BUBBLE.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 1.2f, true));
+        event.registerEntityRenderer(ModEntities.PATRON_FIREBALL.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 1.5f, true));
+        event.registerEntityRenderer(ModEntities.MOSS_COLOSSUS.get(), c -> new MagickMobRenderer<>(c, new MossColossusModel(c.bakeLayer(MossColossusModel.LAYER)), "moss_colossus", 1.6f, 1.5f, true));
+        event.registerEntityRenderer(ModEntities.COLOSSUS_ROCK.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 3.0f, false));
         event.registerEntityRenderer(ModEntities.INK_GLOB.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.POISON_SEED.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.BOILING_FLAME.get(), BoilingFlameRenderer::new);
@@ -83,6 +89,7 @@ public final class ClientSetup
         event.registerEntityRenderer(ModEntities.LIGHTNING_CRESCENT.get(), LightningCrescentRenderer::new);
         event.registerEntityRenderer(ModEntities.HURRICANE.get(), HurricaneRenderer::new);
         event.registerEntityRenderer(ModEntities.LIGHT_BLADE.get(), LightBladeRenderer::new);
+        event.registerEntityRenderer(ModEntities.LIGHT_CHAINS.get(), LightChainsRenderer::new);
     }
 
     @SubscribeEvent
@@ -100,6 +107,9 @@ public final class ClientSetup
         event.registerLayerDefinition(InkBlobModel.LAYER, com.yanonami.magick.client.mesh.InkBlobMesh::create);
         event.registerLayerDefinition(CarnivorousDryadModel.LAYER, com.yanonami.magick.client.mesh.CarnivorousDryadMesh::create);
         event.registerLayerDefinition(GroveKnightModel.LAYER, com.yanonami.magick.client.mesh.GroveKnightMesh::create);
+        event.registerLayerDefinition(MossColossusModel.LAYER, com.yanonami.magick.client.mesh.MossColossusMesh::create);
+        event.registerLayerDefinition(FirePatronModel.LAYER, com.yanonami.magick.client.mesh.FirePatronMesh::create);
+        event.registerLayerDefinition(WaterPatronModel.LAYER, com.yanonami.magick.client.mesh.WaterPatronMesh::create);
         event.registerLayerDefinition(StiltReaperModel.LAYER, com.yanonami.magick.client.mesh.StiltReaperMesh::create);
         event.registerLayerDefinition(AppleJesterModel.LAYER, com.yanonami.magick.client.mesh.AppleJesterMesh::create);
         event.registerLayerDefinition(FrostCatModel.LAYER, com.yanonami.magick.client.mesh.FrostCatMesh::create);
@@ -173,7 +183,7 @@ public final class ClientSetup
                 ModItems.FIRE_PAGE.get(), ModItems.ICE_PAGE.get(), ModItems.BOULDER_PAGE.get(), ModItems.SPIKES_PAGE.get(),
                 ModItems.AVALANCHE_PAGE.get(), ModItems.WALL_PAGE.get(), ModItems.FISTS_PAGE.get(),
                 ModItems.FLAME_STEPS_PAGE.get(), ModItems.WATER_BOLT_PAGE.get(), ModItems.WATER_BUBBLE_PAGE.get(), ModItems.LIGHTNING_PAGE.get(),
-                ModItems.HURRICANE_PAGE.get(), ModItems.LIGHT_ARSENAL_PAGE.get());
+                ModItems.HURRICANE_PAGE.get(), ModItems.LIGHT_ARSENAL_PAGE.get(), ModItems.LIGHT_CHAINS_PAGE.get());
     }
 
     /** Partículas das magias: faíscas, ondas de choque e a partícula de cada elemento (mesma classe, comportamentos diferentes). */

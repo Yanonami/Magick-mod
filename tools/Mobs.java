@@ -33,6 +33,9 @@ public class Mobs extends MobKit
         build(appleJester(), textures, java, preview);
         build(frostCat(), textures, java, preview);
         build(thunderBard(), textures, java, preview);
+        build(mossColossus(), textures, java, preview);
+        build(firePatron(), textures, java, preview);
+        build(waterPatron(), textures, java, preview);
     }
 
     // =====================================================================
@@ -1655,6 +1658,432 @@ public class Mobs extends MobKit
         lute.box(-1, -17, -0.5f, 2, 14, 1, (f, x, y, w, h) -> f == Face.FRONT ? glow(x == 0 ? 0xFFF6B0 : 0xFFE040) : noise(0x2A1A10, 4));
         lute.box(-1.5f, -21, -1, 3, 4, 2, (f, x, y, w, h) -> y == 0 ? glow(0xFFE040) : noise(0xD8DCE4, 4));
         lute.box(-0.5f, 3, -1.5f, 1, 3, 1, (f, x, y, w, h) -> noise(0xD8DCE4, 4));             // espeto de baixo
+        return m;
+    }
+
+    // =====================================================================
+    // Colosso Musgoso (Terra, mini-chefe): colosso corcunda que anda apoiado nos punhos. Metade
+    // rocha escura coberta de musgo, folhas, pedras e cipós; metade pedra clara de músculos
+    // talhados. Um olho gigante brilhando cravado no ombro e pelagem de musgo escuro nas pernas.
+    // =====================================================================
+
+    static final int DARK_ROCK = 0x4A4E58, CMOSS = 0x5A8A3A, CMOSS_DARK = 0x3A5E2A, MARBLE = 0xD8D4C8, CFUR = 0x2E3A5A;
+
+    static Painter mossyRock()
+    {
+        return (f, x, y, w, h) -> {
+            int n = R.nextInt(100);
+            if (f == Face.TOP && n < 75 || n < 18) return noise(n % 3 == 0 ? CMOSS_DARK : CMOSS, 7);   // manchas de musgo
+            if (n > 92) return noise(shade(DARK_ROCK, -18), 4);                                     // rachaduras
+            return noise(DARK_ROCK, 6);
+        };
+    }
+
+    static Painter marble()
+    {
+        return (f, x, y, w, h) -> {
+            if (R.nextInt(40) == 0) return noise(0xA8A498, 4);                                      // veios
+            if (y % 5 == 0 && f != Face.TOP) return noise(shade(MARBLE, -22), 3);              // sulcos dos músculos
+            return noise(MARBLE, 5);
+        };
+    }
+
+    static Painter colossusLeaves()
+    {
+        return (f, x, y, w, h) -> {
+            if ((x == 0 || x == w - 1) && (y == 0 || y == h - 1)) return CLEAR;
+            if ((x * 5 + y * 3) % 7 == 0) return CLEAR;
+            return noise((x + y) % 3 == 0 ? 0x7AB84A : CMOSS, 6);
+        };
+    }
+
+    static Model mossColossus()
+    {
+        Model m = new Model("moss_colossus", "MossColossus", 256, 256);
+        Painter fur = (f, x, y, w, h) -> {
+            if (f == Face.BOTTOM) return noise(0x22283A, 3);
+            if (y >= h - 2 && (x * 3 + y) % 3 == 0) return noise(0x1E2434, 3);
+            return noise((x + y * 2) % 4 == 0 ? 0x3A4A6E : CFUR, 5);
+        };
+        // Pernas curtas e grossas, com pelagem de musgo escuro.
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            Part leg = m.part(side == 0 ? "right_leg" : "left_leg", null, 5 * sx, 13, 5);
+            leg.box(-3.5f, 0, -3.5f, 7, 6, 7, side == 0 ? mossyRock() : marble());
+            leg.box(-4, 6, -4, 8, 5, 8, fur);
+            leg.box(-4, 10, -5, 8, 1, 2, (f, x, y, w, h) -> noise(MARBLE, 4));                 // dedões
+        }
+        // Tronco corcunda: metade rocha com musgo, metade mármore.
+        Part body = m.part("body", null, 0, 10, 3, 0.35f, 0, 0);
+        body.box(-9, -16, -7, 9, 16, 14, mossyRock());
+        body.box(0, -16, -7, 9, 16, 14, marble());
+        body.box(-7, 0, -4, 14, 4, 9, (f, x, y, w, h) -> x < w / 2 ? mossyRock().paint(f, x, y, w, h) : marble().paint(f, x, y, w, h));
+        body.box(-9.5f, -17.5f, -6, 10, 3, 12, (f, x, y, w, h) -> noise((x + y) % 3 == 0 ? CMOSS_DARK : CMOSS, 7)); // manto de musgo
+        // O olho gigante no ombro, numa moldura de pedra.
+        Part eye = m.part("eye", body, -4.5f, -10, -7);
+        eye.box(-3.5f, -3.5f, -1.5f, 7, 7, 2, (f, x, y, w, h) -> {
+            if (f != Face.FRONT) return noise(0xE8E0D0, 3);
+            float dx = x - 3, dy = y - 3;
+            double r = Math.sqrt(dx * dx + dy * dy);
+            if (r < 0.8) return 0x0A1418;                                                       // pupila
+            if (r < 2.3) return glow(r < 1.6 ? 0x40E0C0 : 0x1E8A7A);                           // íris
+            if ((x + y) % 4 == 0) return noise(0xC86A6A, 4);                                    // veias
+            return noise(0xF2ECE0, 3);
+        });
+        Painter lid = (f, x, y, w, h) -> noise(DARK_ROCK, 6);
+        eye.box(-4.5f, -4.5f, -1, 9, 1, 2, lid);
+        eye.box(-4.5f, 3.5f, -1, 9, 1, 2, lid);
+        eye.box(-4.5f, -3.5f, -1, 1, 7, 2, lid);
+        eye.box(3.5f, -3.5f, -1, 1, 7, 2, lid);
+        // Pedras, folhas e cipós no lado de rocha.
+        m.part("rock0", body, -7, -17, 2, 0.3f, 0.4f, -0.2f).box(-2.5f, -3, -2.5f, 5, 4, 5, mossyRock());
+        m.part("rock1", body, -3, -16, 5, -0.2f, 0.8f, 0.1f).box(-2, -2, -2, 4, 3, 4, mossyRock());
+        m.part("rock2", body, -9, -8, 4, 0.1f, 0.3f, 0.4f).box(-2, -2, -2, 3, 4, 4, mossyRock());
+        for (int i = 0; i < 5; i++)
+        {
+            float lx = -8 + i * 2.6f, lz = -3 + (i % 3) * 3;
+            m.part("leaf" + i + "a", body, lx, -17.5f, lz, 0, 0.78f, 0).box(-2.5f, -4, 0, 5, 4, 0, colossusLeaves());
+            m.part("leaf" + i + "b", body, lx, -17.5f, lz, 0, -0.78f, 0).box(-2.5f, -4, 0, 5, 4, 0, colossusLeaves());
+        }
+        Painter vine = (f, x, y, w, h) -> (y % 3 == 2 && x == 0) ? noise(0x7AB84A, 5) : (y == h - 1 && (x == 1) ? CLEAR : noise(CMOSS_DARK, 6));
+        for (int i = 0; i < 3; i++)
+            m.part("vine" + i, body, -8 + i * 3, -2 + i, -7.2f).box(-1, 0, 0, 2, 7 + i * 2, 0, vine);
+        // Braços de apoiar no chão: o direito de rocha e musgo, o esquerdo de mármore musculoso.
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            String s = side == 0 ? "right" : "left";
+            Painter mat = side == 0 ? mossyRock() : marble();
+            Part arm = m.part(s + "_arm", null, 11.5f * sx, 0, -3);
+            arm.box(-4, -2, -4, 8, 12, 8, mat);
+            Part fore = m.part(s + "_forearm", arm, 0, 10, 0);
+            fore.box(-4.5f, 0, -4.5f, 9, 10, 9, mat);
+            fore.box(-5, 10, -5.5f, 10, 4, 10, side == 0 ? mossyRock() : (f, x, y, w, h) -> f == Face.FRONT && x % 3 == 2 ? noise(0xA8A498, 3) : marble().paint(f, x, y, w, h));
+            if (side == 0)
+                m.part(s + "_moss", fore, -4.6f, 2, 0, 0, 1.57f, 0).box(-3, 0, 0, 6, 7, 0, colossusLeaves());
+        }
+        // Pedra segurada para arremessar (só aparece na hora).
+        m.part("held_rock", m.parts.stream().filter(p -> p.name.equals("left_forearm")).findFirst().orElseThrow(), 0, 7, -9)
+                .box(-4, -1, -4, 8, 7, 8, mossyRock());
+        return m;
+    }
+
+    // =====================================================================
+    // Patrono do Fogo: criatura símia agachada, de chifres de carneiro em espiral dos dois lados
+    // da cabeça, topete e barba fofos, um grande peitoral de pelo em "V", braços longos com mãos de
+    // dedos compridos e garras apoiadas no chão, pés grandes e um rabo longo e fino que sobe em "S"
+    // e termina num tufo. Pelagem vermelho-alaranjada, pelo da juba cor de brasa, rosto e mãos cor
+    // de pele, chifres dourados escurecendo até a ponta e o tufo do rabo em chama viva.
+    // =====================================================================
+
+    static final int PF_FUR = 0xC2481E, PF_FUR_D = 0x8A2C12, PF_FUR_L = 0xE0682A;
+    static final int PF_MANE = 0xF2A03A, PF_MANE_L = 0xFFD070, PF_MANE_D = 0xC8641E;
+    static final int PF_SKIN = 0xF0C29A, PF_SKIN_D = 0xCC8E66, PF_CLAW = 0x2A1A14;
+
+    /** Pelagem (recolorível, canal 1): fios verticais aleatórios, mais escura embaixo. */
+    static Painter pfFur()
+    {
+        return (f, x, y, w, h) -> {
+            if (f == Face.BOTTOM) return tint1(noise(PF_FUR_D, 4));
+            int base = f == Face.TOP ? PF_FUR_L : mix(PF_FUR, shade(PF_FUR, -20), (double) y / Math.max(1, h));
+            int n = R.nextInt(100);
+            if (n < 9) return tint1(noise(PF_FUR_D, 5));
+            if (n > 95) return tint1(noise(PF_FUR_L, 5));
+            return tint1(noise(base, 4));
+        };
+    }
+
+    /** Pelo da juba (recolorível, canal 2): claro em cima e cor de brasa embaixo, com franja recortada. */
+    static Painter pfMane(boolean fringe)
+    {
+        return (f, x, y, w, h) -> {
+            if (fringe && f != Face.TOP && f != Face.BOTTOM && y == h - 1 && x % 2 == 1) return CLEAR;
+            int base = f == Face.TOP ? PF_MANE_L : mix(PF_MANE_L, PF_MANE_D, (double) y / Math.max(1, h - 1));
+            int n = R.nextInt(100);
+            if (n < 8) return tint2(noise(PF_MANE_D, 5));
+            if (n > 94) return tint2(noise(0xFFF0B0, 4));
+            return tint2(noise(base, 4));
+        };
+    }
+
+    static Painter pfSkin()
+    {
+        return (f, x, y, w, h) -> noise(f == Face.BOTTOM ? PF_SKIN_D : PF_SKIN, 4);
+    }
+
+    static Model firePatron()
+    {
+        Model m = new Model("fire_patron", "FirePatron", 128, 128);
+
+        // Pernas curtas e grossas, dobradas, com pés grandes de dedos longos.
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            String s = side == 0 ? "right" : "left";
+            Part leg = m.part(s + "_leg", null, 4f * sx, 13.8f, 5, -0.35f, 0, 0);
+            leg.box(-2.5f, -1, -2.5f, 5, 7, 5, pfFur());
+            Part shin = m.part(s + "_shin", leg, 0, 5.5f, 0, 0.35f, 0, 0);
+            shin.box(-2, 0, -2, 4, 4, 4, pfFur());
+            shin.box(-2.5f, 1, -2.5f, 5, 2, 5, pfMane(true));                                  // pelo do tornozelo
+            shin.box(-2.5f, 4, -4.5f, 5, 1, 6, pfSkin());                                      // sola
+            for (int t = 0; t < 3; t++)
+                shin.box(-2.2f + t * 1.7f, 4, -7, 1, 1, 3, (f, x, y, w, h) -> f == Face.FRONT ? PF_CLAW : noise(PF_SKIN, 4));
+        }
+
+        // Tronco de gorila, inclinado para a frente: costas largas e corcunda, peito de pelo em "V".
+        Part body = m.part("body", null, 0, 13, 5, 1.05f, 0, 0);
+        body.box(-5, -12, -4, 10, 12, 8, pfFur());
+        body.box(-6.5f, -15, -4.5f, 13, 6, 10, pfFur());                                       // ombros e corcunda
+        body.box(-4.5f, -1, -3.5f, 9, 3, 7, pfFur());                                          // quadril
+        body.box(-7, -15.5f, -5, 14, 3, 6, pfMane(true));                                      // gola de pelo
+        body.box(-4.5f, -14, -5.5f, 9, 5, 1, pfMane(true));                                    // peitoral em "V"
+        body.box(-3.5f, -9, -5.5f, 7, 3, 1, pfMane(true));
+        body.box(-2.5f, -6, -5.3f, 5, 2, 1, pfMane(true));
+        body.box(-1, -4, -5.1f, 2, 2, 1, pfMane(true));
+
+        // Rabo longo e fino que sobe em "S" e termina num tufo em chamas.
+        float[] bend = {-0.3f, 0.5f, 0.5f, 0.45f, 0.4f, 0.35f};
+        int[] len = {4, 5, 5, 5, 4, 4};
+        Part parent = null;
+        for (int i = 0; i < bend.length; i++)
+        {
+            Part t = m.part("tail" + i, parent, 0, parent == null ? 12 : 0, parent == null ? 8 : len[i - 1], bend[i], i == 0 ? 0.3f : 0, 0);
+            t.box(-1, -1, 0, 2, 2, len[i], pfFur());
+            parent = t;
+        }
+        Part tuft = m.part("tail_tip", parent, 0, 0, 4, 0.5f, 0, 0);
+        tuft.box(-1.5f, -1.5f, 0, 3, 3, 3, pfMane(false));
+        tuft.box(-1, -1, 2.5f, 2, 2, 3, (f, x, y, w, h) -> glow((x + y) % 2 == 0 ? 0xFFB030 : 0xFF6A10));
+        tuft.box(-0.5f, -2.5f, 3.5f, 1, 1, 2, (f, x, y, w, h) -> glow(0xFFE070));
+
+        // Braços enormes de gorila, apoiados nos nós dos dedos.
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            String s = side == 0 ? "right" : "left";
+            Part arm = m.part(s + "_arm", null, 7.5f * sx, 7, -6, 0, 0, -0.1f * sx);
+            arm.box(-2.5f, -2, -2.5f, 5, 10, 5, pfFur());
+            arm.box(-3.5f, -3, -3, 7, 5, 6, pfMane(true));                                      // ombro
+            Part fore = m.part(s + "_forearm", arm, 0, 8, 0);
+            fore.box(-2.5f, 0, -2.5f, 5, 8, 5, pfFur());
+            fore.box(-2, 0.5f, 2, 4, 3, 1, pfMane(true));                                       // tufo do cotovelo
+            fore.box(-3, 4, -3, 6, 3, 6, pfMane(true));                                         // punho fofo
+            Part hand = m.part(s + "_hand", fore, 0, 7f, 0);
+            hand.box(-2.5f, 0, -3, 5, 2, 5, pfSkin());                                          // punho fechado
+            for (int t = 0; t < 4; t++)
+                hand.box(-2.4f + t * 1.35f, 0.5f, -4, 1, 1, 1, (f, x, y, w, h) -> PF_CLAW);     // nós dos dedos e garras
+            hand.box(sx > 0 ? 1.5f : -2.5f, 0, -3.8f, 1, 1, 1, (f, x, y, w, h) -> noise(PF_SKIN_D, 4)); // polegar
+        }
+
+        // Cabeça de macaco, baixa à frente dos ombros: topete, rosto claro, olhos grandes, barba.
+        Part head = m.part("head", null, 0, 8, -9);
+        head.box(-4.5f, -8, -4, 9, 8, 8, (f, x, y, w, h) -> {
+            if (f != Face.FRONT) return pfFur().paint(f, x, y, w, h);
+            if (y <= 1) return pfMane(false).paint(f, x, y, w, h);                              // franja
+            boolean eyeCol = x == 1 || x == 2 || x == 6 || x == 7;
+            if (y == 2 && eyeCol) return noise(PF_FUR_D, 3);                                    // sobrancelha
+            if ((y == 3 || y == 4) && eyeCol)
+            {
+                boolean inner = x == 2 || x == 6;
+                if (y == 3) return inner ? 0x2A1208 : glow(0xFFB020);                          // pupila e íris
+                return glow(inner ? 0xFFC830 : 0xFFF0C0);
+            }
+            if (x == 0 || x == 8) return pfFur().paint(f, x, y, w, h);
+            return noise(PF_SKIN, 3);
+        });
+        head.box(-2.5f, -3.5f, -5.5f, 5, 3, 2, (f, x, y, w, h) -> {
+            if (f == Face.FRONT && y == 0 && x == 2) return 0x5A2A1A;                           // nariz
+            if (f == Face.FRONT && y == 2 && x >= 1 && x <= 3) return 0x8A4A36;               // boca
+            return noise(PF_SKIN, 3);
+        });
+        head.box(-2.5f, -11, -2.5f, 5, 3, 5, pfMane(false));                                    // topete
+        head.box(-1.5f, -12, -1.5f, 3, 1, 3, pfMane(false));
+        head.box(-0.5f, -13, -0.5f, 1, 1, 2, pfMane(false));
+        head.box(-3.5f, -0.5f, -4.5f, 7, 2, 3, pfMane(true));                                   // barba
+        head.box(-2, 1, -4, 4, 2, 2, pfMane(true));
+        head.box(-5.5f, -4.5f, -2.5f, 1, 4, 4, pfMane(true));                                   // costeletas
+        head.box(4.5f, -4.5f, -2.5f, 1, 4, 4, pfMane(true));
+        head.box(-7, -5.5f, 1, 2, 2, 1, (f, x, y, w, h) -> noise(f == Face.FRONT ? PF_SKIN_D : PF_FUR, 4)); // orelhas
+        head.box(5, -5.5f, 1, 2, 2, 1, (f, x, y, w, h) -> noise(f == Face.FRONT ? PF_SKIN_D : PF_FUR, 4));
+
+        // Chifres de carneiro: espiral longa dos dois lados da cabeça, vista de frente, com anéis.
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            String s = side == 0 ? "horn_r" : "horn_l";
+            for (int k = 0; k < 11; k++)
+            {
+                double th = Math.toRadians(-60 + k * 38);
+                double r = 4.6 - k * 0.3;
+                float x = (float) (sx * (7.5 + r * Math.sin(th)));
+                float y = (float) (-5.5 - r * Math.cos(th));
+                float z = -0.5f + k * 0.3f;
+                int size = k < 4 ? 3 : k < 9 ? 2 : 1;
+                int base = mix(0xEAC878, 0x3A2A1E, Math.min(1.0, k / 10.0));
+                m.part(s + k, head, x, y, z, 0, 0, (float) (sx * th)).box(-size / 2f, -size / 2f, -size / 2f, size, size, size + 1, 0.12f,
+                        (f, px, py2, w, h) -> noise(px == 0 && f != Face.FRONT && f != Face.BACK ? shade(base, -40) : base, 4));
+            }
+        }
+        return m;
+    }
+
+    // =====================================================================
+    // Patrono da Água: criaturinha de corpo branco e fofo com manchas bege, que carrega uma grande
+    // concha em espiral (azul-galáxia, com brilhos), cuja volta final se curva por cima da cabeça.
+    // Olhos enormes com aro, orelhas longas em lâmina com listras onduladas caídas para os lados,
+    // e tentáculos com ventosas espalhados embaixo, de pontas enroladas.
+    // =====================================================================
+
+    static final int WP_BODY = 0xF0ECE4, WP_SPOT = 0xD8C8A8, WP_SHELL = 0x1E5AB4, WP_SHELL_D = 0x123A7A, WP_SHELL_L = 0x3C8AE0;
+
+    /** Corpo branco (recolorível, canal 1) com manchas bege redondas. */
+    static Painter wpBody()
+    {
+        return (f, x, y, w, h) -> {
+            int n = R.nextInt(100);
+            boolean spot = ((x / 3) * 7 + (y / 3) * 5 + f.ordinal()) % 5 == 0 && (x % 3 != 2) && (y % 3 != 2);
+            if (spot) return tint1(noise(WP_SPOT, 4));
+            return tint1(noise(n < 6 ? shade(WP_BODY, -14) : WP_BODY, 3));
+        };
+    }
+
+    /** Franja fofa: igual ao corpo, com a borda de baixo recortada. */
+    static Painter wpFringe()
+    {
+        return (f, x, y, w, h) -> {
+            if (f != Face.TOP && f != Face.BOTTOM && y == h - 1 && x % 2 == 0) return CLEAR;
+            return tint1(noise(R.nextInt(5) == 0 ? shade(WP_BODY, -10) : WP_BODY, 3));
+        };
+    }
+
+    /** Concha azul-galáxia (recolorível, canal 2): manchas claras e escuras, brilhos e uma espiral nas laterais. */
+    static Painter wpShell(boolean spiral)
+    {
+        return (f, x, y, w, h) -> {
+            if (spiral && (f == Face.SIDE_A || f == Face.SIDE_B))
+            {
+                double cx = w * 0.55, cy = h * 0.55, dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+                double r = Math.hypot(dx, dy), a = Math.atan2(dy, dx) + Math.PI;
+                double turn = (r - a * 1.1) % 3.4;
+                if (turn < 0) turn += 3.4;
+                if (turn < 0.9 && r < Math.min(w, h) * 0.5) return tint2(noise(0x0E2A5A, 3));
+            }
+            int n = R.nextInt(1000);
+            if (n < 14) return glow(n < 7 ? 0xC0F4FF : 0x5AF0D8);                               // estrelinhas
+            int band = ((x + y * 2 + f.ordinal() * 3) / 4) % 3;
+            int base = band == 0 ? WP_SHELL_D : band == 1 ? WP_SHELL : WP_SHELL_L;
+            return tint2(noise(mix(base, WP_SHELL, 0.4), 6));
+        };
+    }
+
+    static Model waterPatron()
+    {
+        Model m = new Model("water_patron", "WaterPatron", 128, 128);
+
+        // Base do corpo, fofa, com franja.
+        Part body = m.part("body", null, 0, 24, 0);
+        body.box(-5, -6, -8, 10, 6, 15, wpBody());
+        body.box(-6, -2.5f, -9, 12, 2, 17, wpFringe());
+
+        // A concha em espiral, por cima e para trás, com a volta final sobre a cabeça.
+        Part shell = m.part("shell", body, 0, -6, 1);
+        shell.box(-5, -12, -6.5f, 10, 12, 14, wpShell(true));
+        shell.box(-4.5f, -14, -5, 9, 2, 11, wpShell(false));
+        shell.box(-4.5f, -10.5f, 7.5f, 9, 9, 2, wpShell(false));
+        shell.box(-4, -12.5f, -11, 8, 3, 5, wpShell(false));                                   // volta sobre a cabeça
+        shell.box(-3.5f, -10.5f, -12, 7, 2, 2, wpShell(false));
+
+        // Cabeça na frente, saindo de baixo da concha: olhos enormes com aro, focinho miúdo.
+        Part head = m.part("head", null, 0, 19.5f, -8.5f);
+        head.box(-5, -6, -5, 10, 7, 7, wpBody());
+        head.box(-1, -1.5f, -5.6f, 2, 1, 1, (f, x, y, w, h) -> noise(0xC89A88, 3));           // focinho
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            Part eye = m.part(side == 0 ? "eye_r" : "eye_l", head, 3.2f * sx, -3, -4.6f, 0, 0.35f * -sx, 0);
+            eye.box(-3, -3, -0.8f, 6, 6, 1, (f, x, y, w, h) -> {
+                boolean corner = (x == 0 || x == w - 1) && (y == 0 || y == h - 1);
+                return corner ? tint1(noise(WP_BODY, 3)) : noise(0x9AAAB8, 4);                // aro redondo
+            });
+            eye.box(-2.5f, -2.5f, -1.3f, 5, 5, 1, (f, x, y, w, h) -> {
+                if (f != Face.FRONT) return 0x22323E;
+                boolean corner = (x == 0 || x == w - 1) && (y == 0 || y == h - 1);
+                if (corner) return noise(0x9AAAB8, 4);
+                if ((x == 1 || x == 2) && y == 1 || x == 1 && y == 2) return glow(0xFFFFFF);   // brilho grande
+                if (y == 3 && x >= 2) return glow(0x3AB8D0);                                    // reflexo azul
+                return y <= 1 ? 0x1E3442 : 0x122028;
+            });
+        }
+        // Orelhas longas em lâmina, com listras onduladas, caídas para a frente e para os lados.
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            Part ear = m.part(side == 0 ? "ear_r" : "ear_l", head, 4 * sx, -5.5f, -2, 0.25f, 0.35f * -sx, 2.05f * -sx);
+            ear.box(-2.5f, 0, -0.5f, 5, 12, 1, (f, x, y, w, h) -> {
+                if (y >= h - 2 && (x == 0 || x == w - 1)) return CLEAR;
+                if (y == h - 1 && (x == 1 || x == w - 2)) return CLEAR;
+                int wave = (int) Math.round(Math.sin(x * 1.3) * 1.0);
+                if (((y + wave) % 4 == 1) && y > 1) return tint1(noise(0xC8B088, 4));            // listras onduladas
+                return tint1(noise(WP_BODY, 3));
+            });
+        }
+
+        // Na frente, nadadeiras de tartaruga: braço curto e uma pá larga e chata, varrida para trás,
+        // com escamas em placas. Atrás, tentáculos de lula: de cada lado um longo, que termina numa
+        // clava larga cheia de ventosas, e um braço mais curto.
+        Painter flipper = (f, x, y, w, h) -> {
+            boolean seam = (x + (y / 2) % 2) % 3 == 0 || y % 2 == 0 && f != Face.TOP && f != Face.BOTTOM;
+            if (f == Face.BOTTOM) return noise(seam ? 0xC8B490 : 0xE6DCC8, 3);
+            return tint1(noise(seam ? WP_SPOT : WP_BODY, 3));                                     // placas
+        };
+        Painter squid = (f, x, y, w, h) -> {
+            if (f == Face.BOTTOM) return (y % 2 == 0) ? noise(0xE0B8A8, 4) : noise(0xEAD6C4, 3);  // ventosas
+            return tint1(noise((x + y) % 4 == 0 ? WP_SPOT : WP_BODY, 3));
+        };
+        Painter club = (f, x, y, w, h) -> {
+            if (f == Face.BOTTOM) return (x + y) % 2 == 0 ? noise(0xC88878, 4) : noise(0xF0D8C8, 3); // clava de ventosas
+            return tint1(noise(y % 2 == 0 ? WP_SPOT : WP_BODY, 3));
+        };
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            String s = side == 0 ? "r" : "l";
+            float lo = side == 0 ? -1 : 0;                                                        // caixa crescendo para o lado de fora
+            Part f0 = m.part("fl" + s + "0", null, 5 * sx, 21.5f, -5, 0, 0.55f * -sx, 0.1f * sx);
+            f0.box(3 * lo, -1, -1.5f, 3, 2, 3, flipper);
+            Part f1 = m.part("fl" + s + "1", f0, 3 * sx, 0, 0, 0, 0.15f * -sx, 0);
+            f1.box(7 * lo, -0.5f, -1.5f, 7, 1, 5, flipper);
+            Part f2 = m.part("fl" + s + "2", f1, 7 * sx, 0, 0.5f, 0, 0.3f * -sx, 0);
+            f2.box(4 * lo, -0.5f, -0.5f, 4, 1, 3, flipper);
+
+            // Tentáculo longo com clava.
+            Part prev = m.part("tl" + s + "0", null, 2.5f * sx, 22.5f, 6.5f, 0.1f, 0.25f * sx, 0);
+            prev.box(-1, -1, 0, 2, 2, 3, squid);
+            for (int i = 1; i < 6; i++)
+            {
+                Part next = m.part("tl" + s + i, prev, 0, 0, i == 1 ? 3 : 3, 0.12f, 0, 0);
+                if (i < 4)
+                    next.box(-0.5f, -0.5f, 0, 1, 1, 3, 0.25f, squid);
+                else if (i == 4)
+                    next.box(-1.5f, -0.5f, 0, 3, 1, 3, club);
+                else
+                    next.box(-1, -0.5f, 0, 2, 1, 2, club);
+                prev = next;
+            }
+            // Braço curto.
+            prev = m.part("ta" + s + "0", null, 4 * sx, 22.5f, 4.5f, 0.15f, 0.9f * sx, 0);
+            prev.box(-1, -1, 0, 2, 2, 3, squid);
+            for (int i = 1; i < 4; i++)
+            {
+                Part next = m.part("ta" + s + i, prev, 0, 0, i == 1 ? 3 : 2.5f, 0.25f, 0, 0);
+                if (i < 3)
+                    next.box(-0.5f, -0.5f, 0, 1, 1, 3, 0.25f, squid);
+                else
+                    next.box(-0.5f, -0.5f, 0, 1, 1, 2, squid);
+                prev = next;
+            }
+        }
         return m;
     }
 }

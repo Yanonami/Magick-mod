@@ -39,6 +39,9 @@ public final class ModEntityEvents
         event.put(ModEntities.APPLE_JESTER.get(), AppleJesterEntity.createAttributes().build());
         event.put(ModEntities.FROST_CAT.get(), FrostCatEntity.createAttributes().build());
         event.put(ModEntities.THUNDER_BARD.get(), ThunderBardEntity.createAttributes().build());
+        event.put(ModEntities.MOSS_COLOSSUS.get(), MossColossusEntity.createAttributes().build());
+        event.put(ModEntities.FIRE_PATRON.get(), FirePatronEntity.createAttributes().build());
+        event.put(ModEntities.WATER_PATRON.get(), WaterPatronEntity.createAttributes().build());
     }
 
     @SubscribeEvent
@@ -76,6 +79,12 @@ public final class ModEntityEvents
                 Mob::checkMobSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(ModEntities.THUNDER_BARD.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 ThunderBardEntity::checkSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(ModEntities.WATER_PATRON.get(), SpawnPlacements.Type.IN_WATER, Heightmap.Types.OCEAN_FLOOR,
+                WaterPatronEntity::checkSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(ModEntities.FIRE_PATRON.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                FirePatronEntity::checkSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(ModEntities.MOSS_COLOSSUS.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                MossColossusEntity::checkSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(ModEntities.GROVE_KNIGHT.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Mob::checkMobSpawnRules, SpawnPlacementRegisterEvent.Operation.REPLACE);
     }

@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [ { "item": "magick:rune_stone" } ],
+  "result": { "item": "magick:rune_stone_corner" }
+}

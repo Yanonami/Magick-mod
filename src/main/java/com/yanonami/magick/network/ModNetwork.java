@@ -8,7 +8,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork
 {
-    private static final String PROTOCOL = "4";
+    private static final String PROTOCOL = "5";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Magick.MODID, "main"),
@@ -50,6 +50,26 @@ public final class ModNetwork
                 .encoder(SpellVisualPacket::encode)
                 .decoder(SpellVisualPacket::new)
                 .consumerMainThread(SpellVisualPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(PatronSyncPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(PatronSyncPacket::encode)
+                .decoder(PatronSyncPacket::new)
+                .consumerMainThread(PatronSyncPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(TogglePatronPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(TogglePatronPacket::encode)
+                .decoder(TogglePatronPacket::new)
+                .consumerMainThread(TogglePatronPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(PatronColorsPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(PatronColorsPacket::encode)
+                .decoder(PatronColorsPacket::new)
+                .consumerMainThread(PatronColorsPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(ConquestResultPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ConquestResultPacket::encode)
+                .decoder(ConquestResultPacket::new)
+                .consumerMainThread(ConquestResultPacket::handle)
                 .add();
     }
 }

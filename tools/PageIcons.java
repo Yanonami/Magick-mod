@@ -146,6 +146,19 @@ public class PageIcons
                 ".....X....",
                 "....X.....",
                 "..XXXXXX.."});
+        icons.put("light_chains_page", new String[]{
+                "XX......XX",
+                "X.X....X.X",
+                ".XX....XX.",
+                "...X..X...",
+                "....XX....",
+                "...X..X...",
+                "...X..X...",
+                "....XX....",
+                "...X..X...",
+                ".XX....XX.",
+                "X.X....X.X",
+                "XX......XX"});
         icons.put("light_arsenal_page", new String[]{
                 "....XX....",
                 "....XX....",
