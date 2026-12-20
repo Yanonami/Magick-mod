@@ -53,7 +53,11 @@ public class SpellPageItem extends Item
     {
         tooltip.add(Component.translatable("tooltip.magick.element", element.displayName()).withStyle(ChatFormatting.GRAY));
         if (spell != null)
+        {
             tooltip.add(Component.translatable("tooltip.magick.mana_cost", spell.manaCost())
                     .withStyle(ChatFormatting.BLUE));
+            tooltip.add(Component.translatable("tooltip.magick.grade", Component.translatable("skill.magick.grade." + spell.grade()))
+                    .withStyle(ChatFormatting.DARK_PURPLE));
+        }
     }
 }

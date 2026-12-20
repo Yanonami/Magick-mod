@@ -101,10 +101,10 @@ public final class ManaEvents
                 .requires(source -> source.hasPermission(2))
                 .executes(ManaEvents::showMana)
                 .then(Commands.literal("set")
-                        .then(Commands.argument("valor", IntegerArgumentType.integer(0, PlayerMana.MAX_MANA))
+                        .then(Commands.argument("valor", IntegerArgumentType.integer(0, 1000))
                                 .executes(ctx -> changeMana(ctx, true))))
                 .then(Commands.literal("add")
-                        .then(Commands.argument("valor", IntegerArgumentType.integer(-PlayerMana.MAX_MANA, PlayerMana.MAX_MANA))
+                        .then(Commands.argument("valor", IntegerArgumentType.integer(-1000, 1000))
                                 .executes(ctx -> changeMana(ctx, false)))));
     }
 

@@ -24,17 +24,20 @@ import java.util.Random;
 import java.util.UUID;
 
 /**
- * Correntes de Luz: dezenas de correntes douradas saem de círculos de luz no chão, no céu e em volta
- * do alvo, uma atrás da outra, e se prendem nele. Preso, ele não anda, não pula, não voa e não
- * consegue ferir ninguém, até as correntes se partirem. A entidade fica parada onde o alvo foi
- * preso; as pontas das correntes (as "âncoras") são sorteadas a partir do UUID dela, igual no
- * servidor e no cliente.
+ * Correntes de Luz: dezesseis correntes douradas saem de círculos de luz no chão, no céu e em volta
+ * do alvo, uma atrás da outra, e prendem os braços e as pernas dele (cada corrente agarra o lado do
+ * corpo virado para a sua âncora). Preso, ele não anda, não pula, não voa e não fere ninguém.
+ * No fim, as correntes se esticam e puxam de volta, um membro de cada vez (4 puxões): cada puxão
+ * fere e arranca o alvo na direção das correntes daquele membro, até todas voltarem para as âncoras.
+ * As âncoras são sorteadas a partir do UUID da entidade, iguais no servidor e no cliente.
  */
 public class LightChainsEntity extends Entity
 {
-    public static final int COUNT = 30;
+    public static final int COUNT = 16;
     /** Ticks até a última corrente chegar; cada uma leva {@link #REACH_TICKS} para esticar. */
-    public static final int BIND_TICKS = 18, REACH_TICKS = 6, BREAK_TICKS = 10;
+    public static final int BIND_TICKS = 16, REACH_TICKS = 6;
+    /** No fim: 4 puxões (braço direito, braço esquerdo, perna direita, perna esquerda), um a cada PULL_GAP ticks. */
+    public static final int PULL_GAP = 6, TENSE_TICKS = 4, SNAP_TICKS = 4, PULLS = 4;
     private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(LightChainsEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DURATION = SynchedEntityData.defineId(LightChainsEntity.class, EntityDataSerializers.INT);
 
@@ -64,6 +67,7 @@ public class LightChainsEntity extends Entity
         entityData.define(DURATION, 120);
     }
 
+    /** Tick em que as correntes começam a puxar de volta. */
     public int duration()
     {
         return entityData.get(DURATION);
@@ -74,20 +78,18 @@ public class LightChainsEntity extends Entity
         return level().getEntity(entityData.get(TARGET)) instanceof LivingEntity living ? living : null;
     }
 
-    /** De onde sai cada corrente, relativo à entidade: do chão, do céu e dos lados. */
+    /** Qual membro a corrente i prende: 0 braço direito, 1 braço esquerdo, 2 perna direita, 3 perna esquerda. */
+    public static int limb(int i)
+    {
+        return i % PULLS;
+    }
+
+    /** De onde sai cada corrente, relativo à entidade. */
     public Vec3[] anchors()
     {
         if (anchors == null)
             build();
         return anchors;
-    }
-
-    /** Onde cada corrente se prende no alvo (fração da altura dele). */
-    public float[] heights()
-    {
-        if (heights == null)
-            build();
-        return heights;
     }
 
     private void build()
@@ -97,30 +99,73 @@ public class LightChainsEntity extends Entity
         heights = new float[COUNT];
         for (int i = 0; i < COUNT; i++)
         {
-            // Ângulos espalhados por igual (com um pouco de sorte), para fechar o alvo por todos os lados.
-            double a = (i * 2.39996) + r.nextDouble() * 0.4;
+            int limb = limb(i);
+            boolean right = limb % 2 == 0, arm = limb < 2;
+            // Correntes do braço/perna direita saem do lado direito, e assim por diante (com um pouco de sorte).
+            double a = (right ? Math.PI : 0) + (r.nextDouble() - 0.5) * 2.2;
             double radius, y;
-            switch (i % 3)
+            int kind = (i / PULLS) % 3;
+            if (arm)
             {
-                case 0 -> { radius = 3.5 + r.nextDouble() * 3; y = -0.2; }                       // do chão
-                case 1 -> { radius = 1.5 + r.nextDouble() * 4; y = 5 + r.nextDouble() * 3.5; }   // do céu
-                default -> { radius = 6 + r.nextDouble() * 3.5; y = 0.8 + r.nextDouble() * 3; }  // dos lados
+                radius = kind == 0 ? 5 + r.nextDouble() * 3 : 2 + r.nextDouble() * 3;
+                y = kind == 0 ? 1.5 + r.nextDouble() * 2 : 5 + r.nextDouble() * 3;               // braços: dos lados e do céu
+            }
+            else
+            {
+                radius = 3 + r.nextDouble() * 3.5;
+                y = kind == 2 ? 0.6 + r.nextDouble() : -0.2;                                      // pernas: do chão
             }
             anchors[i] = new Vec3(Math.cos(a) * radius, y, Math.sin(a) * radius);
-            heights[i] = 0.2f + r.nextFloat() * 0.65f;
+            heights[i] = arm ? 0.68f + r.nextFloat() * 0.1f : 0.12f + r.nextFloat() * 0.1f;
         }
     }
 
-    /** Quanto a corrente i já esticou (0..1) neste instante. */
+    /**
+     * Onde a corrente i agarra o alvo (relativo à entidade): no membro, do lado virado para a âncora.
+     * Antes do puxão, o membro já é esticado um pouco para fora.
+     */
+    public Vec3 attach(int i, Vec3 targetRel, float width, float height, float age)
+    {
+        if (heights == null)
+            build();
+        Vec3 anchor = anchors()[i];
+        Vec3 side = new Vec3(anchor.x - targetRel.x, 0, anchor.z - targetRel.z);
+        side = side.lengthSqr() < 1e-4 ? Vec3.ZERO : side.normalize();
+        float stretch = tension(i, age) * 0.35f;
+        return targetRel.add(side.scale(width * (0.4 + stretch))).add(0, height * heights[i], 0);
+    }
+
+    /** Tensão (0..1) da corrente i antes do puxão do seu membro. */
+    public float tension(int i, float age)
+    {
+        float pull = pullStart(limb(i));
+        float t = (age - (pull - TENSE_TICKS)) / TENSE_TICKS;
+        return age >= pull ? 1f : Math.max(0f, Math.min(1f, t));
+    }
+
+    private float pullStart(int limb)
+    {
+        return duration() + TENSE_TICKS + limb * PULL_GAP;
+    }
+
+    /** Quanto a corrente i está esticada (0..1) neste instante: chega, segura, puxa de volta de uma vez. */
     public float reach(int i, float age)
     {
         float delay = i * (BIND_TICKS - REACH_TICKS) / (float) COUNT;
         float t = Math.min(1f, Math.max(0f, (age - delay) / REACH_TICKS));
         float out = 1f - (1f - t) * (1f - t);
-        int end = duration();
-        if (age > end)
-            out *= Math.max(0f, 1f - (age - end) / BREAK_TICKS);
+        float pull = pullStart(limb(i));
+        if (age > pull)
+        {
+            float back = Math.min(1f, (age - pull) / SNAP_TICKS);
+            out *= 1f - back * back;
+        }
         return out;
+    }
+
+    private int endTick()
+    {
+        return duration() + TENSE_TICKS + (PULLS - 1) * PULL_GAP + SNAP_TICKS + 1;
     }
 
     @Override
@@ -132,62 +177,81 @@ public class LightChainsEntity extends Entity
         if (level().isClientSide)
         {
             // Brilhos correndo pelas correntes.
-            if (target != null && tickCount < end)
-                for (int k = 0; k < 4; k++)
+            if (target != null)
+                for (int k = 0; k < 3; k++)
                 {
                     int i = random.nextInt(COUNT);
                     float reach = reach(i, tickCount);
                     if (reach <= 0f)
                         continue;
+                    Vec3 rel = target.position().subtract(position());
                     Vec3 a = position().add(anchors()[i]);
-                    Vec3 b = target.position().add(0, target.getBbHeight() * heights()[i], 0);
+                    Vec3 b = position().add(attach(i, rel, target.getBbWidth(), target.getBbHeight(), tickCount));
                     Vec3 at = a.lerp(b, random.nextFloat() * reach);
                     level().addParticle(SpellFx.mote(SpellElement.LIGHT, 0.8f), at.x, at.y, at.z, 0, 0.01, 0);
                 }
             return;
         }
         ServerLevel server = (ServerLevel) level();
-        if ((target == null || !target.isAlive()) && tickCount < end)
+        if (target == null || !target.isAlive())
         {
-            entityData.set(DURATION, tickCount);                                                  // alvo sumiu: as correntes se partem
-            end = tickCount;
+            if (tickCount > 2)
+                discard();
+            return;
         }
-        if (tickCount < end && target != null)
+        Entity owner = ownerId == null ? null : server.getEntity(ownerId);
+        LivingEntity source = owner instanceof LivingEntity l ? l : null;
+        if (tickCount < endTick())
+            target.addEffect(new MobEffectInstance(ModEffects.CHAINED.get(), 5, 0, false, false, true));
+        if (tickCount < end)
         {
-            if (tickCount % 3 == 0)
+            if (tickCount % 4 == 0 && tickCount < BIND_TICKS)
                 server.playSound(null, getX(), getY(), getZ(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 0.9f, 0.7f + random.nextFloat() * 0.6f);
-            if (tickCount >= BIND_TICKS / 2)
-            {
-                target.addEffect(new MobEffectInstance(ModEffects.CHAINED.get(), 5, 0, false, false, true));
-                if (target.distanceToSqr(position()) > 0.09)
-                    target.teleportTo(getX(), getY(), getZ());
-            }
+            if (tickCount >= BIND_TICKS / 2 && target.distanceToSqr(position()) > 0.09)
+                target.teleportTo(getX(), getY(), getZ());
             if (tickCount == BIND_TICKS)
             {
-                Entity owner = ownerId == null ? null : server.getEntity(ownerId);
-                target.hurt(damageSources().indirectMagic(this, owner instanceof LivingEntity l ? l : null), 6f);
+                target.hurt(damageSources().indirectMagic(this, source), 5f);
                 server.playSound(null, getX(), getY(), getZ(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.7f, 1.6f);
                 server.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.2f, 1.4f);
                 server.sendParticles(SpellFx.shockwave(SpellElement.LIGHT, true, 3f), getX(), getY() + 0.1, getZ(), 1, 0, 0, 0, 0);
             }
         }
         if (tickCount == end)
+            server.playSound(null, getX(), getY(), getZ(), SoundEvents.CHAIN_STEP, SoundSource.PLAYERS, 2f, 0.5f);
+
+        // Os puxões: cada membro é puxado pelas suas correntes, ferindo e arrancando o alvo.
+        for (int limb = 0; limb < PULLS; limb++)
         {
-            server.playSound(null, getX(), getY(), getZ(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.5f, 0.7f);
-            server.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.5f, 1.2f);
-            if (target != null)
-                for (int i = 0; i < COUNT; i += 2)
-                {
-                    Vec3 a = position().add(anchors()[i]);
-                    Vec3 b = target.position().add(0, target.getBbHeight() * heights()[i], 0);
-                    for (int k = 1; k <= 4; k++)
-                    {
-                        Vec3 at = a.lerp(b, k / 5.0);
-                        server.sendParticles(SpellFx.spark(SpellElement.LIGHT, true, 0.8f), at.x, at.y, at.z, 1, 0.1, 0.1, 0.1, 0.05);
-                    }
-                }
+            if (tickCount != (int) pullStart(limb))
+                continue;
+            Vec3 rel = target.position().subtract(position());
+            Vec3 pull = Vec3.ZERO;
+            for (int i = 0; i < COUNT; i++)
+            {
+                if (limb(i) != limb)
+                    continue;
+                Vec3 hold = position().add(attach(i, rel, target.getBbWidth(), target.getBbHeight(), tickCount));
+                pull = pull.add(position().add(anchors()[i]).subtract(hold).normalize());
+                server.sendParticles(SpellFx.spark(SpellElement.LIGHT, true, 0.9f), hold.x, hold.y, hold.z, 8, 0.1, 0.1, 0.1, 0.25);
+            }
+            target.invulnerableTime = 0;
+            target.hurt(damageSources().indirectMagic(this, source), 3f);
+            if (pull.lengthSqr() > 1e-4)
+            {
+                pull = pull.normalize();
+                target.setDeltaMovement(pull.x * 0.45, Math.max(0.15, pull.y * 0.3), pull.z * 0.45);
+                target.hurtMarked = true;
+            }
+            server.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.6f, 0.6f + limb * 0.12f);
+            server.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1f, 0.7f);
+            if (limb == PULLS - 1)
+            {
+                server.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.5f, 1.2f);
+                server.sendParticles(SpellFx.shockwave(SpellElement.LIGHT, true, 2.5f), target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 1, 0, 0, 0, 0);
+            }
         }
-        if (tickCount > end + BREAK_TICKS)
+        if (tickCount > endTick())
             discard();
     }
 

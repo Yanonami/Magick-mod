@@ -44,7 +44,6 @@ public class LightChainsRenderer extends EntityRenderer<LightChainsEntity>
         Vec3 body = target.getPosition(partialTick).subtract(origin);
         float width = target.getBbWidth(), height = target.getBbHeight();
         Vec3[] anchors = chains.anchors();
-        float[] heights = chains.heights();
         TextureAtlasSprite gold = BoxDrawer.sprite("block/gold_block");
         VertexConsumer solid = buffers.getBuffer(BoxDrawer.renderType());
         VertexConsumer energy = buffers.getBuffer(MagickRenderTypes.ENERGY);
@@ -58,9 +57,9 @@ public class LightChainsRenderer extends EntityRenderer<LightChainsEntity>
             if (reach <= 0f)
                 continue;
             Vec3 from = anchors[i];
-            // Cada corrente se prende num ponto diferente da superfície do alvo.
-            double side = (i * 1.7) % (Math.PI * 2);
-            Vec3 to = body.add(Math.cos(side) * width * 0.35, height * heights[i], Math.sin(side) * width * 0.35);
+            // Cada corrente agarra um membro, do lado virado para a sua âncora.
+            Vec3 to = chains.attach(i, body, width, height, age);
+            float tension = chains.tension(i, age);
             Vec3 aim = to.subtract(from);
             float full = (float) aim.length();
             float length = full * reach;
@@ -88,7 +87,7 @@ public class LightChainsRenderer extends EntityRenderer<LightChainsEntity>
             for (int k = 0; k < links; k++)
             {
                 float z = k * STEP;
-                float off = shake * Mth.sin(k * 0.7f + i);
+                float off = shake * Mth.sin(k * 0.7f + i) + tension * 0.03f * Mth.sin(age * 5f + k * 1.3f);
                 pose.pushPose();
                 pose.translate(off, 0, z);
                 pose.mulPose(Axis.ZP.rotationDegrees((k % 2) * 90f + i * 13f));
@@ -97,7 +96,7 @@ public class LightChainsRenderer extends EntityRenderer<LightChainsEntity>
             }
 
             // Halo: duas faixas em cruz ao longo da corrente.
-            float pulse = 0.8f + 0.2f * Mth.sin(age * 0.4f + i);
+            float pulse = (0.8f + 0.2f * Mth.sin(age * 0.4f + i)) * (1f + tension * 1.5f);
             for (int c = 0; c < 2; c++)
             {
                 float dx = c == 0 ? 0.2f : 0f, dy = c == 0 ? 0f : 0.2f;

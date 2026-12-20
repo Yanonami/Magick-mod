@@ -12,6 +12,16 @@ public interface Spell
     /** Mana gasta a cada lançamento (nos contínuos, ao começar). */
     int manaCost();
 
+    /**
+     * Grau da magia (I a III), pela força dela: quanto mais mana custa, mais alto. Os graus II e III só podem
+     * ser lançados depois de liberados no ramo do elemento, na árvore do livro.
+     */
+    default int grade()
+    {
+        int mana = manaCost();
+        return mana <= 35 ? 1 : mana <= 55 ? 2 : 3;
+    }
+
     /** Tempo de recarga desta magia depois de lançar (nos contínuos, depois de soltar), em ticks (20 = 1 segundo). Cada magia tem a sua ({@link SpellCooldowns}). */
     int cooldownTicks();
 

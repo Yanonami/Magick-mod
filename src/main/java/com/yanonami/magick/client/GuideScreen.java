@@ -121,22 +121,11 @@ public class GuideScreen extends Screen
 
         // Blocos.
         ItemStack sorcery = ModItems.SORCERY_TABLE.get().getDefaultInstance(), arcane = ModItems.ARCANE_TABLE.get().getDefaultInstance();
-        ItemStack altar = ModItems.PATRON_ALTAR.get().getDefaultInstance(), rune = ModItems.RUNE_STONE.get().getDefaultInstance(),
-                runeCorner = ModItems.RUNE_STONE_CORNER.get().getDefaultInstance(), pillar = ModItems.RUNE_PILLAR.get().getDefaultInstance(),
-                dagger = ModItems.SACRIFICIAL_DAGGER.get().getDefaultInstance();
         View blockPages = new View(List.of(textAndRecipe("sorcery_table", "sorcery_table", sorcery),
-                textAndRecipe("arcane_table", "arcane_table", arcane), patronRitual(),
-                textAndRecipe("patron_altar", "patron_altar", altar), textAndRecipe("rune_stone", "rune_stone", rune),
-                textAndRecipe("rune_stone_corner", "rune_stone_corner", runeCorner), textAndRecipe("rune_pillar", "rune_pillar", pillar), textAndRecipe("sacrificial_dagger", "sacrificial_dagger", dagger)), 0xD9A441, 0);
+                textAndRecipe("arcane_table", "arcane_table", arcane)), 0xD9A441, 0);
         View blocks = new View(List.of(index("guide.magick.tab.blocks", "guide.magick.blocks.text", List.of(
                 new Link(sorcery, sorcery.getHoverName(), 0x8C6A4A, to(blockPages, 0)),
-                new Link(arcane, arcane.getHoverName(), 0xD9A441, to(blockPages, 1)),
-                new Link(altar, Component.translatable("guide.magick.patron_ritual.title"), 0xE0601C, to(blockPages, 2)),
-                new Link(altar, altar.getHoverName(), 0xE0601C, to(blockPages, 3)),
-                new Link(rune, rune.getHoverName(), 0x5C5668, to(blockPages, 4)),
-                new Link(runeCorner, runeCorner.getHoverName(), 0x5C5668, to(blockPages, 5)),
-                new Link(pillar, pillar.getHoverName(), 0x5C5668, to(blockPages, 6)),
-                new Link(dagger, dagger.getHoverName(), 0x8A5AC8, to(blockPages, 7))))), 0xD9A441, 0);
+                new Link(arcane, arcane.getHoverName(), 0xD9A441, to(blockPages, 1))))), 0xD9A441, 0);
         topics.add(new Topic(Component.translatable("guide.magick.tab.blocks"), arcane, 0xD9A441, blocks));
 
         // Magias: o livro e a poção, e um capítulo por elemento (página do elemento com links para as magias dele).
@@ -186,8 +175,6 @@ public class GuideScreen extends Screen
         mobs.add(mob(ModItems.FROST_CAT_SPAWN_EGG.get().getDefaultInstance(), ModEntities.FROST_CAT.get(), "frost_cat", SpellElement.ICE, 40, 40f, 0));
         mobs.add(mob(ModItems.THUNDER_BARD_SPAWN_EGG.get().getDefaultInstance(), ModEntities.THUNDER_BARD.get(), "thunder_bard", SpellElement.LIGHTNING, 28, 20f, 0));
         mobs.add(mob(ModItems.MOSS_COLOSSUS_SPAWN_EGG.get().getDefaultInstance(), ModEntities.MOSS_COLOSSUS.get(), "moss_colossus", SpellElement.EARTH, 21, 25f, 0));
-        mobs.add(mob(ModItems.FIRE_PATRON_SPAWN_EGG.get().getDefaultInstance(), ModEntities.FIRE_PATRON.get(), "fire_patron", SpellElement.FIRE, 40, 35f, 0));
-        mobs.add(mob(ModItems.WATER_PATRON_SPAWN_EGG.get().getDefaultInstance(), ModEntities.WATER_PATRON.get(), "water_patron", SpellElement.WATER, 46, 35f, 0));
         List<Link> mobLinks = new ArrayList<>();
         for (SpellElement element : SpellElement.values())
         {
@@ -204,6 +191,62 @@ public class GuideScreen extends Screen
         ItemStack egg = ModItems.SOUP_GOLEM_SPAWN_EGG.get().getDefaultInstance();
         View mobIndex = new View(List.of(index("guide.magick.tab.mobs", "guide.magick.mobs.text", mobLinks)), 0xC06A3A, 2);
         topics.add(new Topic(Component.translatable("guide.magick.tab.mobs"), egg, 0xC06A3A, mobIndex));
+
+        // Rituais: o de retorno (trazer o patrono caído de volta) e o de sacrifício (trocar de patrono),
+        // cada um com o desenho da construção e as peças.
+        ItemStack altar = ModItems.PATRON_ALTAR.get().getDefaultInstance(), rune = ModItems.RUNE_STONE.get().getDefaultInstance(),
+                runeCorner = ModItems.RUNE_STONE_CORNER.get().getDefaultInstance(), pillar = ModItems.RUNE_PILLAR.get().getDefaultInstance(),
+                dagger = ModItems.SACRIFICIAL_DAGGER.get().getDefaultInstance(), sacAltar = ModItems.SACRIFICIAL_ALTAR.get().getDefaultInstance(),
+                brazier = ModItems.SOUL_BRAZIER.get().getDefaultInstance(), bloodstone = ModItems.BLOODSTONE.get().getDefaultInstance();
+        View ritualPages = new View(List.of(patronRitual(), textAndRecipe("patron_altar", "patron_altar", altar),
+                textAndRecipe("rune_stone", "rune_stone", rune), textAndRecipe("rune_stone_corner", "rune_stone_corner", runeCorner),
+                textAndRecipe("rune_pillar", "rune_pillar", pillar), sacrificeRitual(),
+                textAndRecipe("sacrificial_altar", "sacrificial_altar", sacAltar), textAndRecipe("soul_brazier", "soul_brazier", brazier),
+                textAndRecipe("bloodstone", "bloodstone", bloodstone), textAndRecipe("sacrificial_dagger", "sacrificial_dagger", dagger)), 0xB0242E, 3);
+        View rituals = new View(List.of(index("guide.magick.tab.rituals", "guide.magick.rituals.text", List.of(
+                new Link(altar, Component.translatable("guide.magick.patron_ritual.title"), 0xE0601C, to(ritualPages, 0)),
+                new Link(altar, altar.getHoverName(), 0xE0601C, to(ritualPages, 1)),
+                new Link(rune, rune.getHoverName(), 0x5C5668, to(ritualPages, 2)),
+                new Link(runeCorner, runeCorner.getHoverName(), 0x5C5668, to(ritualPages, 3)),
+                new Link(pillar, pillar.getHoverName(), 0x5C5668, to(ritualPages, 4)),
+                new Link(sacAltar, Component.translatable("guide.magick.sacrifice_ritual.title"), 0xB0242E, to(ritualPages, 5)),
+                new Link(sacAltar, sacAltar.getHoverName(), 0xB0242E, to(ritualPages, 6)),
+                new Link(brazier, brazier.getHoverName(), 0x3AC8E0, to(ritualPages, 7)),
+                new Link(bloodstone, bloodstone.getHoverName(), 0x8A1018, to(ritualPages, 8)),
+                new Link(dagger, dagger.getHoverName(), 0x8A5AC8, to(ritualPages, 9))))), 0xB0242E, 3);
+        topics.add(new Topic(Component.translatable("guide.magick.tab.rituals"), altar, 0xB0242E, rituals));
+
+        // Patronos: como conquistá-los e uma página para cada um (com o fragmento como ícone).
+        List<Spread> patronPages = new ArrayList<>();
+        List<Link> patronLinks = new ArrayList<>();
+        ItemStack fireFragment = ModItems.FIRE_PATRON_FRAGMENT.get().getDefaultInstance();
+        patronPages.add(textPage(fireFragment, "patron_conquest"));
+        patronPages.add(textPage(new ItemStack(ModItems.SPELLBOOK.get()), "skill_trees"));
+        patronLinks.add(new Link(fireFragment, Component.translatable("guide.magick.patron_conquest.title"), 0xE8B830, to(null, 0)));
+        Object[][] patrons = {
+                {ModEntities.FIRE_PATRON.get(), "fire_patron", SpellElement.FIRE, ModItems.FIRE_PATRON_FRAGMENT.get()},
+                {ModEntities.WATER_PATRON.get(), "water_patron", SpellElement.WATER, ModItems.WATER_PATRON_FRAGMENT.get()},
+                {ModEntities.EARTH_PATRON.get(), "earth_patron", SpellElement.EARTH, ModItems.EARTH_PATRON_FRAGMENT.get()},
+                {ModEntities.LIGHTNING_PATRON.get(), "lightning_patron", SpellElement.LIGHTNING, ModItems.LIGHTNING_PATRON_FRAGMENT.get()},
+                {ModEntities.ICE_PATRON.get(), "ice_patron", SpellElement.ICE, ModItems.ICE_PATRON_FRAGMENT.get()},
+                {ModEntities.GRAVITY_PATRON.get(), "gravity_patron", SpellElement.GRAVITY, ModItems.GRAVITY_PATRON_FRAGMENT.get()},
+                {ModEntities.DEATH_PATRON.get(), "death_patron", SpellElement.DEATH, ModItems.DEATH_PATRON_FRAGMENT.get()}};
+        for (Object[] p : patrons)
+        {
+            @SuppressWarnings("unchecked")
+            EntityType<? extends LivingEntity> type = (EntityType<? extends LivingEntity>) p[0];
+            SpellElement element = (SpellElement) p[2];
+            patronPages.add(creature(type, (String) p[1], element, 36, 35f, 0));
+            patronLinks.add(new Link(((net.minecraft.world.item.Item) p[3]).getDefaultInstance(), type.getDescription(), element.glowColor(), null));
+        }
+        View patronView = new View(patronPages, 0xE8B830, 4);
+        for (int i = 0; i < patronLinks.size(); i++)
+        {
+            Link l = patronLinks.get(i);
+            patronLinks.set(i, new Link(l.icon(), l.name(), l.color(), to(patronView, i)));
+        }
+        View patronIndex = new View(List.of(index("guide.magick.tab.patrons", "guide.magick.patrons.text", patronLinks)), 0xE8B830, 4);
+        topics.add(new Topic(Component.translatable("guide.magick.tab.patrons"), fireFragment, 0xE8B830, patronIndex));
 
         // Início: o sumário com os temas.
         List<Link> contents = new ArrayList<>();
@@ -478,6 +521,62 @@ public class GuideScreen extends Screen
                 for (int i = 0; i < parts.length; i++)
                     drawSlot(g, parts[i], sx + i * 24, oy + size + 6, mx, my);
                 g.drawWordWrap(font, Component.translatable("guide.magick.patron_ritual.legend"), x, oy + size + 28, PAGE_W, INK_SOFT);
+            }
+        };
+    }
+
+    private static final ResourceLocation SACRIFICE_MAP = ResourceLocation.fromNamespaceAndPath(Magick.MODID, "textures/gui/sacrifice_ritual.png");
+
+    /** O ritual de sacrifício: explicação à esquerda e o desenho da construção à direita. */
+    private Spread sacrificeRitual()
+    {
+        ItemStack altar = ModItems.SACRIFICIAL_ALTAR.get().getDefaultInstance(), brazier = ModItems.SOUL_BRAZIER.get().getDefaultInstance(),
+                stone = ModItems.BLOODSTONE.get().getDefaultInstance(), dagger = ModItems.SACRIFICIAL_DAGGER.get().getDefaultInstance();
+        return new Spread()
+        {
+            @Override
+            public void left(GuiGraphics g, int x, int y, int mx, int my)
+            {
+                drawItem(g, altar, x, y - 2, mx, my);
+                g.drawString(font, Component.translatable("guide.magick.sacrifice_ritual.title").withStyle(ChatFormatting.BOLD), x + 20, y + 3, INK, false);
+                g.drawWordWrap(font, Component.translatable("guide.magick.sacrifice_ritual.text"), x, y + 22, PAGE_W, INK);
+            }
+
+            @Override
+            public void right(GuiGraphics g, int x, int y, int mx, int my)
+            {
+                header(g, Component.translatable("guide.magick.sacrifice_ritual.layout"), x, y);
+                int size = 88, ox = x + (PAGE_W - size) / 2, oy = y + 18;
+                g.fill(ox - 2, oy - 2, ox + size + 2, oy + size + 2, 0xFF2B1D14);
+                g.fill(ox, oy, ox + size, oy + size, 0xFF4A3A30);
+                g.blit(SACRIFICE_MAP, ox, oy, size, size, 0, 0, 80, 80, 80, 80);
+                ItemStack[] parts = {altar, brazier, stone, dagger};
+                int sx = x + (PAGE_W - parts.length * 24 + 6) / 2;
+                for (int i = 0; i < parts.length; i++)
+                    drawSlot(g, parts[i], sx + i * 24, oy + size + 6, mx, my);
+                g.drawWordWrap(font, Component.translatable("guide.magick.sacrifice_ritual.legend"), x, oy + size + 28, PAGE_W, INK_SOFT);
+            }
+        };
+    }
+
+    /** Página só de texto: "guide.magick.<key>.title/.text" à esquerda e ".title2/.text2" à direita. */
+    private Spread textPage(ItemStack icon, String key)
+    {
+        return new Spread()
+        {
+            @Override
+            public void left(GuiGraphics g, int x, int y, int mx, int my)
+            {
+                drawItem(g, icon, x, y - 2, mx, my);
+                g.drawString(font, Component.translatable("guide.magick." + key + ".title").withStyle(ChatFormatting.BOLD), x + 20, y + 3, INK, false);
+                g.drawWordWrap(font, Component.translatable("guide.magick." + key + ".text"), x, y + 22, PAGE_W, INK);
+            }
+
+            @Override
+            public void right(GuiGraphics g, int x, int y, int mx, int my)
+            {
+                header(g, Component.translatable("guide.magick." + key + ".title2"), x, y);
+                g.drawWordWrap(font, Component.translatable("guide.magick." + key + ".text2"), x, y + 22, PAGE_W, INK);
             }
         };
     }

@@ -13,6 +13,8 @@ public class PlayerMana
 
     private int mana = MAX_MANA;
     private int regenTicks = 0;
+    /** Bônus da árvore do livro: mana máxima e regeneração por segundo. */
+    private int bonusMax = 0, bonusRegen = 0;
     private boolean dirty = true;
 
     public int getMana()
@@ -22,7 +24,7 @@ public class PlayerMana
 
     public int getMaxMana()
     {
-        return MAX_MANA;
+        return MAX_MANA + bonusMax;
     }
 
     public void setMana(int value)
@@ -56,8 +58,19 @@ public class PlayerMana
         {
             regenTicks = 0;
             if (mana < getMaxMana())
-                addMana(Config.manaRegenPerSecond);
+                addMana(Config.manaRegenPerSecond + bonusRegen);
         }
+    }
+
+    public void setBonus(int max, int regen)
+    {
+        if (max != bonusMax)
+        {
+            bonusMax = max;
+            setMana(mana);
+            dirty = true;
+        }
+        bonusRegen = regen;
     }
 
     public boolean isDirty()
@@ -77,18 +90,22 @@ public class PlayerMana
 
     public void copyFrom(PlayerMana other)
     {
+        bonusMax = other.bonusMax;
+        bonusRegen = other.bonusRegen;
         setMana(other.mana);
     }
 
     public CompoundTag save()
     {
         CompoundTag tag = new CompoundTag();
+        tag.putInt("bonus", bonusMax);
         tag.putInt("mana", mana);
         return tag;
     }
 
     public void load(CompoundTag tag)
     {
+        bonusMax = tag.getInt("bonus");
         if (tag.contains("mana"))
             setMana(tag.getInt("mana"));
     }

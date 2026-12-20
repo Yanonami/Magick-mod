@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "lit=false": { "model": "magick:block/soul_brazier" },
+    "lit=true": { "model": "magick:block/soul_brazier_lit" }
+  }
+}

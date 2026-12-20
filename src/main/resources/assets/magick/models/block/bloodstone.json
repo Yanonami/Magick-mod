@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "magick:block/bloodstone_top",
+    "side": "magick:block/bloodstone_side"
+  }
+}

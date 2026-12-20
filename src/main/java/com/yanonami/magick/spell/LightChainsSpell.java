@@ -16,9 +16,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Correntes de Luz: mire numa criatura (até 24 blocos). Trinta correntes douradas saem de círculos
- * de luz no chão, no céu e em volta dela, se prendem nela e a deixam presa por 6 s (3 s nas
- * criaturas muito fortes): não anda, não pula, não voa e não fere ninguém.
+ * Correntes de Luz: mire numa criatura (até 24 blocos). Dezesseis correntes douradas saem de círculos
+ * de luz no chão, no céu e em volta dela, prendem os braços e as pernas dela por 6 s (3 s nas
+ * criaturas muito fortes): não anda, não pula, não voa e não fere ninguém. No fim, puxam de volta,
+ * um membro de cada vez, ferindo e arrancando o alvo.
  */
 public class LightChainsSpell implements Spell
 {

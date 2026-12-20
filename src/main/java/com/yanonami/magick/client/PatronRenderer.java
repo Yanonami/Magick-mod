@@ -179,6 +179,9 @@ public class PatronRenderer<T extends PatronEntity, M extends EntityModel<T>> ex
             drawDagger(pose, buffers, dagger, patron, new Vector3f(top).lerp(stuck, fall), new Vector3f(0, -1, 0), 2.6f * Math.min(1f, big * 3f));
         }
 
+        // Desenhar as adagas (itens) troca o buffer em uso: pega o de energia de novo.
+        energy = buffers.getBuffer(MagickRenderTypes.ENERGY);
+
         // Rasgos de luz saindo do corpo depois do golpe final.
         if (t > PatronEntity.SAC_STRIKE && t < PatronEntity.SAC_FLASH)
         {

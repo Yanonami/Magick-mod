@@ -128,7 +128,7 @@ public class FirePatronEntity extends PatronEntity
         double d = distanceTo(target);
         boolean sees = hasLineOfSight(target);
         float speedUp = isBonded() ? 1f : 0.8f;
-        if (roarCooldown == 0 && d < 6 && sees)
+        if (can(2) && roarCooldown == 0 && d < 6 && sees)
         {
             roarCooldown = (int) (160 * speedUp) + random.nextInt(40);
             roarLeft = 20;
@@ -136,7 +136,7 @@ public class FirePatronEntity extends PatronEntity
             playSound(SoundEvents.RAVAGER_ROAR, 1.6f, 1.4f);
             playSound(SoundEvents.BLAZE_SHOOT, 1.6f, 0.6f);
         }
-        else if (leapCooldown == 0 && d > 4 && d < 13 && onGround() && sees)
+        else if (can(1) && leapCooldown == 0 && d > 4 && d < 13 && onGround() && sees)
         {
             leapCooldown = (int) (120 * speedUp) + random.nextInt(40);
             leaping = true;

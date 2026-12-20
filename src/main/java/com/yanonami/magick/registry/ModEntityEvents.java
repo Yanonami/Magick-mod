@@ -42,6 +42,11 @@ public final class ModEntityEvents
         event.put(ModEntities.MOSS_COLOSSUS.get(), MossColossusEntity.createAttributes().build());
         event.put(ModEntities.FIRE_PATRON.get(), FirePatronEntity.createAttributes().build());
         event.put(ModEntities.WATER_PATRON.get(), WaterPatronEntity.createAttributes().build());
+        event.put(ModEntities.EARTH_PATRON.get(), com.yanonami.magick.entity.EarthPatronEntity.createAttributes().build());
+        event.put(ModEntities.LIGHTNING_PATRON.get(), com.yanonami.magick.entity.LightningPatronEntity.createAttributes().build());
+        event.put(ModEntities.ICE_PATRON.get(), com.yanonami.magick.entity.IcePatronEntity.createAttributes().build());
+        event.put(ModEntities.GRAVITY_PATRON.get(), com.yanonami.magick.entity.GravityPatronEntity.createAttributes().build());
+        event.put(ModEntities.DEATH_PATRON.get(), com.yanonami.magick.entity.DeathPatronEntity.createAttributes().build());
     }
 
     @SubscribeEvent
@@ -83,6 +88,16 @@ public final class ModEntityEvents
                 WaterPatronEntity::checkSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(ModEntities.FIRE_PATRON.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 FirePatronEntity::checkSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(ModEntities.EARTH_PATRON.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                com.yanonami.magick.entity.EarthPatronEntity::checkSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(ModEntities.LIGHTNING_PATRON.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                com.yanonami.magick.entity.LightningPatronEntity::checkSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(ModEntities.ICE_PATRON.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                com.yanonami.magick.entity.IcePatronEntity::checkSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(ModEntities.GRAVITY_PATRON.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                com.yanonami.magick.entity.GravityPatronEntity::checkSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(ModEntities.DEATH_PATRON.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                com.yanonami.magick.entity.DeathPatronEntity::checkSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(ModEntities.MOSS_COLOSSUS.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 MossColossusEntity::checkSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(ModEntities.GROVE_KNIGHT.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

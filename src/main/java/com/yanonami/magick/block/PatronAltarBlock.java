@@ -152,6 +152,7 @@ public class PatronAltarBlock extends Block
             PatronManager.spawn(player, new Vec3(center.x, altar.getY() + 1, center.z));
             PatronData.sync(player);
             player.sendSystemMessage(Component.translatable("message.magick.ritual.revived"));
+            com.yanonami.magick.skill.Skills.addAffinity(player, 20f);
             return;
         }
         float p = t / (float) RITUAL_TICKS;

@@ -48,7 +48,7 @@ public final class SpellCooldowns
     /** Começa a recarga da magia (depois de lançar, ou de soltar o botão nas contínuas). */
     public static void start(ServerPlayer player, Spell spell)
     {
-        int ticks = spell.cooldownTicks();
+        int ticks = com.yanonami.magick.skill.Skills.cooldown(player, spell);
         if (ticks <= 0)
             return;
         ENDS.computeIfAbsent(player.getUUID(), k -> new HashMap<>()).put(spell, player.server.getTickCount() + ticks);

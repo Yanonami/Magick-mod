@@ -2,6 +2,8 @@ package com.yanonami.magick.item;
 
 import com.yanonami.magick.entity.PatronEntity;
 import com.yanonami.magick.patron.PatronData;
+import com.yanonami.magick.patron.SacrificeRitual;
+import net.minecraft.core.BlockPos;
 import com.yanonami.magick.spell.SpellElement;
 import com.yanonami.magick.spell.SpellFx;
 import net.minecraft.ChatFormatting;
@@ -60,6 +62,17 @@ public class SacrificialDaggerItem extends SwordItem
         return false;
     }
 
+    /** Avisa o que falta: um altar incompleto perto, ou nenhum. */
+    private static void missingAltar(ServerPlayer sp, BlockPos near)
+    {
+        BlockPos any = SacrificeRitual.anyAltar(sp.level(), near, 8);
+        if (any == null)
+            sp.displayClientMessage(Component.translatable("message.magick.sacrifice.need_altar").withStyle(ChatFormatting.RED), true);
+        else
+            sp.displayClientMessage(Component.translatable("message.magick.sacrifice.incomplete",
+                    SacrificeRitual.problems(sp.level(), any).size()).withStyle(ChatFormatting.RED), true);
+    }
+
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand)
     {
@@ -67,9 +80,18 @@ public class SacrificialDaggerItem extends SwordItem
             return InteractionResult.PASS;
         if (!(player instanceof ServerPlayer sp))
             return InteractionResult.SUCCESS;
-        if (patron.isSacrificing() || !confirmed(sp, patron.element()))
+        if (patron.isSacrificing())
             return InteractionResult.CONSUME;
-        if (patron.startSacrifice(sp))
+        // Só com a construção do ritual de sacrifício pronta, perto do patrono.
+        BlockPos altar = SacrificeRitual.findAltar(sp.level(), patron.blockPosition(), 8);
+        if (altar == null)
+        {
+            missingAltar(sp, patron.blockPosition());
+            return InteractionResult.CONSUME;
+        }
+        if (!confirmed(sp, patron.element()))
+            return InteractionResult.CONSUME;
+        if (patron.startSacrifice(sp, altar))
         {
             sp.swing(hand, true);
             sp.displayClientMessage(Component.translatable("message.magick.dagger.started", patron.getDisplayName()), true);
@@ -91,7 +113,13 @@ public class SacrificialDaggerItem extends SwordItem
             case ACTIVE -> sp.displayClientMessage(Component.translatable("message.magick.dagger.hint"), true);
             case DEAD ->
             {
-                // O patrono caído: liberta o espírito dele.
+                // O patrono caído: liberta o espírito dele, no altar de sacrifício.
+                BlockPos altar = SacrificeRitual.findAltar(level, sp.blockPosition(), 6);
+                if (altar == null)
+                {
+                    missingAltar(sp, sp.blockPosition());
+                    return InteractionResultHolder.consume(stack);
+                }
                 if (element == null || !confirmed(sp, element))
                     return InteractionResultHolder.consume(stack);
                 ((ServerLevel) level).sendParticles(SpellFx.mote(element, 1.6f), sp.getX(), sp.getY() + 1.2, sp.getZ(), 50, 0.5, 0.8, 0.5, 0.1);

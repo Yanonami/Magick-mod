@@ -23,7 +23,6 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.SmoothSwimmingLookControl;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
@@ -79,7 +78,6 @@ public class WaterPatronEntity extends PatronEntity
         super(type, level, BossEvent.BossBarColor.BLUE);
         setPathfindingMalus(BlockPathTypes.WATER, 0f);
         moveControl = new WaterPatronMoveControl(this);
-        lookControl = new SmoothSwimmingLookControl(this, 20);
     }
 
     public static AttributeSupplier.Builder createAttributes()
@@ -202,11 +200,6 @@ public class WaterPatronEntity extends PatronEntity
         return shellLeft > 0;
     }
 
-    private float dmg(float wild, float bonded)
-    {
-        return isBonded() ? bonded : wild;
-    }
-
     // ---------- ataques ----------
 
     @Override
@@ -256,7 +249,7 @@ public class WaterPatronEntity extends PatronEntity
             chargeTick(server);
             return;
         }
-        if (shellCooldown == 0 && getHealth() < getMaxHealth() * 0.4f && getTarget() != null)
+        if (can(3) && shellCooldown == 0 && getHealth() < getMaxHealth() * 0.4f && getTarget() != null)
         {
             shellCooldown = 400;
             shellLeft = SHELL_TICKS;
@@ -279,7 +272,7 @@ public class WaterPatronEntity extends PatronEntity
             int pick = random.nextInt(3);
             for (int k = 0; k < 3; k++, pick = (pick + 1) % 3)
             {
-                if (pick == 0 && whirlCooldown == 0 && d < 5)
+                if (can(2) && pick == 0 && whirlCooldown == 0 && d < 5)
                 {
                     whirlCooldown = (int) (260 * pace) + random.nextInt(60);
                     whirlLeft = WHIRL_TICKS;
@@ -287,7 +280,7 @@ public class WaterPatronEntity extends PatronEntity
                     playSound(SoundEvents.TRIDENT_RIPTIDE_3, 2f, 0.7f);
                     return;
                 }
-                if (pick == 1 && inkCooldown == 0)
+                if (can(2) && pick == 1 && inkCooldown == 0)
                 {
                     inkCooldown = (int) (220 * pace) + random.nextInt(60);
                     lookAt(target, 360f, 90f);
@@ -295,7 +288,7 @@ public class WaterPatronEntity extends PatronEntity
                     inkSpray(server, target);
                     return;
                 }
-                if (pick == 2 && tideCooldown == 0)
+                if (can(1) && pick == 2 && tideCooldown == 0)
                 {
                     tideCooldown = (int) (150 * pace) + random.nextInt(40);
                     tideLeft = 12;
@@ -318,7 +311,7 @@ public class WaterPatronEntity extends PatronEntity
             playSound(SoundEvents.TRIDENT_RIPTIDE_1, 2f, 1f);
             return;
         }
-        if (d > 3 && d < 22 && geyserCooldown == 0 && geyserLeft == 0)
+        if (can(1) && d > 3 && d < 22 && geyserCooldown == 0 && geyserLeft == 0)
         {
             geyserCooldown = (int) (170 * pace) + random.nextInt(50);
             geyserLeft = GEYSER_DELAY + 6;

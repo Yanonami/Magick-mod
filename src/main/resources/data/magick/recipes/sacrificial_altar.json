@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" C ", "BRB", "OOO"],
+  "key": {
+    "C": { "item": "minecraft:crying_obsidian" },
+    "B": { "item": "magick:bloodstone" },
+    "R": { "item": "minecraft:redstone_block" },
+    "O": { "item": "minecraft:polished_blackstone_bricks" }
+  },
+  "result": { "item": "magick:sacrificial_altar" }
+}

@@ -19,6 +19,11 @@ public final class Patrons
         {
             case FIRE -> ModEntities.FIRE_PATRON.get();
             case WATER -> ModEntities.WATER_PATRON.get();
+            case EARTH -> ModEntities.EARTH_PATRON.get();
+            case LIGHTNING -> ModEntities.LIGHTNING_PATRON.get();
+            case ICE -> ModEntities.ICE_PATRON.get();
+            case GRAVITY -> ModEntities.GRAVITY_PATRON.get();
+            case DEATH -> ModEntities.DEATH_PATRON.get();
             default -> null;
         };
     }
@@ -29,6 +34,11 @@ public final class Patrons
         return switch (element)
         {
             case WATER -> new int[] {0xF0ECE4, 0x1E5AB4};
+            case EARTH -> new int[] {0xC02C2C, 0xD2443A};
+            case LIGHTNING -> new int[] {0xF39A2A, 0x5E7CBE};
+            case ICE -> new int[] {0xF4F6FA, 0xC8D0EC};
+            case GRAVITY -> new int[] {0x4A3A66, 0x9A6AD8};
+            case DEATH -> new int[] {0x1E1A24, 0xC02A2E};
             default -> new int[] {0xC2481E, 0xF2A03A};
         };
     }
@@ -39,6 +49,11 @@ public final class Patrons
         {
             case FIRE -> ModItems.FIRE_PATRON_FRAGMENT.get();
             case WATER -> ModItems.WATER_PATRON_FRAGMENT.get();
+            case EARTH -> ModItems.EARTH_PATRON_FRAGMENT.get();
+            case LIGHTNING -> ModItems.LIGHTNING_PATRON_FRAGMENT.get();
+            case ICE -> ModItems.ICE_PATRON_FRAGMENT.get();
+            case GRAVITY -> ModItems.GRAVITY_PATRON_FRAGMENT.get();
+            case DEATH -> ModItems.DEATH_PATRON_FRAGMENT.get();
             default -> null;
         };
     }

@@ -167,6 +167,16 @@ public final class ModItems
             () -> new ForgeSpawnEggItem(ModEntities.FIRE_PATRON, 0xC2481E, 0xFFC830, new Item.Properties()));
     public static final RegistryObject<Item> WATER_PATRON_SPAWN_EGG = ITEMS.register("water_patron_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.WATER_PATRON, 0xF0ECE4, 0x1E5AB4, new Item.Properties()));
+    public static final RegistryObject<Item> EARTH_PATRON_SPAWN_EGG = ITEMS.register("earth_patron_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.EARTH_PATRON, 0xC02C2C, 0xF2EEE6, new Item.Properties()));
+    public static final RegistryObject<Item> LIGHTNING_PATRON_SPAWN_EGG = ITEMS.register("lightning_patron_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.LIGHTNING_PATRON, 0x7C98C8, 0xF39A2A, new Item.Properties()));
+    public static final RegistryObject<Item> ICE_PATRON_SPAWN_EGG = ITEMS.register("ice_patron_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.ICE_PATRON, 0xF4F6FA, 0x9FD4F0, new Item.Properties()));
+    public static final RegistryObject<Item> GRAVITY_PATRON_SPAWN_EGG = ITEMS.register("gravity_patron_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.GRAVITY_PATRON, 0x4A3A66, 0x9A6AD8, new Item.Properties()));
+    public static final RegistryObject<Item> DEATH_PATRON_SPAWN_EGG = ITEMS.register("death_patron_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.DEATH_PATRON, 0xF2F0F2, 0xC02A2E, new Item.Properties()));
 
     /** Página "Fogo": projétil que estoura em velas que derretem e explodem. */
     public static final RegistryObject<Item> FIRE_PAGE = ITEMS.register("fire_page",
@@ -205,11 +215,35 @@ public final class ModItems
     public static final RegistryObject<Item> PATRON_ALTAR = ITEMS.register("patron_altar",
             () -> new BlockItem(ModBlocks.PATRON_ALTAR.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> SACRIFICIAL_ALTAR = ITEMS.register("sacrificial_altar",
+            () -> new BlockItem(ModBlocks.SACRIFICIAL_ALTAR.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> SOUL_BRAZIER = ITEMS.register("soul_brazier",
+            () -> new BlockItem(ModBlocks.SOUL_BRAZIER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> BLOODSTONE = ITEMS.register("bloodstone",
+            () -> new BlockItem(ModBlocks.BLOODSTONE.get(), new Item.Properties()));
+
     public static final RegistryObject<Item> FIRE_PATRON_FRAGMENT = ITEMS.register("fire_patron_fragment",
             () -> new com.yanonami.magick.item.PatronFragmentItem(new Item.Properties().stacksTo(64).rarity(net.minecraft.world.item.Rarity.EPIC), SpellElement.FIRE));
 
     public static final RegistryObject<Item> WATER_PATRON_FRAGMENT = ITEMS.register("water_patron_fragment",
             () -> new com.yanonami.magick.item.PatronFragmentItem(new Item.Properties().stacksTo(64).rarity(net.minecraft.world.item.Rarity.EPIC), SpellElement.WATER));
+
+    public static final RegistryObject<Item> EARTH_PATRON_FRAGMENT = ITEMS.register("earth_patron_fragment",
+            () -> new com.yanonami.magick.item.PatronFragmentItem(new Item.Properties().stacksTo(64).rarity(net.minecraft.world.item.Rarity.EPIC), SpellElement.EARTH));
+
+    public static final RegistryObject<Item> LIGHTNING_PATRON_FRAGMENT = ITEMS.register("lightning_patron_fragment",
+            () -> new com.yanonami.magick.item.PatronFragmentItem(new Item.Properties().stacksTo(64).rarity(net.minecraft.world.item.Rarity.EPIC), SpellElement.LIGHTNING));
+
+    public static final RegistryObject<Item> ICE_PATRON_FRAGMENT = ITEMS.register("ice_patron_fragment",
+            () -> new com.yanonami.magick.item.PatronFragmentItem(new Item.Properties().stacksTo(64).rarity(net.minecraft.world.item.Rarity.EPIC), SpellElement.ICE));
+
+    public static final RegistryObject<Item> GRAVITY_PATRON_FRAGMENT = ITEMS.register("gravity_patron_fragment",
+            () -> new com.yanonami.magick.item.PatronFragmentItem(new Item.Properties().stacksTo(64).rarity(net.minecraft.world.item.Rarity.EPIC), SpellElement.GRAVITY));
+
+    public static final RegistryObject<Item> DEATH_PATRON_FRAGMENT = ITEMS.register("death_patron_fragment",
+            () -> new com.yanonami.magick.item.PatronFragmentItem(new Item.Properties().stacksTo(64).rarity(net.minecraft.world.item.Rarity.EPIC), SpellElement.DEATH));
 
     public static final RegistryObject<Item> SACRIFICIAL_DAGGER = ITEMS.register("sacrificial_dagger",
             () -> new com.yanonami.magick.item.SacrificialDaggerItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));

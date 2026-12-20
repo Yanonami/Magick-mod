@@ -65,6 +65,32 @@ public final class ModBlocks
                     .lightLevel(state -> 7)
                     .noOcclusion()));
 
+    /** Blocos do ritual de sacrifício. */
+    public static final RegistryObject<Block> SACRIFICIAL_ALTAR = BLOCKS.register("sacrificial_altar",
+            () -> new com.yanonami.magick.block.SacrificialAltarBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(4f, 12f)
+                    .sound(SoundType.POLISHED_DEEPSLATE)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(state -> 4)
+                    .noOcclusion()));
+
+    public static final RegistryObject<Block> SOUL_BRAZIER = BLOCKS.register("soul_brazier",
+            () -> new com.yanonami.magick.block.SoulBrazierBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3f, 6f)
+                    .sound(SoundType.LANTERN)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(state -> state.getValue(com.yanonami.magick.block.SoulBrazierBlock.LIT) ? 12 : 0)
+                    .noOcclusion()));
+
+    public static final RegistryObject<Block> BLOODSTONE = BLOCKS.register("bloodstone",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.CRIMSON_NYLIUM)
+                    .strength(2.5f, 6f)
+                    .sound(SoundType.POLISHED_DEEPSLATE)
+                    .requiresCorrectToolForDrops()));
+
     private static BlockBehaviour.Properties runeProperties()
     {
         return BlockBehaviour.Properties.of()

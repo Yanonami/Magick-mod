@@ -126,6 +126,15 @@ public class MobKit
             parts.add(p);
             return p;
         }
+
+        /** Uma peça já criada, pelo nome. */
+        public Part get(String name)
+        {
+            for (Part p : parts)
+                if (p.name.equals(name))
+                    return p;
+            throw new IllegalArgumentException(name);
+        }
     }
 
     // ---------- ajudas de pintura ----------
@@ -190,8 +199,8 @@ public class MobKit
                 anyGlow |= paintBox(tex, glow, b);
             }
         ImageIO.write(tex, "png", new File(textures, "entity/" + m.id + ".png"));
-        if (anyGlow)
-            ImageIO.write(glow, "png", new File(textures, "entity/" + m.id + "_glow.png"));
+        // Sempre escreve o brilho (vazio se não houver): o renderizador dos patronos sempre o desenha.
+        ImageIO.write(glow, "png", new File(textures, "entity/" + m.id + "_glow.png"));
         writeTint(tintMask1, new File(textures, "entity/" + m.id + "_tint1.png"));
         writeTint(tintMask2, new File(textures, "entity/" + m.id + "_tint2.png"));
         writeMesh(m, javaDir);

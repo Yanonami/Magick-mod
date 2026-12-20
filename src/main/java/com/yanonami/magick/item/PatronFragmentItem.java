@@ -69,6 +69,7 @@ public class PatronFragmentItem extends Item
         ((ServerLevel) level).sendParticles(SpellFx.mote(element, 1.6f), sp.getX(), sp.getY() + 1, sp.getZ(), 60, 0.6, 1, 0.6, 0.1);
         level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.8f, 1.2f);
         sp.sendSystemMessage(Component.translatable("message.magick.patron.absorbed"));
+        com.yanonami.magick.skill.Skills.addAffinity(sp, 40f);
         return InteractionResultHolder.consume(stack);
     }
 

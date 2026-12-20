@@ -74,7 +74,13 @@ public final class ClientSetup
         event.registerEntityRenderer(ModEntities.WIND_APPLE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.FIRE_PATRON.get(), c -> new PatronRenderer<>(c, new FirePatronModel(c.bakeLayer(FirePatronModel.LAYER)), "fire_patron", 0.6f, 0.75f));
         event.registerEntityRenderer(ModEntities.WATER_PATRON.get(), c -> new PatronRenderer<>(c, new WaterPatronModel(c.bakeLayer(WaterPatronModel.LAYER)), "water_patron", 0.7f, 0.8f));
+        event.registerEntityRenderer(ModEntities.EARTH_PATRON.get(), c -> new PatronRenderer<>(c, new EarthPatronModel(c.bakeLayer(EarthPatronModel.LAYER)), "earth_patron", 0.8f, 0.75f));
+        event.registerEntityRenderer(ModEntities.LIGHTNING_PATRON.get(), c -> new PatronRenderer<>(c, new LightningPatronModel(c.bakeLayer(LightningPatronModel.LAYER)), "lightning_patron", 0.6f, 0.75f));
+        event.registerEntityRenderer(ModEntities.ICE_PATRON.get(), c -> new PatronRenderer<>(c, new IcePatronModel(c.bakeLayer(IcePatronModel.LAYER)), "ice_patron", 0.5f, 0.85f));
+        event.registerEntityRenderer(ModEntities.GRAVITY_PATRON.get(), c -> new PatronRenderer<>(c, new GravityPatronModel(c.bakeLayer(GravityPatronModel.LAYER)), "gravity_patron", 0.6f, 0.8f));
+        event.registerEntityRenderer(ModEntities.DEATH_PATRON.get(), c -> new PatronRenderer<>(c, new DeathPatronModel(c.bakeLayer(DeathPatronModel.LAYER)), "death_patron", 0.5f, 0.8f));
         event.registerEntityRenderer(ModEntities.PATRON_BUBBLE.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 1.2f, true));
+        event.registerEntityRenderer(ModEntities.PATRON_SHOT.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 1.4f, true));
         event.registerEntityRenderer(ModEntities.PATRON_FIREBALL.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 1.5f, true));
         event.registerEntityRenderer(ModEntities.MOSS_COLOSSUS.get(), c -> new MagickMobRenderer<>(c, new MossColossusModel(c.bakeLayer(MossColossusModel.LAYER)), "moss_colossus", 1.6f, 1.5f, true));
         event.registerEntityRenderer(ModEntities.COLOSSUS_ROCK.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 3.0f, false));
@@ -110,6 +116,11 @@ public final class ClientSetup
         event.registerLayerDefinition(MossColossusModel.LAYER, com.yanonami.magick.client.mesh.MossColossusMesh::create);
         event.registerLayerDefinition(FirePatronModel.LAYER, com.yanonami.magick.client.mesh.FirePatronMesh::create);
         event.registerLayerDefinition(WaterPatronModel.LAYER, com.yanonami.magick.client.mesh.WaterPatronMesh::create);
+        event.registerLayerDefinition(EarthPatronModel.LAYER, com.yanonami.magick.client.mesh.EarthPatronMesh::create);
+        event.registerLayerDefinition(LightningPatronModel.LAYER, com.yanonami.magick.client.mesh.LightningPatronMesh::create);
+        event.registerLayerDefinition(IcePatronModel.LAYER, com.yanonami.magick.client.mesh.IcePatronMesh::create);
+        event.registerLayerDefinition(GravityPatronModel.LAYER, com.yanonami.magick.client.mesh.GravityPatronMesh::create);
+        event.registerLayerDefinition(DeathPatronModel.LAYER, com.yanonami.magick.client.mesh.DeathPatronMesh::create);
         event.registerLayerDefinition(StiltReaperModel.LAYER, com.yanonami.magick.client.mesh.StiltReaperMesh::create);
         event.registerLayerDefinition(AppleJesterModel.LAYER, com.yanonami.magick.client.mesh.AppleJesterMesh::create);
         event.registerLayerDefinition(FrostCatModel.LAYER, com.yanonami.magick.client.mesh.FrostCatMesh::create);

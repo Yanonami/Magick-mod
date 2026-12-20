@@ -257,12 +257,49 @@ public final class ModEntities
                     .clientTrackingRange(10)
                     .build("water_patron"));
 
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.EarthPatronEntity>> EARTH_PATRON = ENTITIES.register("earth_patron",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.EarthPatronEntity::new, MobCategory.MONSTER)
+                    .sized(0.95f, 1.75f)
+                    .clientTrackingRange(10)
+                    .build("earth_patron"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.LightningPatronEntity>> LIGHTNING_PATRON = ENTITIES.register("lightning_patron",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.LightningPatronEntity::new, MobCategory.MONSTER)
+                    .sized(0.8f, 1.6f)
+                    .clientTrackingRange(10)
+                    .build("lightning_patron"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.IcePatronEntity>> ICE_PATRON = ENTITIES.register("ice_patron",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.IcePatronEntity::new, MobCategory.MONSTER)
+                    .sized(0.7f, 1.7f)
+                    .clientTrackingRange(10)
+                    .build("ice_patron"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.GravityPatronEntity>> GRAVITY_PATRON = ENTITIES.register("gravity_patron",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.GravityPatronEntity::new, MobCategory.MONSTER)
+                    .sized(0.9f, 1.6f)
+                    .clientTrackingRange(10)
+                    .build("gravity_patron"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.DeathPatronEntity>> DEATH_PATRON = ENTITIES.register("death_patron",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.DeathPatronEntity::new, MobCategory.MONSTER)
+                    .sized(0.7f, 1.7f)
+                    .clientTrackingRange(10)
+                    .build("death_patron"));
+
     public static final RegistryObject<EntityType<com.yanonami.magick.entity.PatronBubbleEntity>> PATRON_BUBBLE = ENTITIES.register("patron_bubble",
             () -> EntityType.Builder.<com.yanonami.magick.entity.PatronBubbleEntity>of(com.yanonami.magick.entity.PatronBubbleEntity::new, MobCategory.MISC)
                     .sized(0.5f, 0.5f)
                     .clientTrackingRange(8)
                     .updateInterval(10)
                     .build("patron_bubble"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.PatronShotEntity>> PATRON_SHOT = ENTITIES.register("patron_shot",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.PatronShotEntity>of(com.yanonami.magick.entity.PatronShotEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f)
+                    .clientTrackingRange(8)
+                    .updateInterval(10)
+                    .build("patron_shot"));
 
     public static final RegistryObject<EntityType<InkGlobEntity>> INK_GLOB = ENTITIES.register("ink_glob",
             () -> EntityType.Builder.<InkGlobEntity>of(InkGlobEntity::new, MobCategory.MISC)

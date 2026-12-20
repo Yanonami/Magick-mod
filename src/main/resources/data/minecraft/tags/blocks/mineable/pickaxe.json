@@ -4,6 +4,9 @@
     "magick:rune_stone",
     "magick:rune_stone_corner",
     "magick:rune_pillar",
-    "magick:patron_altar"
+    "magick:patron_altar",
+    "magick:sacrificial_altar",
+    "magick:soul_brazier",
+    "magick:bloodstone"
   ]
 }

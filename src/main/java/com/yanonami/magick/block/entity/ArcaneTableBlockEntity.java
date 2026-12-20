@@ -153,7 +153,12 @@ public class ArcaneTableBlockEntity extends BlockEntity
             table.ritualRecipe = null;
             table.ritualElement = null;
             if (level instanceof ServerLevel server)
+            {
                 element.finishRitual(server, table.floatCenter());
+                // Quem está perto ganha Afinidade por criar a página.
+                for (net.minecraft.server.level.ServerPlayer p : server.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class, new AABB(pos).inflate(8)))
+                    com.yanonami.magick.skill.Skills.addAffinity(p, 15f);
+            }
             table.changed();
         }
     }

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["I I", "ISI", " B "],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "S": { "item": "minecraft:soul_soil" },
+    "B": { "item": "minecraft:polished_blackstone" }
+  },
+  "result": { "item": "magick:soul_brazier" }
+}

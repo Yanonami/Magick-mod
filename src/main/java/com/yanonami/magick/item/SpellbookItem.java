@@ -6,6 +6,8 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import com.yanonami.magick.spell.Spell;
 import com.yanonami.magick.spell.SpellCooldowns;
+import com.yanonami.magick.spell.SpellElement;
+import com.yanonami.magick.skill.Skills;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -76,25 +78,37 @@ public class SpellbookItem extends Item implements DyeableLeatherItem
             // Cada magia tem a sua recarga (a das outras páginas não atrapalha).
             if (SpellCooldowns.remaining(caster, spell) > 0)
                 return InteractionResultHolder.fail(book);
+            if (!Skills.canCastGrade(caster, spell))
+            {
+                SpellElement element = Skills.elementOf(spell);
+                caster.displayClientMessage(Component.translatable("message.magick.grade_locked",
+                        Component.translatable("skill.magick.grade." + spell.grade()), element == null ? "" : element.displayName())
+                        .withStyle(ChatFormatting.RED), true);
+                return InteractionResultHolder.fail(book);
+            }
             if (!spell.canCast(server, caster))
                 return InteractionResultHolder.fail(book);
+            int cost = Skills.manaCost(caster, spell);
             // Gasta mana também no criativo, para o HUD de mana refletir os lançamentos.
-            boolean paid = ManaCapability.get(caster).map(mana -> mana.consume(spell.manaCost())).orElse(false);
+            boolean paid = ManaCapability.get(caster).map(mana -> mana.consume(cost)).orElse(false);
             if (!paid)
             {
-                caster.displayClientMessage(Component.translatable("message.magick.not_enough_mana", spell.manaCost())
+                caster.displayClientMessage(Component.translatable("message.magick.not_enough_mana", cost)
                         .withStyle(ChatFormatting.BLUE), true);
                 return InteractionResultHolder.fail(book);
             }
             spell.cast(server, caster);
+            Skills.addAffinity(caster, cost * 0.04f);
             if (!spell.isChanneled())
                 SpellCooldowns.start(caster, spell);
         }
         if (spell.isChanneled())
         {
             // No cliente, sem mana não começa (senão o raio apareceria sem efeito até soltar o botão).
+            if (level.isClientSide && !Skills.canCastGrade(player, spell))
+                return InteractionResultHolder.fail(book);
             if (level.isClientSide && DistExecutor.unsafeCallWhenOn(Dist.CLIENT,
-                    () -> () -> ClientManaData.getMana() < spell.manaCost()) == Boolean.TRUE)
+                    () -> () -> ClientManaData.getMana() < Skills.manaCost(player, spell)) == Boolean.TRUE)
                 return InteractionResultHolder.fail(book);
             player.startUsingItem(hand);
             return InteractionResultHolder.consume(book);

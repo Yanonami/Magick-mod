@@ -11,24 +11,42 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-/** Cliente -> servidor: trocar a página selecionada do livro na mão (Shift + roda do mouse). */
+/**
+ * Cliente -> servidor: trocar a página selecionada do livro na mão. Ou passa para a próxima/anterior
+ * (Shift + roda do mouse), ou escolhe um espaço exato (roda de magias).
+ */
 public class SelectPagePacket
 {
-    private final int direction;
+    private final boolean exact;
+    private final int value;
 
+    private SelectPagePacket(boolean exact, int value)
+    {
+        this.exact = exact;
+        this.value = value;
+    }
+
+    /** Próxima (1) ou anterior (-1) página. */
     public SelectPagePacket(int direction)
     {
-        this.direction = direction;
+        this(false, direction);
+    }
+
+    /** Escolhe exatamente o espaço "slot". */
+    public static SelectPagePacket slot(int slot)
+    {
+        return new SelectPagePacket(true, slot);
     }
 
     public SelectPagePacket(FriendlyByteBuf buf)
     {
-        this(buf.readByte());
+        this(buf.readBoolean(), buf.readVarInt());
     }
 
     public void encode(FriendlyByteBuf buf)
     {
-        buf.writeByte(direction);
+        buf.writeBoolean(exact);
+        buf.writeVarInt(value);
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctx)
@@ -36,13 +54,21 @@ public class SelectPagePacket
         ServerPlayer player = ctx.get().getSender();
         if (player == null)
             return;
-        int step = direction < 0 ? -1 : 1;
         for (InteractionHand hand : InteractionHand.values())
         {
             ItemStack book = player.getItemInHand(hand);
             if (!(book.getItem() instanceof SpellbookItem))
                 continue;
-            int slot = SpellbookData.cycleSelected(book, step);
+            int slot;
+            if (exact)
+            {
+                if (value < 0 || value >= SpellbookData.SLOTS || SpellbookData.getPages(book).get(value).isEmpty())
+                    return;
+                SpellbookData.setSelected(book, value);
+                slot = value;
+            }
+            else
+                slot = SpellbookData.cycleSelected(book, value < 0 ? -1 : 1);
             if (slot < 0)
                 player.displayClientMessage(Component.translatable("message.magick.no_pages"), true);
             else

@@ -31,24 +31,13 @@ public class RitualTextures
         write(blocks, "rune_pillar_top", pillarTop());
         write(blocks, "patron_altar_top", altarTop());
         write(blocks, "patron_altar_side", altarSide());
-        write(items, "fire_patron_fragment", fragment());
-        write(items, "water_patron_fragment", art(new String[] {
-                "................",
-                "......dddd......",
-                "....ddsLLsdd....",
-                "...dsLLssLLsd...",
-                "..dsLsSSSSsLsd..",
-                "..dLsS*kkSsLLd..",
-                ".dsLSkkssk*sLsd.",
-                ".dLsSkSLsk SLd..",
-                ".dLsSk*ssk SLd..",
-                ".dsLsSkkkkSsLd..",
-                "..dsLsSSSSsLd...",
-                "..dLLssLLssd....",
-                "...ddsLLsdd.....",
-                ".....dddd.......",
-                "................",
-                "................"}));
+        write(items, "fire_patron_fragment", fireFragment());
+        write(items, "water_patron_fragment", waterFragment());
+        write(items, "earth_patron_fragment", earthFragment());
+        write(items, "lightning_patron_fragment", lightningFragment());
+        write(items, "ice_patron_fragment", iceFragment());
+        write(items, "gravity_patron_fragment", gravityFragment());
+        write(items, "death_patron_fragment", deathFragment());
         write(items, "sacrificial_dagger", art(new String[] {
                 "..............*.",
                 ".............bB.",
@@ -67,6 +56,14 @@ public class RitualTextures
                 ".pH.............",
                 ".pp............."}));
         write(new File(args[0], "gui"), "patron_ritual", ritualMap());
+        write(blocks, "sacrificial_altar_top", sacrificialAltarTop());
+        write(blocks, "sacrificial_altar_side", sacrificialAltarSide());
+        write(blocks, "bloodstone_side", bloodstone(false));
+        write(blocks, "bloodstone_top", bloodstone(true));
+        write(blocks, "soul_brazier_iron", brazierIron());
+        write(blocks, "soul_brazier_coals", brazierCoals(false));
+        write(blocks, "soul_brazier_coals_lit", brazierCoals(true));
+        write(new File(args[0], "gui"), "sacrifice_ritual", sacrificeMap());
     }
 
     static int noise(int c, int amt)
@@ -274,44 +271,6 @@ public class RitualTextures
         return img;
     }
 
-    /** Lasca de cristal de brasa com o coração amarelo e um fiapo de chama em cima. */
-    static BufferedImage fragment()
-    {
-        String[] art = {
-                "........F.......",
-                ".......FYF......",
-                "........F.......",
-                ".......dcd......",
-                "......dcYcd.....",
-                ".....dcYYYcd....",
-                "....dccYWYccd...",
-                "....dcYYWYYcd...",
-                "...dccYYYYYccd..",
-                "...dcccYYYcccd..",
-                "....dcccYcccd...",
-                ".....dcccccd....",
-                "......dcccd.....",
-                ".......dcd......",
-                "........d.......",
-                "................"};
-        BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
-        for (int y = 0; y < 16; y++)
-            for (int x = 0; x < 16; x++)
-            {
-                int c = switch (art[y].charAt(x))
-                {
-                    case 'd' -> noise(0x7A1E0E, 6);
-                    case 'c' -> noise(x < 8 ? 0xE0501C : 0xC03A14, 8);
-                    case 'Y' -> noise(0xFFB030, 8);
-                    case 'W' -> 0xFFF2C0;
-                    case 'F' -> 0xFF8A20;
-                    default -> 0;
-                };
-                img.setRGB(x, y, c == 0 ? 0 : 0xFF000000 | c);
-            }
-        return img;
-    }
-
     /**
      * O sigilo montado, visto de cima (80x80), para o Compêndio: o anel de pedras acesas giradas
      * certo, o altar no meio e o topo dos pilares sobre os cantos.
@@ -359,6 +318,354 @@ public class RitualTextures
                         }
             }
         return out;
+    }
+
+    // ---------- ritual de sacrifício ----------
+
+    static final int BLACK = 0x2A2228, MORTAR = 0x141016, BLOOD = 0x8A1018, BLOOD_L = 0xC8222E;
+
+    static BufferedImage img16()
+    {
+        return new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+    }
+
+    static void px(BufferedImage img, int x, int y, int rgb)
+    {
+        img.setRGB(x, y, 0xFF000000 | rgb);
+    }
+
+    /** Topo do Altar de Sacrifício: pedra negra com um círculo e sulcos de sangue até o ralo central. */
+    static BufferedImage sacrificialAltarTop()
+    {
+        BufferedImage img = img16();
+        for (int y = 0; y < 16; y++)
+            for (int x = 0; x < 16; x++)
+            {
+                double dx = x - 7.5, dy = y - 7.5, r = Math.hypot(dx, dy);
+                int c = noise(BLACK, 5);
+                if (Math.abs(r - 6.2) < 0.6) c = noise(BLOOD, 6);                                   // círculo
+                if ((x == 7 || x == 8) && r < 6 || (y == 7 || y == 8) && r < 6) c = noise(BLOOD, 6); // sulcos em cruz
+                if (Math.abs(Math.abs(dx) - Math.abs(dy)) < 0.6 && r > 2 && r < 5.5) c = noise(shade(BLOOD, -20), 5);
+                if (r < 1.6) c = r < 0.8 ? 0x0A0406 : noise(BLOOD_L, 6);                             // ralo
+                if (x == 0 || y == 0 || x == 15 || y == 15) c = noise(MORTAR, 3);
+                px(img, x, y, c);
+            }
+        return img;
+    }
+
+    /** Lateral do Altar: tijolos negros, faixa de runas vermelhas em cima e sangue escorrendo. */
+    static BufferedImage sacrificialAltarSide()
+    {
+        BufferedImage img = img16();
+        for (int y = 0; y < 16; y++)
+            for (int x = 0; x < 16; x++)
+            {
+                int c;
+                if (y < 4)
+                    c = y == 2 && (x % 4 == 1 || x % 4 == 2) ? noise(BLOOD_L, 5) : (y == 0 || y == 3 ? noise(MORTAR, 3) : noise(shade(BLACK, 8), 4));
+                else
+                {
+                    int row = (y - 4) / 3, off = row % 2 == 0 ? 0 : 3;
+                    boolean mortar = (y - 4) % 3 == 2 || (x + off) % 6 == 0;
+                    c = mortar ? noise(MORTAR, 3) : noise(BLACK, 6);
+                    if ((x == 4 && y < 9) || (x == 11 && y < 7) || (x == 12 && y >= 7 && y < 8)) c = noise(BLOOD, 6); // gotas escorrendo
+                }
+                px(img, x, y, c);
+            }
+        return img;
+    }
+
+    /** Pedra de Sangue: pedra rubro-negra com veios e um glifo entalhado. */
+    static BufferedImage bloodstone(boolean top)
+    {
+        BufferedImage img = img16();
+        String[] glyph = {
+                "................",
+                "................",
+                "................",
+                "......#..#......",
+                ".......##.......",
+                "......#..#......",
+                ".......##.......",
+                "........#.......",
+                "...#....#....#..",
+                "....#...#...#...",
+                ".....#..#..#....",
+                "......#####.....",
+                "........#.......",
+                "................",
+                "................",
+                "................"};
+        for (int y = 0; y < 16; y++)
+            for (int x = 0; x < 16; x++)
+            {
+                int c = noise(0x3A1216, 6);
+                if (((x * 3 + y * 5) % 11 == 0) || ((x + 2 * y) % 13 == 0 && y % 2 == 0)) c = noise(0x7A1E26, 6); // veios
+                if (glyph[y].charAt(x) == '#') c = top ? noise(BLOOD_L, 5) : noise(0x1A0608, 3);
+                if (!top && (y == 0 || y == 15)) c = noise(MORTAR, 3);
+                if (top && (x == 0 || y == 0 || x == 15 || y == 15)) c = noise(shade(0x3A1216, -14), 3);
+                px(img, x, y, c);
+            }
+        return img;
+    }
+
+    /** Ferro escuro do braseiro, com faixas e rebites. */
+    static BufferedImage brazierIron()
+    {
+        BufferedImage img = img16();
+        for (int y = 0; y < 16; y++)
+            for (int x = 0; x < 16; x++)
+            {
+                int c = noise(0x2E2A30, 5);
+                if (y % 4 == 0) c = noise(0x46404A, 4);
+                if (y % 4 == 1 && x % 4 == 2) c = noise(0x7A7280, 4);                              // rebites
+                px(img, x, y, c);
+            }
+        return img;
+    }
+
+    /** Brasas do braseiro: cinza (apagado) ou brasas de alma acesas. */
+    static BufferedImage brazierCoals(boolean lit)
+    {
+        BufferedImage img = img16();
+        for (int y = 0; y < 16; y++)
+            for (int x = 0; x < 16; x++)
+            {
+                int n = R.nextInt(10);
+                int c = lit ? (n < 3 ? 0x9AF8FF : n < 6 ? 0x3AC8E0 : n < 8 ? 0x1A6A88 : 0x0E2A36)
+                        : (n < 4 ? noise(0x5A5458, 6) : n < 7 ? noise(0x3A3438, 5) : noise(0x8A8288, 5));
+                px(img, x, y, c);
+            }
+        return img;
+    }
+
+    /** O desenho do ritual de sacrifício visto de cima, para o Compêndio. */
+    static BufferedImage sacrificeMap()
+    {
+        BufferedImage altar = sacrificialAltarTop(), stone = bloodstone(true), coals = brazierCoals(true), iron = brazierIron();
+        BufferedImage out = new BufferedImage(80, 80, BufferedImage.TYPE_INT_ARGB);
+        for (int dz = -2; dz <= 2; dz++)
+            for (int dx = -2; dx <= 2; dx++)
+            {
+                boolean corner = Math.abs(dx) == 2 && Math.abs(dz) == 2, edge = !corner && (dx == 0 || dz == 0) && Math.max(Math.abs(dx), Math.abs(dz)) == 2;
+                for (int y = 0; y < 16; y++)
+                    for (int x = 0; x < 16; x++)
+                    {
+                        int c;
+                        if (dx == 0 && dz == 0) c = altar.getRGB(x, y);
+                        else if (edge) c = stone.getRGB(x, y);
+                        else if (corner)
+                        {
+                            boolean bowl = x >= 3 && x <= 12 && y >= 3 && y <= 12, rim = bowl && (x == 3 || x == 12 || y == 3 || y == 12);
+                            c = !bowl ? 0 : rim ? iron.getRGB(x, y) : coals.getRGB(x, y);
+                        }
+                        else c = 0;
+                        out.setRGB((dx + 2) * 16 + x, (dz + 2) * 16 + y, c);
+                    }
+            }
+        return out;
+    }
+
+    // ---------- fragmentos dos patronos: uma parte marcante de cada um ----------
+
+    /** Desenho por letras: pares (letra, cor); cor com o bit 1<<24 não leva ruído. */
+    static BufferedImage sprite(String[] rows, Object... pal)
+    {
+        BufferedImage img = img16();
+        for (int y = 0; y < 16; y++)
+        {
+            if (rows[y].length() != 16)
+                throw new IllegalStateException("linha " + y + " com " + rows[y].length() + " colunas");
+            for (int x = 0; x < 16; x++)
+            {
+                char ch = rows[y].charAt(x);
+                for (int i = 0; i < pal.length; i += 2)
+                    if ((Character) pal[i] == ch)
+                    {
+                        int c = (Integer) pal[i + 1];
+                        px(img, x, y, (c & (1 << 24)) != 0 ? c & 0xFFFFFF : noise(c, 4));
+                    }
+            }
+        }
+        return img;
+    }
+
+    static final int EXACT = 1 << 24;
+
+    /** Ignárok: o chifre de carneiro dourado em espiral, com a ponta em chamas. */
+    static BufferedImage fireFragment()
+    {
+        return sprite(new String[] {
+                "................",
+                "....oooooo......",
+                "..ooggggGGoo....",
+                ".ogggGGGGdGGo...",
+                ".ogGGoooooddGo..",
+                "ogGGo.....odGo..",
+                "ogGo..ooo..oGo..",
+                "ogGo.oGGdo.oGo..",
+                "ogGdooGooo.oGo..",
+                ".oGdo.oo..oGdo..",
+                ".oGGdooooGGdo.y.",
+                "..odGGGGGGdo.yfy",
+                "...oodddddo.yfFf",
+                ".....ooooo.yfFFo",
+                "............oFo.",
+                "................"},
+                'o', 0x3A2A1E, 'g', 0xF0D488, 'G', 0xD8AC60, 'd', 0x9A7440,
+                'y', 0xFFE070 | EXACT, 'f', 0xFFB030 | EXACT, 'F', 0xFF6A10 | EXACT);
+    }
+
+    /** Nautília: a carapaça em espiral, azul-galáxia com estrelinhas e a borda branca da abertura. */
+    static BufferedImage waterFragment()
+    {
+        BufferedImage img = img16();
+        Random r = new Random(5);
+        for (int y = 0; y < 16; y++)
+            for (int x = 0; x < 16; x++)
+            {
+                double dx = x - 7.0, dy = y - 7.5, rad = Math.hypot(dx, dy);
+                double a = Math.atan2(dy, dx);
+                double max = 6.6 + (a > 0.2 && a < 2.2 ? 0.8 : 0);                                     // a última volta sai um pouco
+                if (rad > max + 0.6)
+                    continue;
+                int c;
+                if (rad > max - 0.4)
+                    c = noise(0x0A1E46, 3);                                                             // contorno
+                else if (a > 0.3 && a < 1.9 && rad > max - 2.2)
+                    c = noise(rad > max - 1.2 ? 0xF0ECE4 : 0xD8C8A8, 3);                                // lábio branco da abertura
+                else
+                {
+                    double turn = (rad - (a + Math.PI) / (2 * Math.PI) * 2.4) / 2.4;
+                    double frac = turn - Math.floor(turn);
+                    if (frac < 0.22)
+                        c = noise(0x0E2A5A, 3);                                                         // sulco da espiral
+                    else if (r.nextInt(14) == 0)
+                        c = r.nextBoolean() ? 0xC0F4FF : 0x5AF0D8;                                       // estrelinhas
+                    else
+                        c = noise(frac < 0.6 ? 0x3C8AE0 : 0x1E5AB4, 5);
+                }
+                px(img, x, y, c);
+            }
+        return img;
+    }
+
+    /** Akatsuchi: a máscara de bico branca, com pintura vermelha e os olhos acesos. */
+    static BufferedImage earthFragment()
+    {
+        return sprite(new String[] {
+                "................",
+                "....oooooooo....",
+                "...owwwwwwwwo...",
+                "..owrrrwwrrrwo..",
+                "..owwwwwwwwwwo..",
+                "..owkkwwwwkkwo..",
+                "..owkywwwwykwo..",
+                "..orwwwwwwwwro..",
+                "..orwwwWWwwwro..",
+                "...owwwWWwwwo...",
+                "....oowWWwoo....",
+                "......oWWo......",
+                "......owWo......",
+                ".......oWo......",
+                ".......oro......",
+                "........o......."},
+                'o', 0x3A2A2A, 'w', 0xF2EEE6, 'W', 0xCFC8B8, 'r', 0xC02820, 'k', 0x140C0C | EXACT, 'y', 0xFFC030 | EXACT);
+    }
+
+    /** Raiku: o chapéu de palha com as orelhas de lebre saindo dele. */
+    static BufferedImage lightningFragment()
+    {
+        return sprite(new String[] {
+                "................",
+                "....kk....kk....",
+                "....bb....bb....",
+                "....be....eb....",
+                "....be....eb....",
+                "....bb.oo.bb....",
+                ".....oosSoo.....",
+                "....osSsSSso....",
+                "...osSsSsSSso...",
+                "..osSsSsSsSSso..",
+                ".orrrrrrrrrrrro.",
+                "osSsSsSsSsSsSsSo",
+                ".oooooooooooooo.",
+                "................",
+                "................",
+                "................"},
+                'o', 0x3A2A14, 's', 0xE0BC6C, 'S', 0xB08A40, 'r', 0xB82A24, 'b', 0x5E7CBE, 'e', 0xF2C838, 'k', 0x1E2440);
+    }
+
+    /** Yukiha: o coração de gelo, com brilho e reflexos. */
+    static BufferedImage iceFragment()
+    {
+        return sprite(new String[] {
+                "................",
+                "................",
+                "..oooo....oooo..",
+                ".owllco..occbbo.",
+                ".owlcccoocccbbo.",
+                ".olccccccccccbo.",
+                ".olcccccccccbdo.",
+                ".occcccccccbbdo.",
+                "..occcccccbbdo..",
+                "...occcccbbdo...",
+                "....occcbbdo....",
+                ".....occbdo.....",
+                "......obdo......",
+                ".......oo.......",
+                "................",
+                "................"},
+                'o', 0x2A5A8A, 'w', 0xFFFFFF | EXACT, 'l', 0xDFF6FF | EXACT, 'c', 0xBEEBFF, 'b', 0x8AD4F4, 'd', 0x5AB0E0);
+    }
+
+    /** Nebrax: o buraco negro da barriga, com o disco de acreção brilhando e estrelas em volta. */
+    static BufferedImage gravityFragment()
+    {
+        BufferedImage img = img16();
+        for (int y = 0; y < 16; y++)
+            for (int x = 0; x < 16; x++)
+            {
+                double dx = x - 7.5, dy = (y - 7.5) * 1.15, r = Math.hypot(dx, dy);
+                int c;
+                if (r < 1.6) c = 0x000000;
+                else if (r < 2.6) c = 0xF070E0;
+                else if (r < 3.6) c = (x + y) % 2 == 0 ? 0x5AE0F0 : 0xA080FF;
+                else if (r < 5.0) c = noise(0x4A3A66, 4);
+                else if (r < 5.9) c = noise(0x2A2040, 3);
+                else if (r < 6.6) c = 0x1A1028;
+                else
+                    continue;
+                px(img, x, y, c);
+            }
+        px(img, 1, 1, 0xE8E0FF);
+        px(img, 14, 2, 0xE8E0FF);
+        px(img, 13, 14, 0xE8E0FF);
+        px(img, 2, 13, 0xA080FF);
+        return img;
+    }
+
+    /** Higan: a higanbana, o lírio vermelho dos mortos, com as pétalas recurvadas e os estames longos. */
+    static BufferedImage deathFragment()
+    {
+        return sprite(new String[] {
+                "..s.........s...",
+                "...s..s..s.s....",
+                "....s.s.s.s.....",
+                ".r...sssss...r..",
+                ".Rr..rrsrr..rR..",
+                "..Rrr.rrr.rrR...",
+                "....rrrRrrr.....",
+                "...rr.RrR.rr....",
+                "..rR...g...Rr...",
+                "..R....g....R...",
+                ".......g........",
+                "........g.......",
+                "........g.......",
+                ".......g........",
+                ".......g........",
+                "......gg........"},
+                'r', 0xE0283A, 'R', 0x9A1424, 's', 0xFF8090 | EXACT, 'g', 0x3A6A2A);
     }
 
     static void write(File dir, String name, BufferedImage img) throws Exception

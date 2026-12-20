@@ -36,6 +36,11 @@ public class Mobs extends MobKit
         build(mossColossus(), textures, java, preview);
         build(firePatron(), textures, java, preview);
         build(waterPatron(), textures, java, preview);
+        build(earthPatron(), textures, java, preview);
+        build(lightningPatron(), textures, java, preview);
+        build(icePatron(), textures, java, preview);
+        build(gravityPatron(), textures, java, preview);
+        build(deathPatron(), textures, java, preview);
     }
 
     // =====================================================================
@@ -2083,6 +2088,740 @@ public class Mobs extends MobKit
                     next.box(-0.5f, -0.5f, 0, 1, 1, 2, squid);
                 prev = next;
             }
+        }
+        return m;
+    }
+
+    // =====================================================================
+    // Patronos detalhados (no estilo de Ignárok e Nautília): Terra, Raio, Gelo, Gravidade e Morte.
+    // Peças que o modelo base anima: body, head, arm_r, arm_l e, quando existem, forearm_r/l,
+    // leg_r/l e shin_r/l; o resto é de cada um.
+    // =====================================================================
+
+    static int tc(int ch, int c)
+    {
+        return ch == 1 ? tint1(c) : ch == 2 ? tint2(c) : c;
+    }
+
+    /** Pelo/escamas com fios aleatórios, mais escuro embaixo (ch: 0 fixo, 1 ou 2 recolorível). */
+    static Painter furP(int base, int ch)
+    {
+        return (f, x, y, w, h) -> {
+            if (f == Face.BOTTOM) return tc(ch, noise(shade(base, -30), 4));
+            int b = f == Face.TOP ? shade(base, 14) : mix(base, shade(base, -18), (double) y / Math.max(1, h));
+            int n = R.nextInt(100);
+            if (n < 9) return tc(ch, noise(shade(base, -28), 5));
+            if (n > 95) return tc(ch, noise(shade(base, 22), 5));
+            return tc(ch, noise(b, 4));
+        };
+    }
+
+    /** A mesma pintura com a borda de baixo recortada (franja de pelo, pano rasgado). */
+    static Painter fringe(Painter p)
+    {
+        return (f, x, y, w, h) -> f != Face.TOP && f != Face.BOTTOM && y == h - 1 && x % 2 == 1 ? CLEAR : p.paint(f, x, y, w, h);
+    }
+
+    static Painter solid(int rgb, int n)
+    {
+        return (f, x, y, w, h) -> noise(rgb, n);
+    }
+
+    static Painter glowing(int rgb)
+    {
+        return (f, x, y, w, h) -> glow(rgb);
+    }
+
+    /** Garra: escura, mais clara na base. */
+    static Painter claw()
+    {
+        return (f, x, y, w, h) -> noise(y == 0 ? 0x3A3430 : 0x1A1614, 3);
+    }
+
+    // ---------------- Terra: Akatsuchi, oni corcunda de máscara de bico ----------------
+
+    static final int EP_SKIN = 0xD2443A, EP_KIMONO = 0xC02C2C, EP_SAKURA = 0xF6BCCB, EP_MASK = 0xF2EEE6,
+            EP_HAIR = 0x1C1820, EP_ROPE = 0xE6DCC0, EP_BAND = 0xEAE4D6, EP_IRON = 0x3A3A42;
+
+    static Painter epCloth(boolean chest)
+    {
+        return (f, x, y, w, h) -> {
+            if (chest && f == Face.FRONT && y < h - 2 && Math.abs(x - (w - 1) / 2.0) < (h - y) * 0.32)
+            {
+                if ((x * 3 + y) % 7 == 0) return tint2(noise(0x8A1E1A, 3));                      // cicatrizes
+                return tint2(noise(EP_SKIN, 4));                                                  // peito à mostra
+            }
+            int n = (x * 7 + y * 13 + f.ordinal() * 5) % 19;
+            if (n == 0) return tint1(noise(EP_SAKURA, 4));                                        // flores de cerejeira
+            if (n == 1 && (x + y) % 2 == 0) return tint1(noise(0xFFF4F4, 3));
+            if (y == h - 1 && f != Face.TOP && f != Face.BOTTOM) return tint1(noise(shade(EP_KIMONO, -40), 3)); // barra
+            return tint1(noise(mix(EP_KIMONO, shade(EP_KIMONO, -22), (double) y / Math.max(1, h)), 5));
+        };
+    }
+
+    static Painter epSkin()
+    {
+        return (f, x, y, w, h) -> tint2(noise(f == Face.BOTTOM ? shade(EP_SKIN, -30) : EP_SKIN, 4));
+    }
+
+    static Painter epBandaged()
+    {
+        return (f, x, y, w, h) -> (y + (x % 3 == 0 ? 1 : 0)) % 2 == 0 ? noise(EP_BAND, 3) : noise(shade(EP_BAND, -22), 3);
+    }
+
+    static Painter epScales()
+    {
+        return (f, x, y, w, h) -> {
+            if (f == Face.BOTTOM) return noise((y % 2 == 0) ? 0xE8C8A0 : 0xD0AC80, 3);            // barriga em placas
+            return tint2(noise((x + y * 2) % 4 == 0 ? shade(EP_SKIN, -35) : EP_SKIN, 4));        // escamas
+        };
+    }
+
+    static Painter epFeathers()
+    {
+        return fringe((f, x, y, w, h) -> noise((x + y) % 5 == 0 ? 0x3A3450 : (x % 2 == 0 ? 0x16121A : 0x221C28), 3));
+    }
+
+    static Model earthPatron()
+    {
+        Model m = new Model("earth_patron", "EarthPatron", 128, 128);
+
+        // Pernas grossas de hakama, canelas enfaixadas e pés de garras.
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            String s = side == 0 ? "_r" : "_l";
+            Part leg = m.part("leg" + s, null, 3.5f * sx, 13, 1.5f, -0.1f, 0, 0);
+            leg.box(-2.5f, -1, -2.5f, 5, 7, 5, epCloth(false));
+            Part shin = m.part("shin" + s, leg, 0, 5.5f, 0, 0.1f, 0, 0);
+            shin.box(-2, 0, -2, 4, 4, 4, epBandaged());
+            shin.box(-2.5f, 4, -4, 5, 1, 6, epSkin());                                               // pé
+            for (int t = 0; t < 3; t++)
+                shin.box(-2 + t * 1.6f, 4, -5, 1, 1, 1, claw());
+        }
+
+        // Tronco corcunda, inclinado: peito à mostra cheio de cicatrizes, corda sagrada com papéis,
+        // gola e capa de penas negras.
+        Part body = m.part("body", null, 0, 13, 1.5f, 0.3f, 0, 0);
+        body.box(-5, -12, -3.5f, 10, 12, 7, epCloth(true));
+        body.box(-6.5f, -14, -4, 13, 4, 8, epCloth(false));                                         // ombros
+        body.box(-5.5f, -2, -4, 11, 4, 8, epCloth(false));                                          // quadril
+        body.box(-5.5f, -4.5f, -4, 11, 2, 8, 0.15f, (f, x, y, w, h) -> noise((x + y) % 3 == 0 ? shade(EP_ROPE, -40) : EP_ROPE, 3)); // shimenawa
+        for (int k = 0; k < 3; k++)                                                                 // papéis em zigue-zague
+            body.box(-3.5f + k * 3, -2.5f, -4.6f, 1, 3, 1, (f, x, y, w, h) -> noise(y == 1 ? 0xDCD6CC : 0xFFFFFF, 2));
+        body.box(-7, -15, -4.5f, 14, 2, 9, epFeathers());                                           // gola de penas
+        body.box(-6, -14, 3.5f, 12, 11, 2, epFeathers());                                           // capa de penas
+
+        // Cauda de dragão com espinhos de osso e ponta em pá.
+        float[] tb = {0.9f, -0.35f, -0.35f, -0.3f};
+        int[] tl = {5, 5, 4, 4};
+        Part prev = body;
+        for (int i = 0; i < 4; i++)
+        {
+            Part t = m.part("tail" + i, prev, 0, i == 0 ? -1 : 0, i == 0 ? 3.5f : tl[i - 1], tb[i], 0, 0);
+            int sz = i < 2 ? 3 - i : 1;
+            t.box(-sz / 2f - (i == 0 ? 0 : 0), -sz / 2f, 0, sz, sz, tl[i], i >= 2 ? 0.25f : 0f, epScales());
+            t.box(-0.5f, -sz / 2f - 1.2f, 1, 1, 1, 2, solid(0xE8E0D0, 3));                         // espinho
+            prev = t;
+        }
+        Part spade = m.part("tail_tip", prev, 0, 0, 4, -0.2f, 0, 0);
+        spade.box(-2, -0.5f, 0, 4, 1, 3, epScales());
+        spade.box(-1, -0.5f, 3, 2, 1, 1, epScales());
+
+        // Braços longos de mangas largas, antebraços enfaixados e punhos de garras.
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            String s = side == 0 ? "_r" : "_l";
+            Part arm = m.part("arm" + s, null, 7.5f * sx, 3, -2.5f, 0, 0, -0.08f * sx);
+            arm.box(-3, -2, -3, 6, 7, 6, fringe(epCloth(false)));                                   // manga
+            Part fore = m.part("forearm" + s, arm, 0, 5.5f, 0, -0.35f, 0, 0);
+            fore.box(-2, 0, -2, 4, 6, 4, epBandaged());
+            fore.box(-2.5f, 6, -2.5f, 5, 3, 5, epSkin());                                           // punho
+            for (int t = 0; t < 4; t++)
+                fore.box(-2.4f + t * 1.35f, 8.4f, -3, 1, 1, 1, claw());
+        }
+
+        // Kanabō: clava de ferro cravejada, na mão direita, apontada para a frente e para baixo.
+        Part club = m.part("club", m.get("forearm_r"), 0, 7.5f, 0, -1.15f, 0, 0);
+        club.box(-0.5f, -2, -0.5f, 1, 5, 1, 0.3f, (f, x, y, w, h) -> noise(y % 2 == 0 ? 0x5A2A20 : 0x2A1A14, 3)); // empunhadura
+        club.box(-1, 3, -1, 2, 1, 2, 0.1f, solid(0xB09040, 4));                                     // anel de ouro
+        club.box(-1.5f, 4, -1.5f, 3, 10, 3, 0.35f, (f, x, y, w, h) -> noise(y == 0 || y == h - 1 ? shade(EP_IRON, 20) : EP_IRON, 5));
+        for (int k = 0; k < 12; k++)
+        {
+            float y = 5 + (k / 4) * 3 + (k % 2);
+            int face = k % 4;
+            float x = face == 0 ? -2.7f : face == 1 ? 1.7f : -0.5f, z = face == 2 ? -2.7f : face == 3 ? 1.7f : -0.5f;
+            club.box(x, y, z, 1, 1, 1, solid(0x8A8A94, 4));                                         // cravos
+        }
+
+        // Cabeça de oni: cabelo negro selvagem, máscara de bico com pintura vermelha, olhos acesos,
+        // queixo com presas, chifres vermelhos de ponta de osso, penas negras e uma flor de cerejeira.
+        Part head = m.part("head", null, 0, 2, -4.5f);
+        head.box(-4.5f, -8, -4, 9, 8, 8, epSkin());
+        head.box(-5, -9, -3, 10, 3, 8, solid(EP_HAIR, 3));
+        head.box(-5.5f, -7, 2.5f, 11, 10, 3, fringe(solid(EP_HAIR, 3)));                          // juba nas costas
+        head.box(-5.5f, -7, -3, 1, 6, 6, fringe(solid(EP_HAIR, 3)));
+        head.box(4.5f, -7, -3, 1, 6, 6, fringe(solid(EP_HAIR, 3)));
+        for (int k = 0; k < 5; k++)
+            head.box(-4.5f + k * 2, -11 - (k % 2), -2 + (k % 3), 2, 2 + (k % 2), 2, solid(EP_HAIR, 3)); // espetos
+        head.box(-4, -7.5f, -5, 8, 6, 1, (f, x, y, w, h) -> {
+            if (f != Face.FRONT) return noise(EP_MASK, 3);
+            boolean eye = (x == 1 || x == 2 || x == w - 2 || x == w - 3) && (y == 2 || y == 3);
+            if (eye) return y == 2 && (x == 2 || x == w - 3) ? glow(0xFFE070) : (y == 3 ? glow(0xFFA020) : 0x140C0C);
+            if (y == 1 && x != 3 && x != 4) return 0xB0201C;                                        // sobrancelha pintada
+            if ((x == 0 || x == w - 1) && y >= 3) return 0xC02820;                                  // listras de kumadori
+            return noise(EP_MASK, 3);
+        });
+        head.box(-3, -1.5f, -4.5f, 6, 2, 1, (f, x, y, w, h) -> f == Face.FRONT && y == 0 && (x == 0 || x == w - 1) ? 0xFFFFFF : tint2(noise(shade(EP_SKIN, -15), 3))); // queixo e presas
+        Part beak = m.part("beak", head, 0, -3.5f, -5, 0.5f, 0, 0);
+        beak.box(-1.5f, -1.5f, -4, 3, 3, 4, solid(EP_MASK, 3));
+        beak.box(-1, -1, -6.5f, 2, 2, 3, (f, x, y, w, h) -> noise(f == Face.TOP && y == 0 ? 0xC02820 : shade(EP_MASK, -10), 3));
+        beak.box(-0.5f, -0.5f, -7.5f, 1, 1, 1, solid(0x2A2020, 2));
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            String s = side == 0 ? "_r" : "_l";
+            Part horn = m.part("horn" + s, head, 3.2f * sx, -8.5f, -1.5f, -0.2f, 0, 0.35f * sx);
+            horn.box(-1, -3, -1, 2, 3, 2, solid(0xD83A30, 4));
+            m.part("horn" + s + "_tip", horn, 0, -3, 0, 0, 0, -0.6f * sx).box(-0.5f, -3, -0.5f, 1, 3, 1, 0.15f,
+                    (f, x, y, w, h) -> noise(y == 0 ? 0xF0E8D8 : 0xE85040, 4));
+            head.box(sx < 0 ? -7 : 5, -5.5f, -0.5f, 2, 1, 2, epSkin());                              // orelhas pontudas
+            Part feather = m.part("feather" + s, head, 2 * sx, -9, 2, -0.5f, 0, 0.3f * sx);
+            feather.box(-1, -8, -0.5f, 2, 8, 1, fringe(solid(0x16121A, 3)));
+            feather.box(-0.5f, -9, -0.5f, 1, 1, 1, solid(0x3A3450, 3));
+        }
+        head.box(3, -8.5f, -3.5f, 2, 2, 1, (f, x, y, w, h) -> x == 1 && y == 1 ? 0xFFD040 : noise(EP_SAKURA, 4)); // flor
+        return m;
+    }
+
+    // ---------------- Raio: Raiku, fera-lebre do trovão ----------------
+
+    static final int LP_FUR = 0x5E7CBE, LP_BELLY = 0xE6E2F0, LP_HAORI = 0xF39A2A, LP_GOLD = 0xD8A848, LP_STRAW = 0xD8B060,
+            LP_EAR = 0xF2C838, LP_WOOD = 0x6A4224, LP_ROPE = 0x6A2A8A;
+
+    static Painter lpHaori()
+    {
+        return (f, x, y, w, h) -> {
+            int base = mix(0xFFC840, LP_HAORI, Math.min(1.0, y / (double) Math.max(1, h - 1)));
+            int band = (x + (f.ordinal() * 3)) % 4;
+            if (y % 3 == 1 && band == 1) return tint1(0xFFFFFF);                                    // triângulos brancos
+            if (y % 3 == 2 && band <= 2 && band >= 0 && (x % 4 != 3)) return tint1(noise(0xFFF6E8, 3));
+            return tint1(noise(base, 4));
+        };
+    }
+
+    static Painter lpStraw()
+    {
+        return (f, x, y, w, h) -> noise((x + y) % 3 == 0 ? shade(LP_STRAW, -35) : (x * y) % 5 == 0 ? shade(LP_STRAW, 15) : LP_STRAW, 4);
+    }
+
+    static Model lightningPatron()
+    {
+        Model m = new Model("lightning_patron", "LightningPatron", 128, 128);
+        Painter fur = furP(LP_FUR, 2);
+
+        // Patas de lebre: coxa grossa, canela para trás e pé comprido com garras.
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            String s = side == 0 ? "_r" : "_l";
+            Part leg = m.part("leg" + s, null, 3 * sx, 13.6f, 2);
+            leg.box(-2.5f, -1, -3, 5, 6, 6, fur);
+            Part shin = m.part("shin" + s, leg, 0, 4.5f, 1.5f, 0.7f, 0, 0);
+            shin.box(-1.5f, 0, -1.5f, 3, 5, 3, fur);
+            Part foot = m.part("foot" + s, shin, 0, 5, 0, -0.7f, 0, 0);
+            foot.box(-2, 0, -6, 4, 2, 7, fur);
+            for (int t = 0; t < 3; t++)
+                foot.box(-1.8f + t * 1.4f, 1, -7, 1, 1, 1, claw());
+        }
+
+        // Tronco inclinado: peito claro, haori laranja de triângulos aberto na frente, corda roxa.
+        Part body = m.part("body", null, 0, 13, 2, 0.3f, 0, 0);
+        body.box(-4, -10, -3, 8, 10, 6, fur);
+        body.box(-3, -9, -3.5f, 6, 8, 1, (f, x, y, w, h) -> noise(LP_BELLY, 3));                   // peito
+        body.box(-4.5f, -10.5f, -3.5f, 9, 9, 7, 0.1f, (f, x, y, w, h) -> f == Face.FRONT && x >= 2 && x <= w - 3 ? CLEAR : lpHaori().paint(f, x, y, w, h));
+        body.box(-4.5f, -1.5f, -3.5f, 9, 3, 7, 0.1f, fringe((f, x, y, w, h) -> f == Face.FRONT && x >= 3 && x <= w - 4 ? CLEAR : lpHaori().paint(f, x, y, w, h)));
+        body.box(-4.5f, -3, -3.5f, 9, 1, 7, 0.2f, (f, x, y, w, h) -> noise(x % 2 == 0 ? LP_ROPE : shade(LP_ROPE, 30), 3));
+        body.box(-5, -11.5f, -3, 10, 2, 6, fringe(furP(LP_BELLY, 0)));                            // juba branca no pescoço
+        Part tail = m.part("tail", body, 0, -1, 3, 0.4f, 0, 0);
+        tail.box(-1.5f, -1.5f, 0, 3, 3, 3, furP(0xF4F2FA, 0));                                    // pompom
+        tail.box(-0.5f, -0.5f, 2.6f, 1, 1, 1, glowing(0xFFF2A0));
+
+        // Anel de tambores do trovão flutuando atrás das costas.
+        Part drums = m.part("drums", body, 0, -6, 6);
+        for (int k = 0; k < 7; k++)
+        {
+            double a = Math.toRadians(-105 + k * 35);
+            float dx = (float) (Math.sin(a) * 7.5), dy = (float) (-Math.cos(a) * 7.5);
+            Part d = m.part("drum" + k, drums, dx, dy, 0, 0, 0, (float) a);
+            d.box(-1.5f, -1.5f, -1, 3, 3, 2, (f, x, y, w, h) -> {
+                if (f == Face.FRONT || f == Face.BACK)
+                    return x == 1 && y == 1 ? glow(0xFFE24A) : (x == 1 || y == 1 ? noise(0xF4EEDC, 2) : 0xB82A24); // couro com tomoe
+                return noise(y == 1 ? LP_GOLD : 0xB82A24, 3);
+            });
+        }
+
+        // Braços magros com mangas do haori e patas de garras.
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            String s = side == 0 ? "_r" : "_l";
+            Part arm = m.part("arm" + s, null, 5.5f * sx, 3.5f, -1.5f, 0, 0, -0.1f * sx);
+            arm.box(-2.5f, -1.5f, -2, 4, 6, 4, fringe(lpHaori()));
+            Part fore = m.part("forearm" + s, arm, 0, 4.5f, 0, -0.35f, 0, 0);
+            fore.box(-1, 0, -1, 2, 5, 2, fur);
+            fore.box(-1.5f, 4.5f, -1.5f, 3, 2, 3, fur);
+            for (int t = 0; t < 3; t++)
+                fore.box(-1.4f + t * 1.1f, 6.2f, -1.8f, 1, 1, 1, claw());
+        }
+        // Cajado de madeira com o cristal do trovão e papéis sagrados.
+        Part staff = m.part("staff", m.get("forearm_r"), 0, 5.5f, 0, 0.35f, 0, 0);
+        staff.box(-0.5f, -15, -0.5f, 1, 22, 1, (f, x, y, w, h) -> noise(y % 5 == 0 ? shade(LP_WOOD, 25) : LP_WOOD, 4));
+        staff.box(-1, -16, -1, 2, 1, 2, solid(LP_GOLD, 4));
+        staff.box(-1, -20, -1, 2, 4, 2, 0.3f, glowing(0xFFE460));
+        staff.box(-0.5f, -21, -0.5f, 1, 1, 1, glowing(0xFFFFFF));
+        staff.box(-2, -18, -0.5f, 1, 2, 1, solid(LP_GOLD, 4));                                     // garras de ouro
+        staff.box(1, -18, -0.5f, 1, 2, 1, solid(LP_GOLD, 4));
+        staff.box(1, -14, -0.5f, 1, 4, 1, fringe(solid(0xFFFFFF, 2)));                            // papel
+        staff.box(-2, -13, -0.5f, 1, 3, 1, fringe(solid(0xFFFFFF, 2)));
+
+        // Cabeça de lebre: focinho claro, dentões, olhos amarelos acesos, raios nas bochechas, chifre
+        // de ouro, orelhas longas que dobram na ponta e o chapéu de palha.
+        Part head = m.part("head", null, 0, 2.5f, -4);
+        head.box(-3.5f, -6, -3.5f, 7, 6, 7, (f, x, y, w, h) -> {
+            if (f != Face.FRONT) return fur.paint(f, x, y, w, h);
+            if (y == 1 && (x == 1 || x == 2 || x == w - 2 || x == w - 3)) return 0x1E2440;          // sobrancelha brava
+            if (y == 2 && (x == 1 || x == w - 2)) return glow(0xFFE24A);
+            if (y == 2 && (x == 2 || x == w - 3)) return 0x14101A;                                  // pupila
+            if (y == 4 && (x == 0 || x == w - 1)) return glow(0xFFE24A);                           // raio na bochecha
+            if (y == 5 && (x == 1 || x == w - 2)) return glow(0xFFE24A);
+            return fur.paint(f, x, y, w, h);
+        });
+        head.box(-2, -3, -5.5f, 4, 3, 2, (f, x, y, w, h) -> {
+            if (f == Face.FRONT && y == 0 && (x == 1 || x == 2)) return 0xE07A9A;                   // nariz
+            if (f == Face.FRONT && y == 2 && (x == 1 || x == 2)) return 0xFFFFFF;                   // dentões
+            return noise(LP_BELLY, 3);
+        });
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            head.box(sx < 0 ? -4.5f : 3.5f, -3, -2.5f, 1, 3, 3, fringe(furP(LP_BELLY, 0)));         // bochechas fofas
+            String s = side == 0 ? "_r" : "_l";
+            Part ear = m.part("ear" + s, head, 2 * sx, -6, 0.5f, -0.15f, 0, 0.2f * sx);
+            ear.box(-1.5f, -7, -0.5f, 3, 7, 1, (f, x, y, w, h) -> f == Face.FRONT && x == 1 && y > 0 ? noise(LP_EAR, 3) : fur.paint(f, x, y, w, h));
+            Part tip = m.part("ear" + s + "2", ear, 0, -7, 0, -0.6f, 0, 0);
+            tip.box(-1.5f, -5, -0.5f, 3, 5, 1, (f, x, y, w, h) -> {
+                if (y == 0 && (x == 0 || x == 2)) return CLEAR;
+                if (y <= 1) return noise(0x1E2440, 3);                                              // ponta escura
+                return f == Face.FRONT && x == 1 ? noise(LP_EAR, 3) : fur.paint(f, x, y, w, h);
+            });
+        }
+        head.box(-0.5f, -8, -3, 1, 2, 1, solid(LP_GOLD, 4));                                       // chifre
+        head.box(-0.5f, -9, -2.6f, 1, 1, 1, solid(0xFFF0B0, 3));
+        Part hat = m.part("hat", head, 0, -6, 0, 0, 0, 0.12f);
+        hat.box(-7, -1, -7, 14, 1, 14, lpStraw());
+        hat.box(-5, -2, -5, 10, 1, 10, lpStraw());
+        hat.box(-3, -3, -3, 6, 1, 6, lpStraw());
+        hat.box(-1, -4, -1, 2, 1, 2, solid(LP_GOLD, 3));
+        hat.box(-6.5f, -1.5f, -6.5f, 13, 1, 13, -0.2f, (f, x, y, w, h) -> noise(0xB82A24, 3));       // fita
+        return m;
+    }
+
+    // ---------------- Gelo: Yukiha, espírito da neve ----------------
+
+    static final int IP_KIMONO = 0xF4F6FA, IP_BLUE = 0xBFE0F4, IP_SKIN = 0xE4EEF8, IP_HAIR = 0xC8D0EC, IP_OBI = 0x6A4AA8;
+
+    static Painter ipKimono(boolean fade)
+    {
+        return (f, x, y, w, h) -> {
+            double t = fade ? (double) y / Math.max(1, h - 1) : 0;
+            int base = mix(IP_KIMONO, IP_BLUE, t);
+            int n = (x * 5 + y * 11 + f.ordinal() * 7) % 23;
+            if (n == 0) return tint1(noise(0xD8ECFF, 2));                 // floquinhos
+            if ((x + y) % 9 == 0) return tint1(noise(shade(base, -16), 3));
+            return tint1(noise(base, 3));
+        };
+    }
+
+    static Painter ipHair()
+    {
+        return (f, x, y, w, h) -> tint2(noise((x % 3 == 0) ? shade(IP_HAIR, -18) : IP_HAIR, 3));
+    }
+
+    static Model icePatron()
+    {
+        Model m = new Model("ice_patron", "IcePatron", 128, 128);
+
+        // Flutua: o quimono termina em pontas de gelo, sem pés.
+        Part body = m.part("body", null, 0, 9, 0);
+        body.box(-3, -6, -2, 6, 6, 4, ipKimono(false));
+        body.box(-3.5f, -1.5f, -2.5f, 7, 2, 5, 0.1f, (f, x, y, w, h) -> (x + y) % 4 == 0 ? glow(0xC8E8FF) : noise(IP_OBI, 3)); // obi
+        body.box(-3.5f, 0.5f, -2.5f, 7, 4, 5, ipKimono(false));
+        body.box(-4, 4.5f, -3, 8, 4, 6, ipKimono(true));
+        body.box(-4.5f, 8.5f, -3.5f, 9, 2, 7, fringe(ipKimono(true)));
+        for (int k = 0; k < 6; k++)                                                                 // pingentes de gelo
+            body.box(-3.5f + k * 1.4f, 10.5f, (k % 2 == 0) ? -3 : 2, 1, 2 + (k % 2), 1, glowing(k % 2 == 0 ? 0xBEEBFF : 0x8AD4F4));
+        body.box(-2, -2.5f, 2, 4, 3, 2, solid(IP_OBI, 3));                                         // laço do obi
+        body.box(-4, -2, 2.5f, 2, 2, 1, solid(shade(IP_OBI, 20), 3));
+        body.box(2, -2, 2.5f, 2, 2, 1, solid(shade(IP_OBI, 20), 3));
+        body.box(-2.5f, -6.5f, -2.3f, 5, 2, 1, (f, x, y, w, h) -> Math.abs(x - 2) == y ? noise(IP_OBI, 3) : tint1(noise(IP_KIMONO, 2))); // gola cruzada
+
+        // Mangas longas (furisode) que caem até a cintura.
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            String s = side == 0 ? "_r" : "_l";
+            Part arm = m.part("arm" + s, null, 3.8f * sx, 3.5f, 0, 0, 0, -0.12f * sx);
+            arm.box(-1, -0.5f, -1, 2, 4, 2, ipKimono(false));
+            arm.box(-1.5f, 2, -1.5f, 3, 7, 3, fringe(ipKimono(true)));
+            Part fore = m.part("forearm" + s, arm, 0, 3.5f, -0.5f, -0.7f, 0, 0);
+            fore.box(-0.5f, 0, -0.5f, 1, 4, 1, solid(IP_SKIN, 2));
+            fore.box(-1, 4, -1, 2, 1, 2, solid(IP_SKIN, 2));
+        }
+
+        // O coração de gelo, flutuando à frente, entre as mãos.
+        Part heart = m.part("heart", null, 0, 8.5f, -5);
+        heart.box(-2, -2, -1, 2, 3, 2, glowing(0xBEEBFF));
+        heart.box(0, -2, -1, 2, 3, 2, glowing(0xA4DEFA));
+        heart.box(-1.5f, 1, -1, 3, 1, 2, glowing(0x8AD4F4));
+        heart.box(-0.5f, 2, -1, 1, 1, 2, glowing(0x70C4EE));
+        heart.box(-1, -1, -1.5f, 1, 1, 1, glowing(0xFFFFFF));
+
+        // Lascas de gelo orbitando.
+        for (int k = 0; k < 3; k++)
+            m.part("shard" + k, null, 0, 5, 0).box(-0.5f, -1.5f, -0.5f, 1, 3, 1, 0.1f, glowing(k == 1 ? 0xDFF6FF : 0x9FDCF6));
+
+        // Cabeça: rosto pálido, olhos azuis acesos, lábios azuis, cabelo longo e coroa de cristais.
+        Part head = m.part("head", null, 0, 3, 0);
+        head.box(-3.5f, -7, -3.5f, 7, 7, 7, (f, x, y, w, h) -> {
+            if (f != Face.FRONT) return ipHair().paint(f, x, y, w, h);
+            if (y <= 1) return ipHair().paint(f, x, y, w, h);                                       // franja
+            if (y == 3 && (x == 1 || x == 2 || x == w - 2 || x == w - 3)) return 0x2A3A5A;          // cílios
+            if (y == 4 && (x == 1 || x == w - 2)) return glow(0x6AD8FF);
+            if (y == 4 && (x == 2 || x == w - 3)) return glow(0xE8FAFF);
+            if (y == 5 && (x == 1 || x == w - 2)) return mix(IP_SKIN, 0xB8D8F8, 0.5);              // bochecha fria
+            if (y == 6 && x == 3) return 0x6A9AD8;                                                  // lábios
+            if (x == 0 || x == w - 1) return ipHair().paint(f, x, y, w, h);
+            return noise(IP_SKIN, 2);
+        });
+        head.box(-4, -7.5f, -3.5f, 8, 2, 8, ipHair());
+        head.box(-4, -5.5f, -3, 1, 9, 5, fringe(ipHair()));
+        head.box(3, -5.5f, -3, 1, 9, 5, fringe(ipHair()));
+        head.box(-4, -5.5f, 2.5f, 8, 12, 2, fringe(ipHair()));                                     // cabelo nas costas
+        head.box(-0.5f, -11, -2.5f, 1, 4, 1, glowing(0xDFF6FF));                                  // coroa de cristais
+        head.box(-2.5f, -10, -2.5f, 1, 3, 1, glowing(0xBEEBFF));
+        head.box(1.5f, -10, -2.5f, 1, 3, 1, glowing(0xBEEBFF));
+        head.box(-4, -9, -1.5f, 1, 2, 1, glowing(0x9FDCF6));
+        head.box(3, -9, -1.5f, 1, 2, 1, glowing(0x9FDCF6));
+        Part pony = m.part("ponytail", head, 0, -6, 4.5f, 0.12f, 0, 0);
+        pony.box(-1, -1, -0.5f, 2, 2, 1, solid(0xC02838, 3));                                      // laço vermelho
+        pony.box(-1.5f, 0, 0, 3, 11, 2, fringe(ipHair()));
+        return m;
+    }
+
+    // ---------------- Gravidade: Nebrax, dragão do buraco negro ----------------
+
+    static final int GP_BODY = 0x4A3A66, GP_BELLY = 0x2A2040, GP_WING = 0x9A6AD8, GP_BONE = 0xD8D0E8;
+
+    static Painter gpScales()
+    {
+        return (f, x, y, w, h) -> {
+            if (f == Face.BOTTOM) return tint1(noise(shade(GP_BODY, -25), 3));
+            int n = (x + (y % 2) * 1) % 3;
+            return tint1(noise(n == 0 ? shade(GP_BODY, -22) : (y % 2 == 0 ? GP_BODY : shade(GP_BODY, 10)), 4));
+        };
+    }
+
+    /** O buraco negro da barriga: centro negro, disco de acreção brilhando em volta. */
+    static Painter gpVoid()
+    {
+        return (f, x, y, w, h) -> {
+            if (f != Face.FRONT) return noise(GP_BELLY, 3);
+            double cx = (w - 1) / 2.0, cy = (h - 1) / 2.0, r = Math.hypot(x - cx, (y - cy) * 1.1);
+            if (r < 1.0) return 0x000000;
+            if (r < 1.9) return glow(0xF070E0);
+            if (r < 2.7) return glow((x + y) % 2 == 0 ? 0x5AE0F0 : 0xA080FF);
+            if (r < 3.4) return glow(0x3A2A7A);
+            return noise(GP_BELLY, 3);
+        };
+    }
+
+    static Painter gpMembrane()
+    {
+        return (f, x, y, w, h) -> {
+            if (f != Face.TOP && f != Face.BOTTOM && y == h - 1 && x % 3 != 0) return CLEAR;
+            if (R.nextInt(60) == 0) return glow(0xE8E0FF);                                         // estrelinhas
+            return tint2(noise(mix(GP_WING, 0x3A2460, (double) y / Math.max(1, h)), 4));
+        };
+    }
+
+    static Model gravityPatron()
+    {
+        Model m = new Model("gravity_patron", "GravityPatron", 128, 128);
+        Painter sc = gpScales();
+
+        // Tronco meio em pé (flutuando), com o buraco negro na barriga e espinhos nas costas.
+        Part body = m.part("body", null, 0, 12, 1, 0.3f, 0, 0);
+        body.box(-4, -9, -3.5f, 8, 9, 7, sc);
+        body.box(-3.5f, -8.5f, -4.5f, 7, 8, 1, gpVoid());
+        body.box(-3.5f, -1, -3, 7, 3, 6, sc);
+        for (int k = 0; k < 4; k++)
+            body.box(-0.5f, -8 + k * 2.2f, 3.5f, 1, 1, 2, solid(GP_BONE, 3));
+
+        // Pescoço e cabeça de dragão: focinho comprido, mandíbula, olhos acesos e chifres para trás.
+        Part neck = m.part("neck", body, 0, -9, -1, -0.5f, 0, 0);
+        neck.box(-2, -4, -2, 4, 5, 4, sc);
+        neck.box(-0.5f, -3.5f, 2, 1, 1, 1, solid(GP_BONE, 3));
+        Part head = m.part("head", neck, 0, -4, 0, 0.5f, 0, 0);
+        head.box(-3, -4, -3.5f, 6, 4, 6, (f, x, y, w, h) -> {
+            if (f == Face.FRONT && y == 1 && (x == 0 || x == w - 1)) return glow(0xF0B0FF);        // olhos
+            if (f == Face.FRONT && y == 0 && (x == 0 || x == w - 1)) return 0x14101A;               // sobrancelha
+            return sc.paint(f, x, y, w, h);
+        });
+        head.box(-2, -2.5f, -7.5f, 4, 2, 4, (f, x, y, w, h) -> f == Face.FRONT && y == 0 && (x == 0 || x == 3) ? glow(0xA060FF) : sc.paint(f, x, y, w, h));
+        head.box(-1.5f, -0.6f, -7.2f, 3, 1, 1, (f, x, y, w, h) -> x % 2 == 0 ? 0xF4F0FF : 0x2A2040); // dentes
+        Part jaw = m.part("jaw", head, 0, -0.5f, -2.5f, 0.1f, 0, 0);
+        jaw.box(-2, 0, -5, 4, 1, 5, (f, x, y, w, h) -> f == Face.TOP && y < 2 ? 0x8A2A6A : sc.paint(f, x, y, w, h));
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            String s = side == 0 ? "_r" : "_l";
+            Part horn = m.part("horn" + s, head, 2 * sx, -4, 0.5f, -0.9f, 0, 0.25f * sx);
+            horn.box(-1, -4, -1, 2, 4, 2, (f, x, y, w, h) -> noise(GP_BONE, 4));
+            m.part("horn" + s + "_tip", horn, 0, -4, 0, 0.6f, 0, 0).box(-0.5f, -3, -0.5f, 1, 3, 1, 0.1f,
+                    (f, x, y, w, h) -> noise(mix(GP_BONE, 0x3A2A5A, y / 3.0 > 0.5 ? 0.2 : 0.7), 3));
+            head.box(sx < 0 ? -4 : 3, -2.5f, -1, 1, 2, 3, fringe(solid(GP_WING, 4)));                 // barbatanas
+        }
+
+        // Bracinhos com garras.
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            String s = side == 0 ? "_r" : "_l";
+            Part arm = m.part("arm" + s, body, 4.5f * sx, -7, -1, -0.2f, 0, -0.15f * sx);
+            arm.box(-1, -1, -1, 2, 4, 2, sc);
+            Part fore = m.part("forearm" + s, arm, 0, 3.5f, 0, -0.9f, 0, 0);
+            fore.box(-1, 0, -1, 2, 3, 2, sc);
+            fore.box(-1, 3, -1.5f, 2, 1, 2, solid(GP_BONE, 3));
+        }
+
+        // Pernas traseiras penduradas (ele voa).
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            String s = side == 0 ? "_r" : "_l";
+            Part leg = m.part("leg" + s, null, 3 * sx, 13, 2, -0.3f, 0, 0);
+            leg.box(-1.5f, -1, -2, 3, 5, 4, sc);
+            Part shin = m.part("shin" + s, leg, 0, 4, 1, 0.8f, 0, 0);
+            shin.box(-1, 0, -1, 2, 4, 2, sc);
+            Part foot = m.part("foot" + s, shin, 0, 4, 0, -0.2f, 0, 0);
+            foot.box(-1.5f, 0, -3, 3, 1, 4, sc);
+            for (int t = 0; t < 3; t++)
+                foot.box(-1.4f + t * 1.1f, 0, -4, 1, 1, 1, solid(GP_BONE, 3));
+        }
+
+        // Asas de morcego: osso do braço, dedos e membrana com estrelas.
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            String s = side == 0 ? "_r" : "_l";
+            float lo = side == 0 ? -1 : 0;
+            Part wing = m.part("wing" + s, body, 3 * sx, -8, 2.5f, 0, -0.45f * sx, 0.15f * sx);
+            wing.box(9 * lo, -1, -1, 9, 2, 2, sc);
+            wing.box(9 * lo, 1, -0.5f, 9, 7, 1, gpMembrane());
+            wing.box(sx < 0 ? -9.5f : 8.5f, -2.5f, -0.5f, 1, 2, 1, solid(GP_BONE, 3));                // garra da asa
+            Part outer = m.part("wing" + s + "2", wing, 9 * sx, 0, 0, 0, -0.35f * sx, 0);
+            outer.box(8 * lo, -0.5f, -0.5f, 8, 1, 1, sc);
+            outer.box(8 * lo, 0.5f, 0, 8, 10, 1, gpMembrane());
+            outer.box(sx < 0 ? -5 : 4, 0.5f, -0.5f, 1, 8, 1, solid(shade(GP_BODY, -20), 3));         // dedo
+        }
+
+        // Cauda longa terminando numa pequena singularidade.
+        float[] tb = {0.9f, -0.3f, -0.3f, -0.25f, -0.2f};
+        Part prev = body;
+        for (int i = 0; i < 5; i++)
+        {
+            Part t = m.part("tail" + i, prev, 0, i == 0 ? 0.5f : 0, i == 0 ? 2.5f : 4, tb[i], 0, 0);
+            int sz = i < 2 ? 2 : 1;
+            t.box(-sz / 2f, -sz / 2f, 0, sz, sz, 4, i >= 2 ? 0.25f : 0.1f, sc);
+            if (i % 2 == 0)
+                t.box(-0.5f, -sz / 2f - 1, 1, 1, 1, 2, solid(GP_BONE, 3));
+            prev = t;
+        }
+        Part orb = m.part("tail_tip", prev, 0, 0, 4.5f);
+        orb.box(-1, -1, -1, 2, 2, 2, solid(0x000000, 0));
+        orb.box(-1.5f, -1.5f, -1.5f, 3, 3, 3, 0.1f, (f, x, y, w, h) -> (x + y) % 2 == 0 ? glow(0xF070E0) : glow(0x5AE0F0));
+
+        // Pedrinhas orbitando.
+        for (int k = 0; k < 3; k++)
+            m.part("rock" + k, null, 0, 6, 0).box(-1, -1, -1, 2, 2, 2, (f, x, y, w, h) -> (x + y) % 3 == 0 ? glow(0xA060FF) : noise(0x3A3440, 6));
+        return m;
+    }
+
+    // ---------------- Morte: Higan, yokai-raposa da sombrinha vermelha ----------------
+
+    static final int DP_FUR = 0x1E1A24, DP_WHITE = 0xF2F0F2, DP_RED = 0xC02A2E, DP_GOLD = 0xD8A848;
+
+    /** Quimono negro (recolorível, canal 1) com higanbanas vermelhas. */
+    static Painter dpKimono()
+    {
+        return (f, x, y, w, h) -> {
+            int n = (x * 5 + y * 3 + f.ordinal() * 7) % 13;
+            if (y > h / 2 && (n == 0 || n == 1 && y % 2 == 0)) return tint1(noise(0xD8283A, 4));   // flores na barra
+            if (y > h / 2 && n == 2) return tint1(noise(0x6A1A22, 3));
+            return tint1(noise((x + y) % 5 == 0 ? shade(DP_FUR, 12) : DP_FUR, 3));
+        };
+    }
+
+    static Painter dpUmbrella()
+    {
+        return (f, x, y, w, h) -> {
+            if (f == Face.BOTTOM) return (x == y || x == w - 1 - y || x == w / 2 || y == h / 2) ? noise(0x4A2A1A, 3) : tint2(noise(shade(DP_RED, -40), 3));
+            double cx = (w - 1) / 2.0, r = Math.hypot(x - cx, y - cx);
+            if (f == Face.TOP && Math.abs(r - w * 0.3) < 0.6) return noise(0xF4F0E8, 2);            // aro branco
+            if (f == Face.TOP && (x == y || x == w - 1 - y)) return tint2(noise(shade(DP_RED, -25), 3)); // varetas
+            return tint2(noise(DP_RED, 4));
+        };
+    }
+
+    static Model deathPatron()
+    {
+        Model m = new Model("death_patron", "DeathPatron", 128, 128);
+        Painter fur = furP(DP_WHITE, 0);
+
+        // Pernas: hakama negra, canela de pelo branco e pés de raposa com garras pretas.
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            String s = side == 0 ? "_r" : "_l";
+            Part leg = m.part("leg" + s, null, 2.3f * sx, 14, 1);
+            leg.box(-2, -1, -2.5f, 4, 6, 5, dpKimono());
+            Part shin = m.part("shin" + s, leg, 0, 4.5f, 1, 0.5f, 0, 0);
+            shin.box(-1, 0, -1, 2, 5, 2, fur);
+            Part foot = m.part("foot" + s, shin, 0, 4.5f, 0, -0.5f, 0, 0);
+            foot.box(-1.5f, 0, -4, 3, 1, 5, fur);
+            for (int t = 0; t < 2; t++)
+                foot.box(-1.2f + t * 1.6f, 0, -5, 1, 1, 1, claw());
+        }
+
+        // Tronco esguio: quimono de higanbanas, obi vermelho com cordão de ouro, gola de pelo branco.
+        Part body = m.part("body", null, 0, 14, 1, 0.1f, 0, 0);
+        body.box(-3, -9, -2, 6, 9, 4, dpKimono());
+        body.box(-3.5f, -2, -2.5f, 7, 3, 5, fringe(dpKimono()));
+        body.box(-3.5f, -4.5f, -2.5f, 7, 2, 5, 0.1f, (f, x, y, w, h) -> y == 1 && x % 2 == 0 ? noise(DP_GOLD, 3) : noise(DP_RED, 3));
+        body.box(-4.5f, -10, -3, 9, 3, 6, fringe(fur));                                            // gola de pelo
+        body.box(-1, -8, -2.6f, 2, 3, 1, (f, x, y, w, h) -> noise(DP_WHITE, 2));                    // peito à mostra
+
+        // Duas caudas fofas de raposa, de ponta vermelha.
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            String s = side == 0 ? "_r" : "_l";
+            Part t0 = m.part("tail" + s + "0", body, sx, -1, 2, 1.0f, 0.4f * sx, 0);
+            t0.box(-1.5f, -1.5f, 0, 3, 3, 4, fur);
+            Part t1 = m.part("tail" + s + "1", t0, 0, 0, 4, -0.7f, 0, 0);
+            t1.box(-2, -2, 0, 4, 4, 5, fur);
+            Part t2 = m.part("tail" + s + "2", t1, 0, 0, 5, -0.6f, 0, 0);
+            t2.box(-1.5f, -1.5f, 0, 3, 3, 4, (f, x, y, w, h) -> noise(mix(DP_WHITE, DP_RED, (f == Face.BACK) ? 1.0 : Math.min(1.0, (double) (h - y) / 3.5)), 4));
+        }
+
+        // Katana na cintura (bainha preta com cordão vermelho).
+        Part katana = m.part("katana", body, 3.5f, -3.5f, -1, -1.3f, -0.2f, 0);
+        katana.box(-0.5f, -0.5f, 0, 1, 1, 11, (f, x, y, w, h) -> noise(y % 4 == 0 ? DP_RED : 0x141018, 2));
+        katana.box(-1, -1, -1, 2, 2, 1, solid(DP_GOLD, 4));
+        katana.box(-0.5f, -0.5f, -4, 1, 1, 3, (f, x, y, w, h) -> (x + y) % 2 == 0 ? 0xF4F0E8 : DP_RED);
+
+        // Braços em mangas longas, antebraços de pelo branco e garras pretas.
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            String s = side == 0 ? "_r" : "_l";
+            Part arm = m.part("arm" + s, null, 4 * sx, 6, 0, 0, 0, -0.1f * sx);
+            arm.box(-1.5f, -1, -1.5f, 3, 4, 3, dpKimono());
+            arm.box(-2, 2, -1.5f, 3, 6, 4, fringe((f, x, y, w, h) -> y >= h - 2 ? noise(DP_RED, 3) : dpKimono().paint(f, x, y, w, h)));
+            Part fore = m.part("forearm" + s, arm, 0, 3, 0, side == 0 ? -0.5f : -1.0f, 0, 0);
+            fore.box(-1, 0, -1, 2, 4, 2, fur);
+            fore.box(-1, 4, -1.5f, 2, 2, 3, fur);
+            fore.box(-1, 5.6f, -2.2f, 2, 1, 1, claw());
+        }
+
+        // Sombrinha vermelha (wagasa) na mão direita, por cima do ombro.
+        Part umbrella = m.part("umbrella", m.get("forearm_r"), 0, 5, 0, 0.1f, 0, -0.3f);
+        umbrella.box(-0.5f, -13, -0.5f, 1, 16, 1, (f, x, y, w, h) -> noise(y > 12 ? 0x141018 : 0x5A3A22, 3));
+        Part canopy = m.part("canopy", umbrella, 0, -13, 0);
+        canopy.box(-6, 0, -6, 12, 1, 12, dpUmbrella());
+        canopy.box(-4.5f, -1, -4.5f, 9, 1, 9, dpUmbrella());
+        canopy.box(-2.5f, -2, -2.5f, 5, 1, 5, dpUmbrella());
+        canopy.box(-1, -3, -1, 2, 1, 2, solid(0x141018, 2));
+        for (int k = 0; k < 4; k++)                                                                 // pontas das varetas
+            canopy.box(k < 2 ? -6.5f : 5.5f, 0.5f, k % 2 == 0 ? -6.5f : 5.5f, 1, 1, 1, solid(0x141018, 2));
+
+        // Higanbana na mão esquerda: haste, pétalas recurvadas e estames longos.
+        Part lily = m.part("lily", m.get("forearm_l"), 0, 5, -1.5f);
+        lily.box(-0.5f, -6, -0.5f, 1, 6, 1, solid(0x3A6A2A, 4));
+        Painter petal = glowing(0xE0283A);
+        lily.box(-2.5f, -7, -0.5f, 2, 1, 1, petal);
+        lily.box(0.5f, -7, -0.5f, 2, 1, 1, petal);
+        lily.box(-0.5f, -7, -2.5f, 1, 1, 2, petal);
+        lily.box(-0.5f, -7, 0.5f, 1, 1, 2, petal);
+        lily.box(-3.5f, -8, -0.5f, 1, 1, 1, petal);
+        lily.box(2.5f, -8, -0.5f, 1, 1, 1, petal);
+        lily.box(-0.5f, -8, -3.5f, 1, 1, 1, petal);
+        lily.box(-0.5f, -8, 2.5f, 1, 1, 1, petal);
+        lily.box(-1.5f, -10, -1.5f, 1, 3, 1, glowing(0xFF6070));
+        lily.box(0.5f, -10, 0.5f, 1, 3, 1, glowing(0xFF6070));
+        lily.box(0.5f, -10.5f, -1.5f, 1, 3, 1, glowing(0xFF8090));
+
+        // Lâmina desembainhada (só aparece no corte).
+        Part blade = m.part("blade", m.get("forearm_l"), 0, 5, 0);
+        blade.box(-0.5f, -0.5f, -1, 1, 1, 3, (f, x, y, w, h) -> (x + y) % 2 == 0 ? 0xF4F0E8 : DP_RED);
+        blade.box(-1, -1, -1.5f, 2, 2, 1, solid(DP_GOLD, 4));
+        blade.box(-0.5f, -0.5f, -13, 1, 1, 11, (f, x, y, w, h) -> f == Face.BOTTOM ? glow(0xFFE0E8) : noise(0xC8CCD8, 4));
+
+        // Cabeça de raposa: focinho fino, marcas vermelhas, olhos vermelhos acesos, orelhas longas
+        // de ponta vermelha e uma juba branca caindo nas costas.
+        Part head = m.part("head", null, 0, 5, -1);
+        head.box(-3.5f, -6, -3, 7, 6, 6, (f, x, y, w, h) -> {
+            if (f != Face.FRONT) return fur.paint(f, x, y, w, h);
+            if (y == 0 && x == 3) return glow(0xFF4050);                                            // marca na testa
+            if (y == 1 && x == 3) return 0xC02A2E;
+            if (y == 2 && (x == 1 || x == w - 2)) return 0xC02A2E;                                  // kumadori
+            if (y == 3 && (x == 1 || x == w - 2)) return glow(0xFF3040);                           // olhos
+            if (y == 3 && (x == 2 || x == w - 3)) return 0x14101A;
+            if (y == 4 && (x == 0 || x == w - 1)) return 0xC02A2E;
+            return fur.paint(f, x, y, w, h);
+        });
+        head.box(-1.5f, -3, -6, 3, 3, 3, (f, x, y, w, h) -> {
+            if (f == Face.FRONT && y == 0 && x == 1) return 0x141018;                               // nariz
+            if (f == Face.FRONT && y == 2) return 0x3A2030;                                         // boca
+            if (f == Face.TOP && x == 1) return 0xC02A2E;
+            return fur.paint(f, x, y, w, h);
+        });
+        head.box(-4.5f, -3, -2, 1, 3, 3, fringe(fur));
+        head.box(3.5f, -3, -2, 1, 3, 3, fringe(fur));
+        for (int side = 0; side < 2; side++)
+        {
+            float sx = side == 0 ? -1 : 1;
+            String s = side == 0 ? "_r" : "_l";
+            Part ear = m.part("ear" + s, head, 2.2f * sx, -6, 0.5f, -0.1f, 0, 0.3f * sx);
+            ear.box(-1.5f, -8, -0.5f, 3, 8, 1, (f, x, y, w, h) -> {
+                if (y == 0 && x != 1) return CLEAR;
+                if (y <= 2) return noise(DP_RED, 3);                                                // ponta vermelha
+                return f == Face.FRONT && x == 1 ? noise(0x2A1E28, 3) : fur.paint(f, x, y, w, h);
+            });
+        }
+        Part hair = m.part("hair", head, 0, -5, 3, 0.2f, 0, 0);
+        hair.box(-3, 0, -0.5f, 6, 9, 2, fringe(fur));
+        hair.box(-1, 1, 1.2f, 2, 1, 1, solid(DP_RED, 3));                                          // fita
+
+        // Almas penadas (hitodama) flutuando ao redor.
+        for (int k = 0; k < 2; k++)
+        {
+            Part wisp = m.part("wisp" + k, null, k == 0 ? -7 : 7, 6, 2);
+            wisp.box(-1, -1, -1, 2, 2, 2, glowing(0xC8F0FF));
+            wisp.box(-0.5f, -3, -0.5f, 1, 2, 1, glowing(0x7AC8F0));
+            wisp.box(-0.5f, 1, -0.5f, 1, 1, 1, glowing(0x4A8AD0));
         }
         return m;
     }

@@ -2,6 +2,7 @@ package com.yanonami.magick.entity;
 
 import com.yanonami.magick.patron.PatronData;
 import com.yanonami.magick.patron.Patrons;
+import com.yanonami.magick.skill.Skills;
 import com.yanonami.magick.spell.SpellElement;
 import com.yanonami.magick.spell.SpellFx;
 import net.minecraft.core.BlockPos;
@@ -62,7 +63,7 @@ import java.util.UUID;
  * - Ligado a um jogador: segue o dono para sempre, luta por ele e nunca o ataca. Não é salvo no
  *   mapa: o PatronManager o recria ao lado do dono. Se morrer, só volta com o ritual do altar.
  */
-public abstract class PatronEntity extends PathfinderMob
+public abstract class PatronEntity extends PathfinderMob implements net.minecraft.world.entity.PlayerRideableJumping
 {
     private static final EntityDataAccessor<Optional<UUID>> OWNER = SynchedEntityData.defineId(PatronEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Boolean> FALLEN = SynchedEntityData.defineId(PatronEntity.class, EntityDataSerializers.BOOLEAN);
@@ -217,6 +218,91 @@ public abstract class PatronEntity extends PathfinderMob
         return SAC_STABS + k * 3;
     }
 
+    // ---------- ajudas para os ataques ----------
+
+    /** Dano de um ataque: selvagem bate mais forte que ao lado do dono. */
+    protected float dmg(float wild, float bonded)
+    {
+        if (!isBonded())
+            return wild;
+        Player owner = getOwner();
+        return owner == null ? bonded : (float) (bonded * Skills.patronDamageMult(owner, element()));
+    }
+
+    /**
+     * Se pode usar a habilidade "slot": o selvagem usa todas; o do jogador, a primeira (0) e as liberadas
+     * no ramo dele na árvore de habilidades.
+     */
+    protected boolean can(int slot)
+    {
+        if (!isBonded())
+            return true;
+        Player owner = getOwner();
+        return owner != null && Skills.patronAbility(owner, element(), slot);
+    }
+
+    /** Recargas: ao lado do dono, os ataques voltam um pouco mais devagar que selvagem. */
+    protected int pace(int ticks)
+    {
+        return (int) (ticks * (isBonded() ? 1f : 0.8f)) + random.nextInt(Math.max(1, ticks / 4));
+    }
+
+    /** Inimigos (quem ele pode ferir) a até "radius" blocos. */
+    protected java.util.List<LivingEntity> foes(double radius)
+    {
+        return level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius),
+                e -> e.distanceToSqr(this) <= radius * radius && canHarm(e));
+    }
+
+    /** Inimigos a até "radius" blocos de um ponto. */
+    protected java.util.List<LivingEntity> foesAt(Vec3 at, double radius)
+    {
+        return level().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(radius),
+                e -> e.position().distanceToSqr(at) <= radius * radius && canHarm(e));
+    }
+
+    /** Se o alvo está no cone à frente (direção "dir", alcance e cosseno do meio-ângulo). */
+    protected boolean inCone(LivingEntity e, Vec3 dir, double range, double cos)
+    {
+        Vec3 to = e.getBoundingBox().getCenter().subtract(position().add(0, getBbHeight() * 0.5, 0));
+        return to.length() <= range && to.normalize().dot(dir.normalize()) >= cos;
+    }
+
+    /** Fere com um ataque do patrono. */
+    protected boolean strike(LivingEntity e, float wild, float bonded)
+    {
+        return e.hurt(damageSources().mobAttack(this), dmg(wild, bonded));
+    }
+
+    // ---------- animações genéricas (eventos 70..79) ----------
+
+    private final int[] animStart = new int[10];
+    {
+        java.util.Arrays.fill(animStart, Integer.MIN_VALUE / 2);
+    }
+
+    /** Servidor: toca a animação "id" (0..9) em todos os clientes. */
+    protected void playAnim(int id)
+    {
+        level().broadcastEntityEvent(this, (byte) (70 + id));
+    }
+
+    /** Cliente: progresso (0..1) da animação "id", que dura "length" ticks; 0 fora dela. */
+    public float anim(int id, float age, float length)
+    {
+        float t = (age - animStart[id]) / length;
+        return t >= 0f && t <= 1f ? t : 0f;
+    }
+
+    @Override
+    public void handleEntityEvent(byte id)
+    {
+        if (id >= 70 && id < 80)
+            animStart[id - 70] = tickCount;
+        else
+            super.handleEntityEvent(id);
+    }
+
     /** Cliente: giro extra do corpo (graus), para ataques em que o patrono rodopia. */
     public float renderSpin(float partialTick)
     {
@@ -230,10 +316,20 @@ public abstract class PatronEntity extends PathfinderMob
     }
 
     /** O dono usou a Adaga Sacrificial: começa o sacrifício. */
-    public boolean startSacrifice(ServerPlayer by)
+    /** O altar de sacrifício onde a cerimônia acontece (só no servidor). */
+    private @org.jetbrains.annotations.Nullable BlockPos sacrificeAltar;
+
+    public boolean startSacrifice(ServerPlayer by, BlockPos altar)
     {
         if (!isBonded() || isSacrificing() || isFallen() || !by.getUUID().equals(ownerId()))
             return false;
+        // Levado para cima do altar.
+        sacrificeAltar = altar;
+        if (level() instanceof ServerLevel server)
+            server.sendParticles(SpellFx.mote(element(), 1.2f), getX(), getY() + 0.8, getZ(), 30, 0.4, 0.6, 0.4, 0.05);
+        teleportTo(altar.getX() + 0.5, altar.getY() + 1, altar.getZ() + 0.5);
+        setYRot(by.getYRot() + 180f);
+        yBodyRot = getYRot();
         entityData.set(SACRIFICE, 1);
         setTarget(null);
         getNavigation().stop();
@@ -258,6 +354,20 @@ public abstract class PatronEntity extends PathfinderMob
         getNavigation().stop();
         SpellElement el = element();
         double cy = getY() + sacrificeRise(t) + getBbHeight() * 0.5 * sacrificeShrink(t);
+
+        // Os braseiros do ritual lançam chamas de alma no patrono.
+        if (sacrificeAltar != null && t < SAC_COLLAPSE && t % 3 == 0)
+            for (int[] b : com.yanonami.magick.patron.SacrificeRitual.BRAZIERS)
+            {
+                Vec3 from = Vec3.atCenterOf(sacrificeAltar.offset(b[0], 0, b[1])).add(0, 0.4, 0);
+                Vec3 to = new Vec3(getX(), cy, getZ());
+                double phase = (t % 12) / 12.0;
+                for (int k = 0; k < 3; k++)
+                {
+                    Vec3 at = from.lerp(to, (phase + k / 3.0) % 1.0).add(0, Math.sin(((phase + k / 3.0) % 1.0) * Math.PI) * 0.8, 0);
+                    server.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y, at.z, 1, 0.02, 0.02, 0.02, 0);
+                }
+            }
 
         // 1. Círculo no chão, abrindo.
         if (t < SAC_STRIKE)
@@ -373,6 +483,8 @@ public abstract class PatronEntity extends PathfinderMob
                 }
                 server.sendParticles(SpellFx.shockwave(el, true, 1.5f), owner.getX(), owner.getY() + 0.1, owner.getZ(), 1, 0, 0, 0, 0);
                 PatronData.sacrifice(owner, el);
+                Skills.forgetPatron(owner, el);
+                Skills.addAffinity(owner, 25f);
                 int harder = 1 << Math.min(20, PatronData.sacrifices(owner, el));
                 owner.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 30));
                 owner.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("title.magick.patron.sacrificed")
@@ -396,7 +508,7 @@ public abstract class PatronEntity extends PathfinderMob
     {
         entityData.set(OWNER, Optional.of(owner.getUUID()));
         entityData.set(FALLEN, false);
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(bondedMaxHealth());
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(bondedMaxHealth() * Skills.patronHealthMult(owner, element()));
         setHealth(health > 0f ? Math.min(health, getMaxHealth()) : getMaxHealth());
         setColors(PatronData.furColor(owner), PatronData.maneColor(owner));
     }
@@ -418,6 +530,7 @@ public abstract class PatronEntity extends PathfinderMob
         }
         playSound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
         player.sendSystemMessage(Component.translatable("message.magick.patron.conquered", getDisplayName()));
+        Skills.addAffinity(player, 40f);
     }
 
     /** Uma tentativa de conquista que falhou; na última, o patrono morre e deixa um fragmento. */
@@ -574,7 +687,11 @@ public abstract class PatronEntity extends PathfinderMob
                     discard();
                     return;
                 }
-                ownerAura(owner);
+                if (Skills.patronHas(owner, element(), "aura"))
+                    ownerAura(owner);
+                double maxHp = bondedMaxHealth() * Skills.patronHealthMult(owner, element());
+                if (getAttribute(Attributes.MAX_HEALTH).getBaseValue() != maxHp)
+                    getAttribute(Attributes.MAX_HEALTH).setBaseValue(maxHp);
                 heal(0.5f);
             }
             else
@@ -592,6 +709,11 @@ public abstract class PatronEntity extends PathfinderMob
     protected void customServerAiStep()
     {
         super.customServerAiStep();
+        if (isVehicle())
+        {
+            setTarget(null);
+            getNavigation().stop();
+        }
         if (isBonded() && getTarget() != null)
         {
             Player owner = getOwner();
@@ -717,11 +839,101 @@ public abstract class PatronEntity extends PathfinderMob
         super.remove(reason);
     }
 
+    // ---------- montaria (liberada na árvore do patrono) ----------
+
+    private float pendingJump;
+
+    @Override
+    public @Nullable LivingEntity getControllingPassenger()
+    {
+        return getFirstPassenger() instanceof Player rider ? rider : super.getControllingPassenger();
+    }
+
+    @Override
+    public double getPassengersRidingOffset()
+    {
+        return getBbHeight() * 0.78;
+    }
+
+    /** Voando (o de gravidade) ou nadando, o olhar do jogador também sobe e desce. */
+    private boolean ridesFreely()
+    {
+        return isNoGravity() || isInWater();
+    }
+
+    @Override
+    protected void tickRidden(Player rider, Vec3 input)
+    {
+        super.tickRidden(rider, input);
+        setRot(rider.getYRot(), rider.getXRot() * 0.5f);
+        yRotO = yBodyRot = yHeadRot = getYRot();
+        if (pendingJump > 0 && onGround())
+        {
+            Vec3 v = getDeltaMovement();
+            setDeltaMovement(v.x, 0.45 + pendingJump * 0.55, v.z);
+            hasImpulse = true;
+            pendingJump = 0;
+        }
+    }
+
+    @Override
+    protected Vec3 getRiddenInput(Player rider, Vec3 input)
+    {
+        float side = rider.xxa * 0.6f, forward = rider.zza;
+        if (forward <= 0)
+            forward *= 0.35f;
+        double up = 0;
+        if (ridesFreely() && forward > 0)
+            up = -Math.sin(Math.toRadians(rider.getXRot())) * forward;
+        return new Vec3(side, up, forward);
+    }
+
+    @Override
+    protected float getRiddenSpeed(Player rider)
+    {
+        return (float) getAttributeValue(Attributes.MOVEMENT_SPEED) * (isNoGravity() ? 1.6f : 1.25f);
+    }
+
+    @Override
+    public void onPlayerJump(int power)
+    {
+        if (!ridesFreely())
+            pendingJump = power >= 90 ? 1f : 0.3f + 0.7f * power / 90f;
+    }
+
+    @Override
+    public boolean canJump()
+    {
+        return isVehicle() && !isNoGravity();
+    }
+
+    @Override
+    public void handleStartJump(int power) {}
+
+    @Override
+    public void handleStopJump() {}
+
     // ---------- conquista ----------
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand)
     {
+        if (!isFallen() && hand == InteractionHand.MAIN_HAND && isBonded() && player.getUUID().equals(ownerId())
+                && player.getItemInHand(hand).isEmpty() && !player.isSecondaryUseActive() && !isSacrificing() && !isVehicle())
+        {
+            if (!level().isClientSide)
+            {
+                if (Skills.patronHas(player, element(), "mount"))
+                {
+                    setTarget(null);
+                    getNavigation().stop();
+                    player.startRiding(this);
+                }
+                else
+                    player.displayClientMessage(Component.translatable("message.magick.skill.mount_locked"), true);
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         if (!isFallen() || hand != InteractionHand.MAIN_HAND)
             return super.mobInteract(player, hand);
         if (level().isClientSide)
