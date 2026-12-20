@@ -23,7 +23,7 @@ public class MetalTextures
             {"gravium", 0x260C46, 0x5622A4, 0x9858EE, 0xE2CCFF},
             {"sanguinite", 0x44060C, 0x8C101C, 0xD62438, 0xFF9090},
             {"verdium", 0x0C3612, 0x1C7628, 0x46BE46, 0xBEF2A6},
-            {"solarium", 0x7E5E0C, 0xDCB424, 0xFFE070, 0xFFFFE6},
+            {"solarium", 0x7A3E08, 0xE0841A, 0xFFB648, 0xFFEEC0},
             {"zephyrite", 0x34625E, 0x76BCB2, 0xB8F0E6, 0xF6FFFC}};
 
     public static void main(String[] args) throws Exception
