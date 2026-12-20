@@ -1,0 +1,15 @@
+{
+  "parent": "magick:metal_ingot",
+  "display": {
+    "icon": {"item": "magick:void_knight_chestplate"},
+    "title": {"translate": "advancements.magick.armor_set.title"},
+    "description": {"translate": "advancements.magick.armor_set.description"},
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "set": {"trigger": "magick:armor_set", "conditions": {}}
+  }
+}

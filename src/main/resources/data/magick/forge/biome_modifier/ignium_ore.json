@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": ["minecraft:nether_wastes", "minecraft:basalt_deltas"],
+  "features": "magick:ignium_ore",
+  "step": "underground_ores"
+}

@@ -7,6 +7,16 @@
     "magick:patron_altar",
     "magick:sacrificial_altar",
     "magick:soul_brazier",
-    "magick:bloodstone"
+    "magick:bloodstone",
+    "magick:ignium_ore",
+    "magick:abyssium_ore",
+    "magick:terranite_ore",
+    "magick:fulgurite_ore",
+    "magick:glacium_ore",
+    "magick:gravium_ore",
+    "magick:sanguinite_ore",
+    "magick:verdium_ore",
+    "magick:solarium_ore",
+    "magick:zephyrite_ore"
   ]
 }

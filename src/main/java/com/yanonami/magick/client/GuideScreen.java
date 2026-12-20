@@ -248,6 +248,35 @@ public class GuideScreen extends Screen
         View patronIndex = new View(List.of(index("guide.magick.tab.patrons", "guide.magick.patrons.text", patronLinks)), 0xE8B830, 4);
         topics.add(new Topic(Component.translatable("guide.magick.tab.patrons"), fireFragment, 0xE8B830, patronIndex));
 
+        // Armaduras: um capítulo por elemento, com o minério (e a fundição) e o conjunto de armadura.
+        List<Link> armorLinks = new ArrayList<>();
+        ItemStack armorIcon = ItemStack.EMPTY;
+        for (SpellElement element : SpellElement.values())
+        {
+            com.yanonami.magick.armor.Metal metal = com.yanonami.magick.armor.Metal.of(element);
+            com.yanonami.magick.armor.ArmorSet set = com.yanonami.magick.armor.ArmorSet.of(element);
+            ItemStack ore = com.yanonami.magick.registry.ModMetals.ORE_ITEMS.get(metal).get().getDefaultInstance();
+            List<Spread> pages = new ArrayList<>();
+            pages.add(textAndRecipe(metal.ore(), metal.ingot() + "_from_smelting_raw", ore));
+            ItemStack chest = ItemStack.EMPTY;
+            if (set != null)
+            {
+                chest = com.yanonami.magick.registry.ModMetals.ARMOR.get(set).get(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE).get().getDefaultInstance();
+                pages.add(textAndRecipe(set.id, set.id + "_chestplate", chest));
+                if (armorIcon.isEmpty())
+                    armorIcon = chest;
+            }
+            View armorPages = new View(pages, element.glowColor(), 5);
+            List<Link> links = new ArrayList<>();
+            links.add(new Link(ore, ore.getHoverName(), element.glowColor(), to(armorPages, 0)));
+            if (set != null)
+                links.add(new Link(chest, Component.translatable("guide.magick." + set.id + ".title"), element.glowColor(), to(armorPages, 1)));
+            View chapter = new View(List.of(elementPage(element, Component.translatable("guide.magick.tab.armor"), links)), element.glowColor(), 5);
+            armorLinks.add(new Link(set != null ? chest : ore, element.displayName(), element.glowColor(), to(chapter, 0)));
+        }
+        View armorIndex = new View(List.of(index("guide.magick.tab.armor", "guide.magick.armor.text", armorLinks)), 0x8C8AA0, 5);
+        topics.add(new Topic(Component.translatable("guide.magick.tab.armor"), armorIcon, 0x8C8AA0, armorIndex));
+
         // Início: o sumário com os temas.
         List<Link> contents = new ArrayList<>();
         for (int i = 0; i < topics.size(); i++)

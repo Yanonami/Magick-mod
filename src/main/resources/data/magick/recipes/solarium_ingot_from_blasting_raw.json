@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {"item": "magick:raw_solarium"},
+  "result": "magick:solarium_ingot",
+  "experience": 1.0,
+  "cookingtime": 100
+}

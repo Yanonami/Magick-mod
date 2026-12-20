@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {"item": "magick:terranite_ore"},
+  "result": "magick:terranite_ingot",
+  "experience": 1.0,
+  "cookingtime": 100
+}

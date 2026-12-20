@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["I I", "IEI", "III"],
+  "key": {
+    "I": {"item": "magick:verdium_ingot"},
+    "E": {"item": "magick:living_seed"}
+  },
+  "result": {"item": "magick:thornwarden_chestplate"}
+}

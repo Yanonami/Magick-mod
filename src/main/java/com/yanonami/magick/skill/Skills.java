@@ -372,7 +372,7 @@ public final class Skills
     public static void applyMana(ServerPlayer p)
     {
         Predicate<String> has = view(p);
-        ManaCapability.get(p).ifPresent(mana -> mana.setBonus(bonusMana(has), bonusRegen(has)));
+        ManaCapability.get(p).ifPresent(mana -> mana.setBonus(bonusMana(has) + com.yanonami.magick.armor.ArmorBonuses.bonusMana(p), bonusRegen(has)));
     }
 
     public static void sync(ServerPlayer p)

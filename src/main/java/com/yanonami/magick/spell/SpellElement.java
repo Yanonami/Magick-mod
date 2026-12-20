@@ -64,6 +64,11 @@ public enum SpellElement
         return coreColor;
     }
 
+    public ChatFormatting textColor()
+    {
+        return textColor;
+    }
+
     public Component displayName()
     {
         return Component.translatable("element.magick." + id).withStyle(textColor);

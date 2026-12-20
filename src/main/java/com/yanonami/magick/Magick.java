@@ -5,6 +5,7 @@ import com.yanonami.magick.network.ModNetwork;
 import com.yanonami.magick.registry.ModBlockEntities;
 import com.yanonami.magick.registry.ModBlocks;
 import com.yanonami.magick.registry.ModItems;
+import com.yanonami.magick.registry.ModMetals;
 import com.yanonami.magick.registry.ModEffects;
 import com.yanonami.magick.registry.ModEntities;
 import com.yanonami.magick.registry.ModMenus;
@@ -60,6 +61,7 @@ public class Magick
         modEventBus.addListener(this::commonSetup);
 
         ModBlocks.register(modEventBus);
+        ModMetals.init();
         ModItems.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModMenus.register(modEventBus);

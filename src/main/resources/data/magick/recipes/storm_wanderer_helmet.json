@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["IEI", "I I"],
+  "key": {
+    "I": {"item": "magick:fulgurite_ingot"},
+    "E": {"item": "magick:storm_crystal"}
+  },
+  "result": {"item": "magick:storm_wanderer_helmet"}
+}

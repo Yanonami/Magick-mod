@@ -1,0 +1,15 @@
+{
+  "parent": "magick:root",
+  "display": {
+    "icon": {"item": "magick:ignium_ingot"},
+    "title": {"translate": "advancements.magick.metal_ingot.title"},
+    "description": {"translate": "advancements.magick.metal_ingot.description"},
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "ingot": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:ignium_ingot", "magick:abyssium_ingot", "magick:terranite_ingot", "magick:fulgurite_ingot", "magick:glacium_ingot", "magick:gravium_ingot", "magick:sanguinite_ingot", "magick:verdium_ingot", "magick:solarium_ingot", "magick:zephyrite_ingot"]}]}}
+  }
+}

@@ -68,7 +68,8 @@ public final class SkillEvents
             mark(victim, HIT_PLAYER, player.getUUID(), now);
             SpellElement element = spellElement(source, player);
             if (element != null)
-                event.setAmount((float) (event.getAmount() * Skills.damageMult(player, element)));
+                event.setAmount((float) (event.getAmount() * Skills.damageMult(player, element)
+                        * com.yanonami.magick.armor.ArmorBonuses.spellMult(player, element)));
         }
         else if (attacker instanceof PatronEntity patron && patron.isBonded() && patron.ownerId() != null)
             mark(victim, HIT_PATRON, patron.ownerId(), now);

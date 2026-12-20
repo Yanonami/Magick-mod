@@ -326,6 +326,7 @@ public final class ModItems
             order.put(items.get(i), i);
         items.sort(java.util.Comparator.comparingInt(ModItems::tabGroup)
                 .thenComparingInt(item -> item instanceof SpellPageItem page ? page.getElement().ordinal()
+                        : item instanceof com.yanonami.magick.armor.MagickArmorItem armor ? armor.set().element.ordinal()
                         : item instanceof EssenceItem essence ? essence.getElement().ordinal() : 0)
                 .thenComparingInt(item -> item instanceof EssenceItem ? 0 : 1)
                 .thenComparingInt(order::get));
@@ -338,7 +339,8 @@ public final class ModItems
         if (item instanceof BlockItem)
             return 0;
         if (item instanceof SpellbookItem || item instanceof net.minecraft.world.item.SwordItem
-                || item instanceof net.minecraft.world.item.ProjectileWeaponItem)
+                || item instanceof net.minecraft.world.item.ProjectileWeaponItem
+                || item instanceof net.minecraft.world.item.ArmorItem)
             return 1;
         if (item instanceof net.minecraft.world.item.SpawnEggItem)
             return 3;

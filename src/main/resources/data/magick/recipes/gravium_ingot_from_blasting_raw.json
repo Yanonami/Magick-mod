@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {"item": "magick:raw_gravium"},
+  "result": "magick:gravium_ingot",
+  "experience": 1.0,
+  "cookingtime": 100
+}

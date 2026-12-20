@@ -1,0 +1,24 @@
+{
+  "parent": "magick:armor_set",
+  "display": {
+    "icon": {"item": "magick:rockbone_chestplate"},
+    "title": {"translate": "advancements.magick.all_armor.title"},
+    "description": {"translate": "advancements.magick.all_armor.description"},
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "fire": {"trigger": "magick:armor_set", "conditions": {"element": "fire"}},
+    "water": {"trigger": "magick:armor_set", "conditions": {"element": "water"}},
+    "earth": {"trigger": "magick:armor_set", "conditions": {"element": "earth"}},
+    "lightning": {"trigger": "magick:armor_set", "conditions": {"element": "lightning"}},
+    "ice": {"trigger": "magick:armor_set", "conditions": {"element": "ice"}},
+    "gravity": {"trigger": "magick:armor_set", "conditions": {"element": "gravity"}},
+    "death": {"trigger": "magick:armor_set", "conditions": {"element": "death"}},
+    "nature": {"trigger": "magick:armor_set", "conditions": {"element": "nature"}},
+    "light": {"trigger": "magick:armor_set", "conditions": {"element": "light"}},
+    "air": {"trigger": "magick:armor_set", "conditions": {"element": "air"}}
+  }
+}
