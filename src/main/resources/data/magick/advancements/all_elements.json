@@ -1,0 +1,24 @@
+{
+  "parent": "magick:first_cast",
+  "display": {
+    "icon": {"item": "magick:sun_shard"},
+    "title": {"translate": "advancements.magick.all_elements.title"},
+    "description": {"translate": "advancements.magick.all_elements.description"},
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "fire": {"trigger": "magick:cast_spell", "conditions": {"element": "fire"}},
+    "water": {"trigger": "magick:cast_spell", "conditions": {"element": "water"}},
+    "earth": {"trigger": "magick:cast_spell", "conditions": {"element": "earth"}},
+    "lightning": {"trigger": "magick:cast_spell", "conditions": {"element": "lightning"}},
+    "ice": {"trigger": "magick:cast_spell", "conditions": {"element": "ice"}},
+    "gravity": {"trigger": "magick:cast_spell", "conditions": {"element": "gravity"}},
+    "death": {"trigger": "magick:cast_spell", "conditions": {"element": "death"}},
+    "nature": {"trigger": "magick:cast_spell", "conditions": {"element": "nature"}},
+    "light": {"trigger": "magick:cast_spell", "conditions": {"element": "light"}},
+    "air": {"trigger": "magick:cast_spell", "conditions": {"element": "air"}}
+  }
+}

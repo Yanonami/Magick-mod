@@ -558,6 +558,9 @@ public abstract class PatronEntity extends PathfinderMob implements net.minecraf
     private void fall()
     {
         entityData.set(FALLEN, true);
+        if (level() instanceof ServerLevel server && !isBonded())
+            for (net.minecraft.server.level.ServerPlayer p : server.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class, getBoundingBox().inflate(32)))
+                com.yanonami.magick.advancement.ModTriggers.PATRON_FALLEN.trigger(p, element(), null, 0);
         fallenTicks = FALLEN_TICKS;
         setTarget(null);
         getNavigation().stop();

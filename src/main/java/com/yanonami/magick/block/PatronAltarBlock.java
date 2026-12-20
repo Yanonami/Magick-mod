@@ -146,6 +146,7 @@ public class PatronAltarBlock extends Block
                 return;
             element.finishRitual(level, center);
             level.sendParticles(SpellFx.shockwave(element, true, 5f), center.x, altar.getY() + 1.05, center.z, 1, 0, 0, 0, 0);
+            com.yanonami.magick.advancement.ModTriggers.PATRON_REVIVE.trigger((net.minecraft.server.level.ServerPlayer) player, element, null, 0);
             PatronData.setState(player, PatronData.State.ACTIVE);
             PatronData.setHealth(player, 0f);
             PatronManager.recall(player, null);

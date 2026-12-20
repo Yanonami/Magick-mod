@@ -1,0 +1,33 @@
+{
+  "parent": "magick:hunter",
+  "display": {
+    "icon": {"item": "magick:arcane_compendium"},
+    "title": {"translate": "advancements.magick.bestiary.title"},
+    "description": {"translate": "advancements.magick.bestiary.description"},
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "soup_golem": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:soup_golem"}}},
+    "pan_spider": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:pan_spider"}}},
+    "furnace_knight": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:furnace_knight"}}},
+    "pale_kraken": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:pale_kraken"}}},
+    "frog_wanderer": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:frog_wanderer"}}},
+    "shadow_maw": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:shadow_maw"}}},
+    "shadow_alpha": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:shadow_alpha"}}},
+    "ink_knight": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:ink_knight"}}},
+    "carnivorous_dryad": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:carnivorous_dryad"}}},
+    "grove_knight": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:grove_knight"}}},
+    "tome_golem": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:tome_golem"}}},
+    "blade_penitent": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:blade_penitent"}}},
+    "canine_sister": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:canine_sister"}}},
+    "wandering_lantern": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:wandering_lantern"}}},
+    "stilt_reaper": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:stilt_reaper"}}},
+    "apple_jester": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:apple_jester"}}},
+    "frost_cat": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:frost_cat"}}},
+    "thunder_bard": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:thunder_bard"}}},
+    "moss_colossus": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:moss_colossus"}}}
+  }
+}

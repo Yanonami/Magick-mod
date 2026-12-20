@@ -1,0 +1,15 @@
+{
+  "parent": "magick:first_skill",
+  "display": {
+    "icon": {"item": "minecraft:experience_bottle"},
+    "title": {"translate": "advancements.magick.grade_two.title"},
+    "description": {"translate": "advancements.magick.grade_two.description"},
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "grade": {"trigger": "magick:skill_unlock", "conditions": {"kind": "grade2"}}
+  }
+}

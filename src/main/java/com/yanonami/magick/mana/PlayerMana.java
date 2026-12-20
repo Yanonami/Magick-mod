@@ -14,7 +14,8 @@ public class PlayerMana
     private int mana = MAX_MANA;
     private int regenTicks = 0;
     /** Bônus da árvore do livro: mana máxima e regeneração por segundo. */
-    private int bonusMax = 0, bonusRegen = 0;
+    private int bonusMax = 0;
+    private double bonusRegen = 0, regenCarry = 0;
     private boolean dirty = true;
 
     public int getMana()
@@ -58,11 +59,16 @@ public class PlayerMana
         {
             regenTicks = 0;
             if (mana < getMaxMana())
-                addMana(Config.manaRegenPerSecond + bonusRegen);
+                {
+                regenCarry += bonusRegen;
+                int extra = (int) regenCarry;
+                regenCarry -= extra;
+                addMana(Config.manaRegenPerSecond + extra);
+            }
         }
     }
 
-    public void setBonus(int max, int regen)
+    public void setBonus(int max, double regen)
     {
         if (max != bonusMax)
         {

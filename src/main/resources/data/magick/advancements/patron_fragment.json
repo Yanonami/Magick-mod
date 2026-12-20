@@ -1,0 +1,15 @@
+{
+  "parent": "magick:patron_fallen",
+  "display": {
+    "icon": {"item": "magick:water_patron_fragment"},
+    "title": {"translate": "advancements.magick.patron_fragment.title"},
+    "description": {"translate": "advancements.magick.patron_fragment.description"},
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "fragment": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:fire_patron_fragment", "magick:water_patron_fragment", "magick:earth_patron_fragment", "magick:lightning_patron_fragment", "magick:ice_patron_fragment", "magick:gravity_patron_fragment", "magick:death_patron_fragment"]}]}}
+  }
+}

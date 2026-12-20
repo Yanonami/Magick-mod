@@ -14,7 +14,6 @@ import com.yanonami.magick.entity.FrogWandererEntity;
 import com.yanonami.magick.entity.FurnaceKnightEntity;
 import com.yanonami.magick.entity.PaleKrakenEntity;
 import com.yanonami.magick.entity.PanSpiderEntity;
-import com.yanonami.magick.entity.HurricaneEntity;
 import com.yanonami.magick.entity.LightBladeEntity;
 import com.yanonami.magick.entity.FloraSeedEntity;
 import com.yanonami.magick.entity.FloraTreeEntity;
@@ -357,12 +356,12 @@ public final class ModEntities
                     .updateInterval(1)
                     .build("water_bubble"));
 
-    public static final RegistryObject<EntityType<HurricaneEntity>> HURRICANE = ENTITIES.register("hurricane",
-            () -> EntityType.Builder.<HurricaneEntity>of(HurricaneEntity::new, MobCategory.MISC)
-                    .sized(1.0f, 2.0f)
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.WindWingsEntity>> WIND_WINGS = ENTITIES.register("wind_wings",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.WindWingsEntity>of(com.yanonami.magick.entity.WindWingsEntity::new, MobCategory.MISC)
+                    .sized(0.4f, 0.4f)
                     .clientTrackingRange(10)
                     .updateInterval(1)
-                    .build("hurricane"));
+                    .build("wind_wings"));
 
     public static final RegistryObject<EntityType<LightBladeEntity>> LIGHT_BLADE = ENTITIES.register("light_blade",
             () -> EntityType.Builder.<LightBladeEntity>of(LightBladeEntity::new, MobCategory.MISC)
@@ -384,6 +383,150 @@ public final class ModEntities
                     .clientTrackingRange(8)
                     .updateInterval(2)
                     .build("lightning_crescent"));
+
+    // ---------- Fogo (terceira leva): magias em 3D ----------
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.SearingSlashEntity>> SEARING_SLASH = ENTITIES.register("searing_slash",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.SearingSlashEntity>of(com.yanonami.magick.entity.SearingSlashEntity::new, MobCategory.MISC)
+                    .sized(0.8f, 0.4f).clientTrackingRange(8).updateInterval(2).build("searing_slash"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.EmberTigerEntity>> EMBER_TIGER = ENTITIES.register("ember_tiger",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.EmberTigerEntity>of(com.yanonami.magick.entity.EmberTigerEntity::new, MobCategory.MISC)
+                    .sized(1.0f, 1.2f).clientTrackingRange(10).updateInterval(1).build("ember_tiger"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.PhoenixEntity>> PHOENIX = ENTITIES.register("phoenix",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.PhoenixEntity>of(com.yanonami.magick.entity.PhoenixEntity::new, MobCategory.MISC)
+                    .sized(1.2f, 1.0f).clientTrackingRange(12).updateInterval(1).build("phoenix"));
+
+    // ---------- Água (terceira leva): magias em 3D ----------
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.TideSpearEntity>> TIDE_SPEAR = ENTITIES.register("tide_spear",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.TideSpearEntity>of(com.yanonami.magick.entity.TideSpearEntity::new, MobCategory.MISC)
+                    .sized(0.4f, 0.4f).clientTrackingRange(10).updateInterval(1).build("tide_spear"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.TideSerpentEntity>> TIDE_SERPENT = ENTITIES.register("tide_serpent",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.TideSerpentEntity>of(com.yanonami.magick.entity.TideSerpentEntity::new, MobCategory.MISC)
+                    .sized(0.8f, 0.8f).clientTrackingRange(10).updateInterval(1).build("tide_serpent"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.SpearDelugeEntity>> SPEAR_DELUGE = ENTITIES.register("spear_deluge",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.SpearDelugeEntity>of(com.yanonami.magick.entity.SpearDelugeEntity::new, MobCategory.MISC)
+                    .sized(1f, 0.2f).clientTrackingRange(12).updateInterval(5).build("spear_deluge"));
+
+    // ---------- Gelo (terceira leva): magias em 3D ----------
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.GlacialClawEntity>> GLACIAL_CLAW = ENTITIES.register("glacial_claw",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.GlacialClawEntity>of(com.yanonami.magick.entity.GlacialClawEntity::new, MobCategory.MISC)
+                    .sized(1f, 1f).clientTrackingRange(8).updateInterval(5).build("glacial_claw"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.FrostTreeEntity>> FROST_TREE = ENTITIES.register("frost_tree",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.FrostTreeEntity>of(com.yanonami.magick.entity.FrostTreeEntity::new, MobCategory.MISC)
+                    .sized(1f, 4f).clientTrackingRange(10).updateInterval(10).build("frost_tree"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.WinterDragonEntity>> WINTER_DRAGON = ENTITIES.register("winter_dragon",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.WinterDragonEntity>of(com.yanonami.magick.entity.WinterDragonEntity::new, MobCategory.MISC)
+                    .sized(1.2f, 1.2f).clientTrackingRange(10).updateInterval(1).build("winter_dragon"));
+
+    // ---------- Natureza (terceira leva): magias em 3D ----------
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.ThornWhipEntity>> THORN_WHIP = ENTITIES.register("thorn_whip",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.ThornWhipEntity>of(com.yanonami.magick.entity.ThornWhipEntity::new, MobCategory.MISC)
+                    .sized(0.3f, 0.3f).clientTrackingRange(8).updateInterval(1).build("thorn_whip"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.VerdantStoneEntity>> VERDANT_STONE = ENTITIES.register("verdant_stone",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.VerdantStoneEntity>of(com.yanonami.magick.entity.VerdantStoneEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 0.6f).clientTrackingRange(8).updateInterval(1).build("verdant_stone"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.VerdantWyrmEntity>> VERDANT_WYRM = ENTITIES.register("verdant_wyrm",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.VerdantWyrmEntity>of(com.yanonami.magick.entity.VerdantWyrmEntity::new, MobCategory.MISC)
+                    .sized(1f, 1f).clientTrackingRange(12).updateInterval(10).build("verdant_wyrm"));
+
+    // ---------- Luz (terceira leva): magias em 3D ----------
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.WingFlareEntity>> WING_FLARE = ENTITIES.register("wing_flare",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.WingFlareEntity>of(com.yanonami.magick.entity.WingFlareEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).clientTrackingRange(8).updateInterval(1).build("wing_flare"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.RadiantFeatherEntity>> RADIANT_FEATHER = ENTITIES.register("radiant_feather",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.RadiantFeatherEntity>of(com.yanonami.magick.entity.RadiantFeatherEntity::new, MobCategory.MISC)
+                    .sized(0.3f, 0.3f).clientTrackingRange(8).updateInterval(1).build("radiant_feather"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.JudgmentBladeEntity>> JUDGMENT_BLADE = ENTITIES.register("judgment_blade",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.JudgmentBladeEntity>of(com.yanonami.magick.entity.JudgmentBladeEntity::new, MobCategory.MISC)
+                    .sized(1f, 2f).clientTrackingRange(12).updateInterval(10).build("judgment_blade"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.RisingSunEntity>> RISING_SUN = ENTITIES.register("rising_sun",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.RisingSunEntity>of(com.yanonami.magick.entity.RisingSunEntity::new, MobCategory.MISC)
+                    .sized(1f, 1f).clientTrackingRange(12).updateInterval(10).build("rising_sun"));
+
+    // ---------- Terra (terceira leva): magias em 3D ----------
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.SeismicRiftEntity>> SEISMIC_RIFT = ENTITIES.register("seismic_rift",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.SeismicRiftEntity>of(com.yanonami.magick.entity.SeismicRiftEntity::new, MobCategory.MISC)
+                    .sized(0.8f, 0.5f).clientTrackingRange(8).updateInterval(1).build("seismic_rift"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.TitanFistEntity>> TITAN_FIST = ENTITIES.register("titan_fist",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.TitanFistEntity>of(com.yanonami.magick.entity.TitanFistEntity::new, MobCategory.MISC)
+                    .sized(1.5f, 1f).clientTrackingRange(10).updateInterval(10).build("titan_fist"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.EarthColossusEntity>> EARTH_COLOSSUS = ENTITIES.register("earth_colossus",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.EarthColossusEntity>of(com.yanonami.magick.entity.EarthColossusEntity::new, MobCategory.MISC)
+                    .sized(2f, 3f).clientTrackingRange(12).updateInterval(10).build("earth_colossus"));
+
+    // ---------- Raio (terceira leva): magias em 3D ----------
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.VoltChainEntity>> VOLT_CHAIN = ENTITIES.register("volt_chain",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.VoltChainEntity>of(com.yanonami.magick.entity.VoltChainEntity::new, MobCategory.MISC)
+                    .sized(0.2f, 0.2f).clientTrackingRange(8).updateInterval(20).build("volt_chain"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.ThunderJavelinEntity>> THUNDER_JAVELIN = ENTITIES.register("thunder_javelin",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.ThunderJavelinEntity>of(com.yanonami.magick.entity.ThunderJavelinEntity::new, MobCategory.MISC)
+                    .sized(0.4f, 0.4f).clientTrackingRange(10).updateInterval(1).build("thunder_javelin"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.StormEyeEntity>> STORM_EYE = ENTITIES.register("storm_eye",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.StormEyeEntity>of(com.yanonami.magick.entity.StormEyeEntity::new, MobCategory.MISC)
+                    .sized(1f, 1f).clientTrackingRange(12).updateInterval(20).build("storm_eye"));
+
+    // ---------- Ar (terceira leva): magias em 3D ----------
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.GaleBladeEntity>> GALE_BLADE = ENTITIES.register("gale_blade",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.GaleBladeEntity>of(com.yanonami.magick.entity.GaleBladeEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).clientTrackingRange(8).updateInterval(2).build("gale_blade"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.WindHawkEntity>> WIND_HAWK = ENTITIES.register("wind_hawk",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.WindHawkEntity>of(com.yanonami.magick.entity.WindHawkEntity::new, MobCategory.MISC)
+                    .sized(1f, 0.8f).clientTrackingRange(10).updateInterval(1).build("wind_hawk"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.SkyVortexEntity>> SKY_VORTEX = ENTITIES.register("sky_vortex",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.SkyVortexEntity>of(com.yanonami.magick.entity.SkyVortexEntity::new, MobCategory.MISC)
+                    .sized(1f, 1f).clientTrackingRange(12).updateInterval(20).build("sky_vortex"));
+
+    // ---------- Gravidade (terceira leva): magias em 3D ----------
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.VoidSkullEntity>> VOID_SKULL = ENTITIES.register("void_skull",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.VoidSkullEntity>of(com.yanonami.magick.entity.VoidSkullEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 0.6f).clientTrackingRange(10).updateInterval(1).build("void_skull"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.GravityWraithEntity>> GRAVITY_WRAITH = ENTITIES.register("gravity_wraith",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.GravityWraithEntity>of(com.yanonami.magick.entity.GravityWraithEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 1f).clientTrackingRange(10).updateInterval(1).build("gravity_wraith"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.SoulSingularityEntity>> SOUL_SINGULARITY = ENTITIES.register("soul_singularity",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.SoulSingularityEntity>of(com.yanonami.magick.entity.SoulSingularityEntity::new, MobCategory.MISC)
+                    .sized(1f, 1f).clientTrackingRange(12).updateInterval(20).build("soul_singularity"));
+
+    // ---------- Morte (terceira leva): magias em 3D ----------
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.CrimsonLashEntity>> CRIMSON_LASH = ENTITIES.register("crimson_lash",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.CrimsonLashEntity>of(com.yanonami.magick.entity.CrimsonLashEntity::new, MobCategory.MISC)
+                    .sized(1f, 1f).clientTrackingRange(10).updateInterval(20).build("crimson_lash"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.BloodBindEntity>> BLOOD_BIND = ENTITIES.register("blood_bind",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.BloodBindEntity>of(com.yanonami.magick.entity.BloodBindEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).clientTrackingRange(10).updateInterval(2).build("blood_bind"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.ScarletGardenEntity>> SCARLET_GARDEN = ENTITIES.register("scarlet_garden",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.ScarletGardenEntity>of(com.yanonami.magick.entity.ScarletGardenEntity::new, MobCategory.MISC)
+                    .sized(1.5f, 1.5f).clientTrackingRange(12).updateInterval(20).build("scarlet_garden"));
 
     private ModEntities() {}
 

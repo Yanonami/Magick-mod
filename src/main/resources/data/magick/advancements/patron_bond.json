@@ -1,0 +1,15 @@
+{
+  "parent": "magick:patron_fallen",
+  "display": {
+    "icon": {"item": "magick:patron_altar"},
+    "title": {"translate": "advancements.magick.patron_bond.title"},
+    "description": {"translate": "advancements.magick.patron_bond.description"},
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "bond": {"trigger": "magick:patron_bond", "conditions": {}}
+  }
+}

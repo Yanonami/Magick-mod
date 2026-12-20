@@ -5,7 +5,6 @@ import com.yanonami.magick.Magick;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -32,15 +31,4 @@ public final class SkillTreeInput
                 mc.setScreen(new SkillTreeScreen());
     }
 
-    @Mod.EventBusSubscriber(modid = Magick.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
-    public static final class Registration
-    {
-        private Registration() {}
-
-        @SubscribeEvent
-        public static void onRegisterKeys(RegisterKeyMappingsEvent event)
-        {
-            event.register(KEY);
-        }
-    }
 }

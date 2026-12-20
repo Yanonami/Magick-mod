@@ -1,0 +1,15 @@
+{
+  "parent": "magick:grade_three",
+  "display": {
+    "icon": {"item": "minecraft:beacon"},
+    "title": {"translate": "advancements.magick.mastery.title"},
+    "description": {"translate": "advancements.magick.mastery.description"},
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "mastery": {"trigger": "magick:skill_unlock", "conditions": {"kind": "mastery"}}
+  }
+}

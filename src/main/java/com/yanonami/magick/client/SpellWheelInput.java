@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -46,15 +45,4 @@ public final class SpellWheelInput
         }
     }
 
-    @Mod.EventBusSubscriber(modid = Magick.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
-    public static final class Registration
-    {
-        private Registration() {}
-
-        @SubscribeEvent
-        public static void onRegisterKeys(RegisterKeyMappingsEvent event)
-        {
-            event.register(KEY);
-        }
-    }
 }

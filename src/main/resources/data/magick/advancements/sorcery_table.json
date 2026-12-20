@@ -1,0 +1,15 @@
+{
+  "parent": "magick:root",
+  "display": {
+    "icon": {"item": "magick:sorcery_table"},
+    "title": {"translate": "advancements.magick.sorcery_table.title"},
+    "description": {"translate": "advancements.magick.sorcery_table.description"},
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "table": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:sorcery_table"]}]}}
+  }
+}

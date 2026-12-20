@@ -1,0 +1,15 @@
+{
+  "display": {
+    "icon": {"item": "magick:spellbook"},
+    "title": {"translate": "advancements.magick.root.title"},
+    "description": {"translate": "advancements.magick.root.description"},
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "background": "minecraft:textures/block/purple_terracotta.png"
+  },
+  "criteria": {
+    "book": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:spellbook", "magick:arcane_compendium", "magick:sorcery_table", "magick:arcane_table"]}]}}
+  }
+}

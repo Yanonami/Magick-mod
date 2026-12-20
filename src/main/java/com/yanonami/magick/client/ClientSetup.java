@@ -32,6 +32,14 @@ public final class ClientSetup
 {
     private ClientSetup() {}
 
+    /** As teclas do mod (roda de magias e árvore de habilidades), registradas juntas num só lugar. */
+    @SubscribeEvent
+    public static void onRegisterKeys(net.minecraftforge.client.event.RegisterKeyMappingsEvent event)
+    {
+        event.register(SpellWheelInput.KEY);
+        event.register(SkillTreeInput.KEY);
+    }
+
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event)
     {
@@ -93,7 +101,38 @@ public final class ClientSetup
         event.registerEntityRenderer(ModEntities.WATER_BOLT.get(), WaterBoltRenderer::new);
         event.registerEntityRenderer(ModEntities.WATER_BUBBLE.get(), WaterBubbleRenderer::new);
         event.registerEntityRenderer(ModEntities.LIGHTNING_CRESCENT.get(), LightningCrescentRenderer::new);
-        event.registerEntityRenderer(ModEntities.HURRICANE.get(), HurricaneRenderer::new);
+        event.registerEntityRenderer(ModEntities.SEARING_SLASH.get(), SearingSlashRenderer::new);
+        event.registerEntityRenderer(ModEntities.EMBER_TIGER.get(), c -> new SpellBeastRenderer<>(c, new EmberTigerModel(c.bakeLayer(EmberTigerModel.LAYER)), "ember_tiger", 0.85f, 0.9f));
+        event.registerEntityRenderer(ModEntities.PHOENIX.get(), PhoenixRenderer::new);
+        event.registerEntityRenderer(ModEntities.TIDE_SPEAR.get(), TideSpearRenderer::new);
+        event.registerEntityRenderer(ModEntities.TIDE_SERPENT.get(), TideSerpentRenderer::new);
+        event.registerEntityRenderer(ModEntities.SPEAR_DELUGE.get(), SpearDelugeRenderer::new);
+        event.registerEntityRenderer(ModEntities.GLACIAL_CLAW.get(), GlacialClawRenderer::new);
+        event.registerEntityRenderer(ModEntities.FROST_TREE.get(), FrostTreeRenderer::new);
+        event.registerEntityRenderer(ModEntities.WINTER_DRAGON.get(), WinterDragonRenderer::new);
+        event.registerEntityRenderer(ModEntities.THORN_WHIP.get(), ThornWhipRenderer::new);
+        event.registerEntityRenderer(ModEntities.VERDANT_STONE.get(), VerdantStoneRenderer::new);
+        event.registerEntityRenderer(ModEntities.VERDANT_WYRM.get(), VerdantWyrmRenderer::new);
+        event.registerEntityRenderer(ModEntities.WING_FLARE.get(), WingFlareRenderer::new);
+        event.registerEntityRenderer(ModEntities.RADIANT_FEATHER.get(), RadiantFeatherRenderer::new);
+        event.registerEntityRenderer(ModEntities.JUDGMENT_BLADE.get(), JudgmentBladeRenderer::new);
+        event.registerEntityRenderer(ModEntities.RISING_SUN.get(), RisingSunRenderer::new);
+        event.registerEntityRenderer(ModEntities.SEISMIC_RIFT.get(), SeismicRiftRenderer::new);
+        event.registerEntityRenderer(ModEntities.TITAN_FIST.get(), TitanFistRenderer::new);
+        event.registerEntityRenderer(ModEntities.EARTH_COLOSSUS.get(), EarthColossusRenderer::new);
+        event.registerEntityRenderer(ModEntities.VOLT_CHAIN.get(), VoltChainRenderer::new);
+        event.registerEntityRenderer(ModEntities.THUNDER_JAVELIN.get(), ThunderJavelinRenderer::new);
+        event.registerEntityRenderer(ModEntities.STORM_EYE.get(), StormEyeRenderer::new);
+        event.registerEntityRenderer(ModEntities.GALE_BLADE.get(), GaleBladeRenderer::new);
+        event.registerEntityRenderer(ModEntities.WIND_HAWK.get(), WindHawkRenderer::new);
+        event.registerEntityRenderer(ModEntities.SKY_VORTEX.get(), SkyVortexRenderer::new);
+        event.registerEntityRenderer(ModEntities.VOID_SKULL.get(), VoidSkullRenderer::new);
+        event.registerEntityRenderer(ModEntities.GRAVITY_WRAITH.get(), GravityWraithRenderer::new);
+        event.registerEntityRenderer(ModEntities.SOUL_SINGULARITY.get(), SoulSingularityRenderer::new);
+        event.registerEntityRenderer(ModEntities.CRIMSON_LASH.get(), CrimsonLashRenderer::new);
+        event.registerEntityRenderer(ModEntities.BLOOD_BIND.get(), BloodBindRenderer::new);
+        event.registerEntityRenderer(ModEntities.SCARLET_GARDEN.get(), ScarletGardenRenderer::new);
+        event.registerEntityRenderer(ModEntities.WIND_WINGS.get(), WindWingsRenderer::new);
         event.registerEntityRenderer(ModEntities.LIGHT_BLADE.get(), LightBladeRenderer::new);
         event.registerEntityRenderer(ModEntities.LIGHT_CHAINS.get(), LightChainsRenderer::new);
     }
@@ -124,6 +163,13 @@ public final class ClientSetup
         event.registerLayerDefinition(StiltReaperModel.LAYER, com.yanonami.magick.client.mesh.StiltReaperMesh::create);
         event.registerLayerDefinition(AppleJesterModel.LAYER, com.yanonami.magick.client.mesh.AppleJesterMesh::create);
         event.registerLayerDefinition(FrostCatModel.LAYER, com.yanonami.magick.client.mesh.FrostCatMesh::create);
+        event.registerLayerDefinition(EmberTigerModel.LAYER, com.yanonami.magick.client.mesh.EmberTigerMesh::create);
+        event.registerLayerDefinition(PhoenixModel.LAYER, com.yanonami.magick.client.mesh.PhoenixMesh::create);
+        event.registerLayerDefinition(WinterDragonModel.LAYER, com.yanonami.magick.client.mesh.WinterDragonMesh::create);
+        event.registerLayerDefinition(EarthColossusModel.LAYER, com.yanonami.magick.client.mesh.EarthColossusMesh::create);
+        event.registerLayerDefinition(WindHawkModel.LAYER, com.yanonami.magick.client.mesh.WindHawkMesh::create);
+        event.registerLayerDefinition(VoidSkullModel.LAYER, com.yanonami.magick.client.mesh.VoidSkullMesh::create);
+        event.registerLayerDefinition(GravityWraithModel.LAYER, com.yanonami.magick.client.mesh.GravityWraithMesh::create);
         event.registerLayerDefinition(ThunderBardModel.LAYER, com.yanonami.magick.client.mesh.ThunderBardMesh::create);
         event.registerLayerDefinition(TomeGolemModel.LAYER, com.yanonami.magick.client.mesh.TomeGolemMesh::create);
         event.registerLayerDefinition(BladePenitentModel.LAYER, com.yanonami.magick.client.mesh.BladePenitentMesh::create);
@@ -194,7 +240,17 @@ public final class ClientSetup
                 ModItems.FIRE_PAGE.get(), ModItems.ICE_PAGE.get(), ModItems.BOULDER_PAGE.get(), ModItems.SPIKES_PAGE.get(),
                 ModItems.AVALANCHE_PAGE.get(), ModItems.WALL_PAGE.get(), ModItems.FISTS_PAGE.get(),
                 ModItems.FLAME_STEPS_PAGE.get(), ModItems.WATER_BOLT_PAGE.get(), ModItems.WATER_BUBBLE_PAGE.get(), ModItems.LIGHTNING_PAGE.get(),
-                ModItems.HURRICANE_PAGE.get(), ModItems.LIGHT_ARSENAL_PAGE.get(), ModItems.LIGHT_CHAINS_PAGE.get());
+                ModItems.HURRICANE_PAGE.get(), ModItems.LIGHT_ARSENAL_PAGE.get(), ModItems.LIGHT_CHAINS_PAGE.get(),
+                ModItems.SEARING_SLASH_PAGE.get(), ModItems.EMBER_TIGER_PAGE.get(), ModItems.PHOENIX_PAGE.get(),
+                ModItems.TIDE_SPEAR_PAGE.get(), ModItems.TIDE_SERPENT_PAGE.get(), ModItems.SPEAR_DELUGE_PAGE.get(),
+                ModItems.GLACIAL_CLAW_PAGE.get(), ModItems.FROST_TREE_PAGE.get(), ModItems.WINTER_DRAGON_PAGE.get(),
+                ModItems.THORN_WHIP_PAGE.get(), ModItems.VERDANT_STONES_PAGE.get(), ModItems.VERDANT_WYRM_PAGE.get(),
+                ModItems.FEATHER_VOLLEY_PAGE.get(), ModItems.JUDGMENT_BLADE_PAGE.get(), ModItems.RISING_SUN_PAGE.get(),
+                ModItems.SEISMIC_RIFT_PAGE.get(), ModItems.TITAN_FIST_PAGE.get(), ModItems.EARTH_COLOSSUS_PAGE.get(),
+                ModItems.VOLT_CHAIN_PAGE.get(), ModItems.THUNDER_JAVELIN_PAGE.get(), ModItems.STORM_EYE_PAGE.get(),
+                ModItems.GALE_BLADE_PAGE.get(), ModItems.WIND_HAWK_PAGE.get(), ModItems.SKY_VORTEX_PAGE.get(),
+                ModItems.VOID_SKULL_PAGE.get(), ModItems.GRAVITY_WRAITH_PAGE.get(), ModItems.SOUL_SINGULARITY_PAGE.get(),
+                ModItems.CRIMSON_LASH_PAGE.get(), ModItems.BLOOD_BIND_PAGE.get(), ModItems.SCARLET_GARDEN_PAGE.get());
     }
 
     /** Partículas das magias: faíscas, ondas de choque e a partícula de cada elemento (mesma classe, comportamentos diferentes). */

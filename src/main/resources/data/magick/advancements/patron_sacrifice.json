@@ -1,0 +1,15 @@
+{
+  "parent": "magick:patron_bond",
+  "display": {
+    "icon": {"item": "magick:sacrificial_dagger"},
+    "title": {"translate": "advancements.magick.patron_sacrifice.title"},
+    "description": {"translate": "advancements.magick.patron_sacrifice.description"},
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "sacrifice": {"trigger": "magick:patron_sacrifice", "conditions": {}}
+  }
+}

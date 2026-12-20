@@ -98,6 +98,7 @@ public class SpellbookItem extends Item implements DyeableLeatherItem
                 return InteractionResultHolder.fail(book);
             }
             spell.cast(server, caster);
+            com.yanonami.magick.advancement.ModTriggers.CAST_SPELL.trigger(caster, Skills.elementOf(spell), null, spell.grade());
             Skills.addAffinity(caster, cost * 0.04f);
             if (!spell.isChanneled())
                 SpellCooldowns.start(caster, spell);

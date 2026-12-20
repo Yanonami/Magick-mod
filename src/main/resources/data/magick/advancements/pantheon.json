@@ -1,0 +1,21 @@
+{
+  "parent": "magick:patron_bond",
+  "display": {
+    "icon": {"item": "minecraft:totem_of_undying"},
+    "title": {"translate": "advancements.magick.pantheon.title"},
+    "description": {"translate": "advancements.magick.pantheon.description"},
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "fire": {"trigger": "magick:patron_bond", "conditions": {"element": "fire"}},
+    "water": {"trigger": "magick:patron_bond", "conditions": {"element": "water"}},
+    "earth": {"trigger": "magick:patron_bond", "conditions": {"element": "earth"}},
+    "lightning": {"trigger": "magick:patron_bond", "conditions": {"element": "lightning"}},
+    "ice": {"trigger": "magick:patron_bond", "conditions": {"element": "ice"}},
+    "gravity": {"trigger": "magick:patron_bond", "conditions": {"element": "gravity"}},
+    "death": {"trigger": "magick:patron_bond", "conditions": {"element": "death"}}
+  }
+}

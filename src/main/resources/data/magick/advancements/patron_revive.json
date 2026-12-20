@@ -1,0 +1,15 @@
+{
+  "parent": "magick:patron_bond",
+  "display": {
+    "icon": {"item": "magick:rune_pillar"},
+    "title": {"translate": "advancements.magick.patron_revive.title"},
+    "description": {"translate": "advancements.magick.patron_revive.description"},
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "revive": {"trigger": "magick:patron_revive", "conditions": {}}
+  }
+}

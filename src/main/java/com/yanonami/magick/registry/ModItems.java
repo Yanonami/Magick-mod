@@ -16,7 +16,6 @@ import com.yanonami.magick.spell.BoulderSpell;
 import com.yanonami.magick.spell.EarthWallSpell;
 import com.yanonami.magick.spell.Spell;
 import com.yanonami.magick.spell.FlameStepsSpell;
-import com.yanonami.magick.spell.HurricaneSpell;
 import com.yanonami.magick.spell.LightArsenalSpell;
 import com.yanonami.magick.spell.LightningCrescentSpell;
 import com.yanonami.magick.spell.WaterBoltSpell;
@@ -91,9 +90,69 @@ public final class ModItems
 
     // ---------- Ar e Luz ----------
 
-    public static final RegistryObject<Item> HURRICANE_PAGE = page("hurricane_page", new HurricaneSpell(), SpellElement.AIR);
+    public static final RegistryObject<Item> HURRICANE_PAGE = page("hurricane_page", new com.yanonami.magick.spell.WindWingsSpell(), SpellElement.AIR); // id antigo mantido: agora são as Asas do Vendaval
     public static final RegistryObject<Item> LIGHT_ARSENAL_PAGE = page("light_arsenal_page", new LightArsenalSpell(), SpellElement.LIGHT);
     public static final RegistryObject<Item> LIGHT_CHAINS_PAGE = page("light_chains_page", new com.yanonami.magick.spell.LightChainsSpell(), SpellElement.LIGHT);
+
+    // ---------- Fogo (terceira leva) ----------
+
+    public static final RegistryObject<Item> SEARING_SLASH_PAGE = page("searing_slash_page", new com.yanonami.magick.spell.SearingSlashSpell(), SpellElement.FIRE);
+    public static final RegistryObject<Item> EMBER_TIGER_PAGE = page("ember_tiger_page", new com.yanonami.magick.spell.EmberTigerSpell(), SpellElement.FIRE);
+    public static final RegistryObject<Item> PHOENIX_PAGE = page("phoenix_page", new com.yanonami.magick.spell.PhoenixSpell(), SpellElement.FIRE);
+
+    // ---------- Água (terceira leva) ----------
+
+    public static final RegistryObject<Item> TIDE_SPEAR_PAGE = page("tide_spear_page", new com.yanonami.magick.spell.TideSpearSpell(), SpellElement.WATER);
+    public static final RegistryObject<Item> TIDE_SERPENT_PAGE = page("tide_serpent_page", new com.yanonami.magick.spell.TideSerpentSpell(), SpellElement.WATER);
+    public static final RegistryObject<Item> SPEAR_DELUGE_PAGE = page("spear_deluge_page", new com.yanonami.magick.spell.SpearDelugeSpell(), SpellElement.WATER);
+
+    // ---------- Gelo (terceira leva) ----------
+
+    public static final RegistryObject<Item> GLACIAL_CLAW_PAGE = page("glacial_claw_page", new com.yanonami.magick.spell.GlacialClawSpell(), SpellElement.ICE);
+    public static final RegistryObject<Item> FROST_TREE_PAGE = page("frost_tree_page", new com.yanonami.magick.spell.FrostTreeSpell(), SpellElement.ICE);
+    public static final RegistryObject<Item> WINTER_DRAGON_PAGE = page("winter_dragon_page", new com.yanonami.magick.spell.WinterDragonSpell(), SpellElement.ICE);
+
+    // ---------- Natureza (terceira leva) ----------
+
+    public static final RegistryObject<Item> THORN_WHIP_PAGE = page("thorn_whip_page", new com.yanonami.magick.spell.ThornWhipSpell(), SpellElement.NATURE);
+    public static final RegistryObject<Item> VERDANT_STONES_PAGE = page("verdant_stones_page", new com.yanonami.magick.spell.VerdantStonesSpell(), SpellElement.NATURE);
+    public static final RegistryObject<Item> VERDANT_WYRM_PAGE = page("verdant_wyrm_page", new com.yanonami.magick.spell.VerdantWyrmSpell(), SpellElement.NATURE);
+
+    // ---------- Luz (terceira leva) ----------
+
+    public static final RegistryObject<Item> FEATHER_VOLLEY_PAGE = page("feather_volley_page", new com.yanonami.magick.spell.FeatherVolleySpell(), SpellElement.LIGHT);
+    public static final RegistryObject<Item> JUDGMENT_BLADE_PAGE = page("judgment_blade_page", new com.yanonami.magick.spell.JudgmentBladeSpell(), SpellElement.LIGHT);
+    public static final RegistryObject<Item> RISING_SUN_PAGE = page("rising_sun_page", new com.yanonami.magick.spell.RisingSunSpell(), SpellElement.LIGHT);
+
+    // ---------- Terra (terceira leva) ----------
+
+    public static final RegistryObject<Item> SEISMIC_RIFT_PAGE = page("seismic_rift_page", new com.yanonami.magick.spell.SeismicRiftSpell(), SpellElement.EARTH);
+    public static final RegistryObject<Item> TITAN_FIST_PAGE = page("titan_fist_page", new com.yanonami.magick.spell.TitanFistSpell(), SpellElement.EARTH);
+    public static final RegistryObject<Item> EARTH_COLOSSUS_PAGE = page("earth_colossus_page", new com.yanonami.magick.spell.EarthColossusSpell(), SpellElement.EARTH);
+
+    // ---------- Raio (terceira leva) ----------
+
+    public static final RegistryObject<Item> VOLT_CHAIN_PAGE = page("volt_chain_page", new com.yanonami.magick.spell.VoltChainSpell(), SpellElement.LIGHTNING);
+    public static final RegistryObject<Item> THUNDER_JAVELIN_PAGE = page("thunder_javelin_page", new com.yanonami.magick.spell.ThunderJavelinSpell(), SpellElement.LIGHTNING);
+    public static final RegistryObject<Item> STORM_EYE_PAGE = page("storm_eye_page", new com.yanonami.magick.spell.StormEyeSpell(), SpellElement.LIGHTNING);
+
+    // ---------- Ar (terceira leva) ----------
+
+    public static final RegistryObject<Item> GALE_BLADE_PAGE = page("gale_blade_page", new com.yanonami.magick.spell.GaleBladeSpell(), SpellElement.AIR);
+    public static final RegistryObject<Item> WIND_HAWK_PAGE = page("wind_hawk_page", new com.yanonami.magick.spell.WindHawkSpell(), SpellElement.AIR);
+    public static final RegistryObject<Item> SKY_VORTEX_PAGE = page("sky_vortex_page", new com.yanonami.magick.spell.SkyVortexSpell(), SpellElement.AIR);
+
+    // ---------- Gravidade (terceira leva) ----------
+
+    public static final RegistryObject<Item> VOID_SKULL_PAGE = page("void_skull_page", new com.yanonami.magick.spell.VoidSkullSpell(), SpellElement.GRAVITY);
+    public static final RegistryObject<Item> GRAVITY_WRAITH_PAGE = page("gravity_wraith_page", new com.yanonami.magick.spell.GravityWraithSpell(), SpellElement.GRAVITY);
+    public static final RegistryObject<Item> SOUL_SINGULARITY_PAGE = page("soul_singularity_page", new com.yanonami.magick.spell.SoulSingularitySpell(), SpellElement.GRAVITY);
+
+    // ---------- Morte (terceira leva) ----------
+
+    public static final RegistryObject<Item> CRIMSON_LASH_PAGE = page("crimson_lash_page", new com.yanonami.magick.spell.CrimsonLashSpell(), SpellElement.DEATH);
+    public static final RegistryObject<Item> BLOOD_BIND_PAGE = page("blood_bind_page", new com.yanonami.magick.spell.BloodBindSpell(), SpellElement.DEATH);
+    public static final RegistryObject<Item> SCARLET_GARDEN_PAGE = page("scarlet_garden_page", new com.yanonami.magick.spell.ScarletGardenSpell(), SpellElement.DEATH);
 
     // ---------- Itens de elemento (um por elemento, pedido no ritual de toda magia dele) ----------
 

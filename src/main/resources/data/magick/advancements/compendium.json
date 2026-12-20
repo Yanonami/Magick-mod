@@ -1,0 +1,15 @@
+{
+  "parent": "magick:root",
+  "display": {
+    "icon": {"item": "magick:arcane_compendium"},
+    "title": {"translate": "advancements.magick.compendium.title"},
+    "description": {"translate": "advancements.magick.compendium.description"},
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "compendium": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:arcane_compendium"]}]}}
+  }
+}

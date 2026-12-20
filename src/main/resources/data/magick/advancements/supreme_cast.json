@@ -1,0 +1,15 @@
+{
+  "parent": "magick:grade_three",
+  "display": {
+    "icon": {"item": "magick:winter_dragon_page"},
+    "title": {"translate": "advancements.magick.supreme_cast.title"},
+    "description": {"translate": "advancements.magick.supreme_cast.description"},
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "cast": {"trigger": "magick:cast_spell", "conditions": {"grade": 3}}
+  }
+}

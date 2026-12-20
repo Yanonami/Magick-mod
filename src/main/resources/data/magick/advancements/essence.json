@@ -1,0 +1,15 @@
+{
+  "parent": "magick:root",
+  "display": {
+    "icon": {"item": "magick:eternal_ember"},
+    "title": {"translate": "advancements.magick.essence.title"},
+    "description": {"translate": "advancements.magick.essence.description"},
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "essence": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:cursed_bone", "magick:living_seed", "magick:void_core", "magick:eternal_ember", "magick:glacial_crystal", "magick:stone_heart", "magick:aquatic_carapace", "magick:storm_crystal", "magick:wind_feather", "magick:sun_shard"]}]}}
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "replace": false,
+  "values": ["magick:fire_patron", "magick:water_patron", "magick:earth_patron", "magick:lightning_patron", "magick:ice_patron", "magick:gravity_patron", "magick:death_patron"]
+}

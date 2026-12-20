@@ -1,0 +1,15 @@
+{
+  "parent": "magick:root",
+  "display": {
+    "icon": {"item": "magick:fire_patron_fragment"},
+    "title": {"translate": "advancements.magick.patron_fallen.title"},
+    "description": {"translate": "advancements.magick.patron_fallen.description"},
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "fallen": {"trigger": "magick:patron_fallen", "conditions": {}}
+  }
+}

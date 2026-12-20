@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "magick:item/page_paper",
+    "layer1": "magick:item/titan_fist_page"
+  }
+}

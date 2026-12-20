@@ -1,0 +1,15 @@
+{
+  "parent": "magick:first_cast",
+  "display": {
+    "icon": {"item": "minecraft:enchanted_book"},
+    "title": {"translate": "advancements.magick.first_skill.title"},
+    "description": {"translate": "advancements.magick.first_skill.description"},
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "skill": {"trigger": "magick:skill_unlock", "conditions": {}}
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "parent": "magick:essence",
+  "display": {
+    "icon": {"item": "magick:void_core"},
+    "title": {"translate": "advancements.magick.all_essences.title"},
+    "description": {"translate": "advancements.magick.all_essences.description"},
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "cursed_bone": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:cursed_bone"]}]}},
+    "living_seed": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:living_seed"]}]}},
+    "void_core": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:void_core"]}]}},
+    "eternal_ember": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:eternal_ember"]}]}},
+    "glacial_crystal": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:glacial_crystal"]}]}},
+    "stone_heart": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:stone_heart"]}]}},
+    "aquatic_carapace": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:aquatic_carapace"]}]}},
+    "storm_crystal": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:storm_crystal"]}]}},
+    "wind_feather": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:wind_feather"]}]}},
+    "sun_shard": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:sun_shard"]}]}}
+  }
+}

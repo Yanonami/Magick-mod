@@ -1,5 +1,8 @@
 package com.yanonami.magick.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.math.Axis;
+import com.yanonami.magick.Magick;
 import com.yanonami.magick.network.ModNetwork;
 import com.yanonami.magick.network.UnlockSkillPacket;
 import com.yanonami.magick.patron.PatronData;
@@ -14,31 +17,51 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
- * A árvore de habilidades (tecla K). Duas abas: o Livro (ramo da mana e um ramo por elemento, pagos com
- * Afinidade) e o Patrono (o ramo do patrono atual, pago com Proximidade). Clicar num nó disponível o libera.
+ * A árvore de habilidades (tecla K), no estilo da tela do livro (roxo-escuro e dourado).
+ * <ul>
+ *   <li><b>Livro</b>: a teia inteira numa página só (ver {@link SkillTree}), com o livro no centro e um ramo por
+ *   elemento. Arrastar move, a roda do mouse aproxima. Paga-se com Afinidade.</li>
+ *   <li><b>Patrono</b>: a árvore do patrono atual no painel de {@code skill_tree.png}. Paga-se com Proximidade.</li>
+ * </ul>
+ * Cada nó é uma bolinha com anel dourado e um símbolo do que faz ({@code skill_web.png}, gerada por
+ * {@code tools/SkillWebTexture.java}).
  */
 public class SkillTreeScreen extends Screen
 {
-    private static final int W = 320, H = 236, COL = 48, ROW = 27, NODE = 22;
-    private static final int BOOK_COLOR = 0xB48CFF;
+    private static final ResourceLocation PANEL = ResourceLocation.fromNamespaceAndPath(Magick.MODID, "textures/gui/skill_tree.png");
+    private static final ResourceLocation WEB = ResourceLocation.fromNamespaceAndPath(Magick.MODID, "textures/gui/skill_web.png");
+    private static final int W = 320, H = 232;
+    private static final int GOLD = 0xE2C26A, DIM_GOLD = 0xB89A50, LIGHT_GOLD = 0xFFE9A8, INK = 0x1A1020;
+    /** Raio da teia, contando os ícones dos elementos na borda. */
+    private static final double WEB_RADIUS = 312, ICON_R = 300;
 
-    /** Lembra a última aba e o último ramo abertos. */
+    /** Símbolo de cada tipo de nó: a casa na fileira de símbolos de skill_web.png. */
+    private static final Map<String, Integer> GLYPHS = Map.ofEntries(
+            Map.entry("dmg", 0), Map.entry("mana", 1), Map.entry("cd", 2), Map.entry("focus", 3), Map.entry("thrift", 4),
+            Map.entry("haste", 5), Map.entry("grade2", 6), Map.entry("grade3", 7), Map.entry("mastery", 8), Map.entry("core", 9),
+            Map.entry("regen", 10), Map.entry("manamax", 11), Map.entry("awaken", 12), Map.entry("bond", 13), Map.entry("ab1", 14),
+            Map.entry("ab2", 14), Map.entry("ab3", 14), Map.entry("aura", 15), Map.entry("vigor", 16), Map.entry("fury", 17),
+            Map.entry("mount", 18), Map.entry("attune", 19));
+
+    // Lembrados entre aberturas.
     private static boolean patronTab;
-    private static String bookBranch = "book";
+    private static double panX, panY, zoom = -1;
 
     private int left, top;
+    private boolean pressed, dragging;
+    private double pressX, pressY;
 
     public SkillTreeScreen()
     {
@@ -49,7 +72,11 @@ public class SkillTreeScreen extends Screen
     protected void init()
     {
         left = (width - W) / 2;
-        top = (height - H) / 2;
+        top = (height - H) / 2 + 6;
+        double fit = fitZoom();
+        if (zoom < 0)
+            zoom = fit;
+        zoom = Math.max(fit * 0.9, Math.min(2.5, zoom));
     }
 
     @Override
@@ -58,46 +85,69 @@ public class SkillTreeScreen extends Screen
         return false;
     }
 
-    // ---------- o que está aberto ----------
+    // ---------- área da teia ----------
+
+    private int ax0()
+    {
+        return 14;
+    }
+
+    private int ay0()
+    {
+        return 32;
+    }
+
+    private int ax1()
+    {
+        return width - 14;
+    }
+
+    private int ay1()
+    {
+        return height - 38;
+    }
+
+    private double cx()
+    {
+        return (ax0() + ax1()) / 2.0;
+    }
+
+    private double cy()
+    {
+        return (ay0() + ay1()) / 2.0;
+    }
+
+    private double fitZoom()
+    {
+        return Math.min(ax1() - ax0(), ay1() - ay0()) / 2.0 / WEB_RADIUS;
+    }
+
+    private double worldX(double mx)
+    {
+        return (mx - cx()) / zoom + panX;
+    }
+
+    private double worldY(double my)
+    {
+        return (my - cy()) / zoom + panY;
+    }
+
+    private boolean inWeb(double mx, double my)
+    {
+        return mx >= ax0() && mx < ax1() && my >= ay0() && my < ay1();
+    }
+
+    // ---------- estado ----------
 
     private @Nullable SpellElement patron()
     {
         return PatronClient.state() == PatronData.State.NONE ? null : PatronClient.element();
     }
 
-    private String branch()
-    {
-        if (patronTab)
-        {
-            SpellElement p = patron();
-            return p == null ? "" : SkillTree.patronBranch(p);
-        }
-        return bookBranch;
-    }
-
-    private int color()
-    {
-        if (patronTab)
-        {
-            SpellElement p = patron();
-            return p == null ? BOOK_COLOR : p.glowColor();
-        }
-        SpellElement e = branchElement(bookBranch);
-        return e == null ? BOOK_COLOR : e.glowColor();
-    }
-
-    private static @Nullable SpellElement branchElement(String branch)
-    {
-        for (SpellElement e : SpellElement.values())
-            if (branch.equals(SkillTree.elementBranch(e)) || branch.equals(SkillTree.patronBranch(e)))
-                return e;
-        return null;
-    }
-
-    private int freePoints()
+    private int freePoints(boolean forPatron)
     {
         Set<String> nodes = ClientSkills.nodes();
-        if (patronTab)
+        if (forPatron)
         {
             SpellElement p = patron();
             return p == null ? 0 : ClientSkills.proximityEarned() - Skills.spent(nodes, p);
@@ -107,230 +157,279 @@ public class SkillTreeScreen extends Screen
 
     private enum State { OWNED, AVAILABLE, POOR, LOCKED }
 
+    private static boolean owned(String id)
+    {
+        return id.equals(SkillTree.CORE) || ClientSkills.has(id);
+    }
+
     private State state(SkillTree.Node n)
     {
-        Set<String> nodes = ClientSkills.nodes();
-        if (nodes.contains(n.id()))
+        if (owned(n.id()))
             return State.OWNED;
-        if (!nodes.containsAll(n.requires()))
+        if (!SkillTree.reachable(n, SkillTreeScreen::owned))
             return State.LOCKED;
-        return freePoints() >= n.cost() ? State.AVAILABLE : State.POOR;
+        return freePoints(n.patron()) >= n.cost() ? State.AVAILABLE : State.POOR;
     }
 
-    // ---------- posições ----------
-
-    private int nodeX(SkillTree.Node n)
+    private static int colorOf(SkillTree.Node n)
     {
-        return left + W / 2 + (n.col() - 2) * COL;
-    }
-
-    private int nodeY(SkillTree.Node n)
-    {
-        return top + (patronTab ? 74 : 84) + n.row() * ROW;
-    }
-
-    private int branchSlotX(int i)
-    {
-        return left + 10 + i * 27;
-    }
-
-    private List<String> bookBranches()
-    {
-        List<String> list = new ArrayList<>();
-        list.add("book");
-        for (SpellElement e : SpellElement.values())
-            list.add(SkillTree.elementBranch(e));
-        return list;
-    }
-
-    private ItemStack branchIcon(String branch)
-    {
-        SpellElement e = branchElement(branch);
-        return e == null ? new ItemStack(ModItems.SPELLBOOK.get()) : new ItemStack(ModItems.essence(e));
+        return n.element() == null ? GOLD : n.element().glowColor();
     }
 
     // ---------- desenho ----------
+
+    private static void tint(GuiGraphics g, int rgb, float alpha)
+    {
+        g.setColor(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f, alpha);
+    }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float partialTick)
     {
         renderBackground(g);
-        int c = color();
-        g.fill(left - 1, top - 1, left + W + 1, top + H + 1, 0xFF000000 | dim(c, 0.55f));
-        g.fill(left, top, left + W, top + H, 0xF0120E1A);
-        g.fill(left, top, left + W, top + 1, 0xFF000000 | c);
+        RenderSystem.enableBlend();
+        List<Component> tooltip = patronTab ? renderPatron(g, mx, my) : renderWeb(g, mx, my);
 
-        // Abas.
-        tab(g, left + 8, top + 6, Component.translatable("gui.magick.skills.book"), !patronTab, BOOK_COLOR, mx, my);
-        SpellElement p = patron();
-        tab(g, left + 92, top + 6, Component.translatable("gui.magick.skills.patron"), patronTab,
-                p == null ? 0x808080 : p.glowColor(), mx, my);
+        // Título e abas por cima de tudo.
+        int tabsY = patronTab ? top + 9 : 11;
+        if (patronTab)
+            g.drawString(font, title, left + (W - font.width(title)) / 2, top - 11, GOLD, true);
+        tab(g, width / 2 - 84, tabsY, Component.translatable("gui.magick.skills.book"), !patronTab, true);
+        tab(g, width / 2 + 4, tabsY, Component.translatable("gui.magick.skills.patron"), patronTab, patron() != null);
+
+        super.render(g, mx, my, partialTick);
+        if (tooltip != null)
+            g.renderTooltip(font, tooltip.stream().flatMap(line -> font.split(line, 220).stream()).toList(), mx, my);
+    }
+
+    private @Nullable List<Component> renderWeb(GuiGraphics g, int mx, int my)
+    {
+        // Moldura da página.
+        int x0 = 8, y0 = 6, x1 = width - 8, y1 = height - 6;
+        g.fill(x0, y0, x1, y1, 0xF2140E1C);
+        frame(g, x0, y0, x1, y1);
 
         List<Component> tooltip = null;
-        if (!patronTab)
-        {
-            List<String> branches = bookBranches();
-            for (int i = 0; i < branches.size(); i++)
+        g.enableScissor(ax0(), ay0(), ax1(), ay1());
+        g.pose().pushPose();
+        g.pose().translate(cx(), cy(), 0);
+        g.pose().scale((float) zoom, (float) zoom, 1f);
+        g.pose().translate(-panX, -panY, 0);
+
+        g.blit(WEB, -300, -300, 600, 600, 0, 0, 384, 384, 512, 512);
+
+        List<SkillTree.Node> web = SkillTree.web();
+        float thick = (float) Math.max(1.6, 1.1 / zoom);
+        for (SkillTree.Node n : web)
+            for (String l : n.links())
             {
-                String br = branches.get(i);
-                int x = branchSlotX(i), y = top + 28;
-                SpellElement e = branchElement(br);
-                int bc = e == null ? BOOK_COLOR : e.glowColor();
-                boolean sel = br.equals(bookBranch);
-                g.fill(x, y, x + 22, y + 22, 0xFF000000 | (sel ? bc : dim(bc, 0.3f)));
-                g.fill(x + 1, y + 1, x + 21, y + 21, sel ? 0xFF2A2236 : 0xFF1A1522);
-                g.renderItem(branchIcon(br), x + 3, y + 3);
-                if (mx >= x && mx < x + 22 && my >= y && my < y + 22)
-                    tooltip = List.of(e == null ? Component.translatable("gui.magick.skills.branch.book")
-                            : Component.translatable("gui.magick.skills.branch.element", e.displayName()));
+                if (l.compareTo(n.id()) < 0)
+                    continue;
+                SkillTree.Node o = SkillTree.get(l);
+                if (o == null)
+                    continue;
+                boolean a = owned(n.id()), b = owned(o.id());
+                int c = a && b ? (n.element() != null ? colorOf(n) : o.element() != null ? colorOf(o) : GOLD)
+                        : a || b ? 0x8A6A30 : 0x3A2F48;
+                line(g, n.x(), n.y(), o.x(), o.y(), thick, c);
             }
-            SpellElement e = branchElement(bookBranch);
-            Component title = e == null ? Component.translatable("gui.magick.skills.branch.book")
-                    : Component.translatable("gui.magick.skills.branch.element", e.displayName());
-            g.drawCenteredString(font, title.copy().withStyle(ChatFormatting.BOLD), left + W / 2, top + 58, 0xFF000000 | c);
-            g.drawCenteredString(font, Component.translatable(e == null ? "gui.magick.skills.book_hint" : "gui.magick.skills.element_hint"),
-                    left + W / 2, top + 69, 0xFF9A90AA);
-        }
-        else if (p == null)
+
+        double wx = worldX(mx), wy = worldY(my);
+        boolean mouseIn = inWeb(mx, my);
+        float pulse = pulse();
+        for (SkillTree.Node n : web)
         {
-            g.drawCenteredString(font, Component.translatable("gui.magick.skills.no_patron"), left + W / 2, top + H / 2 - 4, 0xFFB0A8C0);
-        }
-        else
-        {
-            EntityType<?> type = Patrons.type(p);
-            Component name = type == null ? p.displayName() : type.getDescription();
-            g.drawCenteredString(font, Component.translatable("gui.magick.skills.branch.patron", name).withStyle(ChatFormatting.BOLD),
-                    left + W / 2, top + 30, 0xFF000000 | c);
-            g.drawCenteredString(font, Component.translatable("gui.magick.skills.patron_hint"), left + W / 2, top + 42, 0xFF9A90AA);
+            drawNode(g, n, n.x(), n.y(), pulse);
+            double r = n.size() == 0 ? 7 : n.size() == 1 ? 11 : 14;
+            if (mouseIn && Math.hypot(wx - n.x(), wy - n.y()) <= r + 1)
+                tooltip = nodeTooltip(n, state(n));
         }
 
-        // A árvore: primeiro as linhas, depois os nós.
-        List<SkillTree.Node> nodes = SkillTree.branch(branch());
+        // O elemento de cada ramo, do lado de fora da teia.
+        for (int i = 0; i < SkillTree.RING.length; i++)
+        {
+            SpellElement e = SkillTree.RING[i];
+            double a = Math.toRadians(-90 + 36 * i), ix = Math.cos(a) * ICON_R, iy = Math.sin(a) * ICON_R;
+            g.pose().pushPose();
+            g.pose().translate(ix, iy, 0);
+            g.pose().scale(1.4f, 1.4f, 1f);
+            g.renderItem(new ItemStack(ModItems.essence(e)), -8, -8);
+            g.pose().popPose();
+            if (mouseIn && Math.hypot(wx - ix, wy - iy) <= 12)
+                tooltip = List.of(Component.translatable("gui.magick.skills.branch.element", e.displayName()));
+        }
+        g.pose().popPose();
+        g.disableScissor();
+        g.setColor(1f, 1f, 1f, 1f);
+
+        // Pontos, barra e dica embaixo.
+        tooltip = pointsBar(g, mx, my, false, width / 2 - 150, height - 32, tooltip);
+        return tooltip;
+    }
+
+    private @Nullable List<Component> renderPatron(GuiGraphics g, int mx, int my)
+    {
+        g.blit(PANEL, left, top, 0, 0, W, H, 512, 256);
+        SpellElement p = patron();
+        if (p == null)
+        {
+            g.drawCenteredString(font, Component.translatable("gui.magick.skills.no_patron"), left + W / 2, top + 128, DIM_GOLD);
+            return null;
+        }
+        EntityType<?> type = Patrons.type(p);
+        Component name = type == null ? p.displayName() : type.getDescription();
+        Component t = Component.translatable("gui.magick.skills.branch.patron", name);
+        g.drawString(font, t, left + (W - font.width(t)) / 2, top + 39, LIGHT_GOLD, true);
+
+        List<Component> tooltip = null;
+        List<SkillTree.Node> nodes = SkillTree.branch(SkillTree.patronBranch(p));
+        double ox = left + W / 2.0, oy = top + 84;
         for (SkillTree.Node n : nodes)
             for (String req : n.requires())
             {
                 SkillTree.Node from = SkillTree.get(req);
-                if (from == null)
-                    continue;
-                boolean lit = ClientSkills.has(req);
-                link(g, nodeX(from), nodeY(from), nodeX(n), nodeY(n), lit ? (ClientSkills.has(n.id()) ? c : dim(c, 0.6f)) : 0x3A3446);
+                if (from != null)
+                    line(g, ox + from.x(), oy + from.y(), ox + n.x(), oy + n.y(), 2f,
+                            owned(n.id()) ? p.glowColor() : owned(req) ? 0x8A6A30 : 0x3A2F48);
             }
-        long time = System.currentTimeMillis();
+        float pulse = pulse();
         for (SkillTree.Node n : nodes)
         {
-            int x = nodeX(n) - NODE / 2, y = nodeY(n) - NODE / 2;
-            State s = state(n);
-            int border = switch (s)
+            drawNode(g, n, ox + n.x(), oy + n.y(), pulse);
+            if (Math.hypot(mx - ox - n.x(), my - oy - n.y()) <= 12)
+                tooltip = nodeTooltip(n, state(n));
+        }
+        g.setColor(1f, 1f, 1f, 1f);
+        return pointsBar(g, mx, my, true, left + 10, top + H - 24, tooltip);
+    }
+
+    private static float pulse()
+    {
+        return 0.5f + 0.5f * (float) Math.sin(System.currentTimeMillis() / 220.0);
+    }
+
+    /** Uma bolinha: halo (se dá para liberar), disco na cor do estado, símbolo e anel dourado. */
+    private void drawNode(GuiGraphics g, SkillTree.Node n, double x, double y, float pulse)
+    {
+        State s = state(n);
+        int c = colorOf(n);
+        int ring = n.size() == 0 ? 14 : n.size() == 1 ? 24 : 30, disc = n.size() == 0 ? 12 : n.size() == 1 ? 20 : 26;
+        int ringU = 384, ringV = n.size() == 0 ? 0 : n.size() == 1 ? 16 : 42;
+        int discU = n.size() == 0 ? 400 : n.size() == 1 ? 410 : 416, discV = ringV;
+        float glyphScale = n.size() == 0 ? 0.62f : n.size() == 1 ? 1f : 1.3f;
+
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        if (s == State.AVAILABLE)
+        {
+            tint(g, c, 0.35f + 0.45f * pulse);
+            float hs = ring / 24f * 1.15f;
+            g.pose().pushPose();
+            g.pose().scale(hs, hs, 1f);
+            g.blit(WEB, -17, -17, 384, 74, 34, 34, 512, 512);
+            g.pose().popPose();
+        }
+        int discColor = switch (s)
+        {
+            case OWNED -> c;
+            case AVAILABLE -> mix(0x2A1F36, c, 0.35f);
+            case POOR -> 0x2A1F36;
+            case LOCKED -> 0x17111D;
+        };
+        tint(g, discColor, 1f);
+        g.blit(WEB, -disc / 2, -disc / 2, discU, discV, disc, disc, 512, 512);
+
+        Integer glyph = GLYPHS.get(n.kind());
+        if (glyph != null)
+        {
+            int glyphColor = switch (s)
             {
-                case OWNED -> c;
-                case AVAILABLE -> mix(c, 0xFFFFFF, 0.35f + 0.35f * (float) Math.sin(time / 180.0));
-                case POOR -> dim(c, 0.55f);
-                case LOCKED -> 0x3A3446;
+                case OWNED -> INK;
+                case AVAILABLE -> LIGHT_GOLD;
+                case POOR -> DIM_GOLD;
+                case LOCKED -> 0x5A4C66;
             };
-            int fill = s == State.OWNED ? dim(c, 0.45f) : s == State.LOCKED ? 0x16121C : 0x221C2C;
-            g.fill(x - 1, y - 1, x + NODE + 1, y + NODE + 1, 0xFF000000 | border);
-            g.fill(x + 1, y + 1, x + NODE - 1, y + NODE - 1, 0xFF000000 | fill);
-            String numeral = numeral(n);
-            if (numeral != null && !n.type().startsWith("ab"))
-                g.drawCenteredString(font, numeral, x + NODE / 2, y + 7, s == State.LOCKED ? 0xFF6A6478 : 0xFFFFFFFF);
-            else
-            {
-                g.renderItem(icon(n), x + 3, y + 3);
-                if (numeral != null)
-                {
-                    g.pose().pushPose();
-                    g.pose().translate(0, 0, 200);
-                    g.drawString(font, numeral, x + NODE - 2 - font.width(numeral), y + NODE - 9, 0xFFFFFFFF);
-                    g.pose().popPose();
-                }
-                if (s == State.LOCKED)
-                {
-                    g.pose().pushPose();
-                    g.pose().translate(0, 0, 200);
-                    g.fill(x + 1, y + 1, x + NODE - 1, y + NODE - 1, 0xA0100C16);
-                    g.pose().popPose();
-                }
-            }
-            if (mx >= x && mx < x + NODE && my >= y && my < y + NODE)
-                tooltip = nodeTooltip(n, s);
+            tint(g, glyphColor, 1f);
+            g.pose().pushPose();
+            g.pose().scale(glyphScale, glyphScale, 1f);
+            g.blit(WEB, -8, -8, 384 + (glyph % 8) * 16, 112 + (glyph / 8) * 16, 16, 16, 512, 512);
+            g.pose().popPose();
         }
-
-        // Pontos e barra até o próximo.
-        boolean showBar = !patronTab || p != null;
-        if (showBar)
+        float bright = switch (s)
         {
-            float xp = patronTab ? ClientSkills.proximityXp() : ClientSkills.affinityXp();
-            int earned = patronTab ? ClientSkills.proximityEarned() : ClientSkills.affinityEarned();
-            int need = patronTab ? Skills.proximityNeed(earned) : Skills.affinityNeed(earned);
-            int by = top + H - 22;
-            Component label = Component.translatable(patronTab ? "gui.magick.skills.proximity" : "gui.magick.skills.affinity", freePoints());
-            g.drawString(font, label, left + 10, by, 0xFFE8E0F0);
-            int bx = left + 10, bw = W - 20, barY = by + 11;
-            g.fill(bx, barY, bx + bw, barY + 5, 0xFF2A2236);
-            g.fill(bx, barY, bx + (int) (bw * Math.min(1f, xp / need)), barY + 5, 0xFF000000 | c);
-            String progress = (int) xp + " / " + need;
-            g.drawString(font, progress, left + W - 10 - font.width(progress), by, 0xFF9A90AA);
-            if (mx >= bx && mx < bx + bw && my >= by && my < barY + 5)
-                tooltip = List.of(Component.translatable(patronTab ? "gui.magick.skills.proximity_how" : "gui.magick.skills.affinity_how"));
+            case OWNED, AVAILABLE -> 1f;
+            case POOR -> 0.75f;
+            case LOCKED -> 0.42f;
+        };
+        g.setColor(bright, bright, bright, 1f);
+        g.blit(WEB, -ring / 2, -ring / 2, ringU, ringV, ring, ring, 512, 512);
+        g.setColor(1f, 1f, 1f, 1f);
+        if (n.type().startsWith("ab"))
+        {
+            String numeral = "I".repeat(Integer.parseInt(n.type().substring(2)));
+            g.drawString(font, numeral, 11 - font.width(numeral), 4, LIGHT_GOLD, true);
         }
-
-        super.render(g, mx, my, partialTick);
-        if (tooltip != null)
-            g.renderTooltip(font, tooltip.stream().map(Component::getVisualOrderText).toList(), mx, my);
+        g.pose().popPose();
     }
 
-    private void tab(GuiGraphics g, int x, int y, Component label, boolean selected, int c, int mx, int my)
+    /** Linha reta de (x1,y1) a (x2,y2), com a espessura dada (em unidades de quem desenha). */
+    private static void line(GuiGraphics g, double x1, double y1, double x2, double y2, float thick, int color)
     {
-        int w = 80, h = 16;
-        g.fill(x, y, x + w, y + h, 0xFF000000 | (selected ? c : dim(c, 0.35f)));
-        g.fill(x + 1, y + 1, x + w - 1, y + h - (selected ? 0 : 1), selected ? 0xFF2A2236 : 0xFF181320);
-        g.drawCenteredString(font, label, x + w / 2, y + 4, selected ? 0xFFFFFFFF : 0xFF9A90AA);
+        double len = Math.hypot(x2 - x1, y2 - y1);
+        g.pose().pushPose();
+        g.pose().translate(x1, y1, 0);
+        g.pose().mulPose(Axis.ZP.rotation((float) Math.atan2(y2 - y1, x2 - x1)));
+        g.pose().scale(1f, thick / 2f, 1f);
+        g.fill(0, -1, (int) Math.round(len), 1, 0xFF000000 | color);
+        g.pose().popPose();
     }
 
-    /** Ligação em "L": desce do pai até o meio, anda de lado e desce até o filho. */
-    private static void link(GuiGraphics g, int x1, int y1, int x2, int y2, int color)
+    private @Nullable List<Component> pointsBar(GuiGraphics g, int mx, int my, boolean forPatron, int bx, int by, @Nullable List<Component> tooltip)
     {
-        int c = 0xFF000000 | color, mid = (y1 + y2) / 2;
-        g.fill(x1 - 1, Math.min(y1, mid), x1 + 1, Math.max(y1, mid) + 1, c);
-        g.fill(Math.min(x1, x2) - 1, mid - 1, Math.max(x1, x2) + 1, mid + 1, c);
-        g.fill(x2 - 1, Math.min(mid, y2), x2 + 1, Math.max(mid, y2), c);
-    }
-
-    private static @Nullable String numeral(SkillTree.Node n)
-    {
-        return switch (n.type())
+        float xp = forPatron ? ClientSkills.proximityXp() : ClientSkills.affinityXp();
+        int earned = forPatron ? ClientSkills.proximityEarned() : ClientSkills.affinityEarned();
+        int need = forPatron ? Skills.proximityNeed(earned) : Skills.affinityNeed(earned);
+        SpellElement p = patron();
+        int c = forPatron && p != null ? p.glowColor() : GOLD;
+        Component label = Component.translatable(forPatron ? "gui.magick.skills.proximity" : "gui.magick.skills.affinity", freePoints(forPatron));
+        g.drawString(font, label, bx + 2, by, GOLD, false);
+        String progress = (int) xp + " / " + need;
+        g.drawString(font, progress, bx + 298 - font.width(progress), by, DIM_GOLD, false);
+        int barY = by + 11;
+        g.blit(PANEL, bx, barY, 0, 240, 300, 7, 512, 256);
+        int fillW = (int) (296 * Math.min(1f, xp / need));
+        if (fillW > 0)
         {
-            case "grade2", "ab2" -> "II";
-            case "grade3", "ab3" -> "III";
-            case "ab1" -> "I";
-            default -> null;
-        };
+            tint(g, c, 1f);
+            g.blit(PANEL, bx + 2, barY + 2, 0, 249, fillW, 3, 512, 256);
+            g.setColor(1f, 1f, 1f, 1f);
+        }
+        if (mx >= bx && mx < bx + 300 && my >= by && my < barY + 7)
+            return List.of(Component.translatable(forPatron ? "gui.magick.skills.proximity_how" : "gui.magick.skills.affinity_how"));
+        return tooltip;
     }
 
-    private static ItemStack icon(SkillTree.Node n)
+    /** Moldura dourada dupla com losangos nos cantos, como a do painel. */
+    private static void frame(GuiGraphics g, int x0, int y0, int x1, int y1)
     {
-        SpellElement e = n.element();
-        Item item = switch (n.type())
-        {
-            case "mana1", "mana2", "mana3" -> ModItems.MANA_POTION.get();
-            case "regen1", "regen2" -> Items.AMETHYST_SHARD;
-            case "awaken" -> ModItems.SPELLBOOK.get();
-            case "focus" -> e == null ? Items.BLAZE_POWDER : ModItems.essence(e);
-            case "thrift" -> Items.LAPIS_LAZULI;
-            case "haste" -> Items.CLOCK;
-            case "mastery" -> Items.NETHER_STAR;
-            case "aura" -> Items.GLOWSTONE_DUST;
-            case "vigor" -> Items.GOLDEN_APPLE;
-            case "fury" -> Items.IRON_SWORD;
-            case "mount" -> Items.SADDLE;
-            case "attune" -> Items.HEART_OF_THE_SEA;
-            default ->
-            {
-                Item fragment = e == null ? null : Patrons.fragment(e);
-                yield fragment != null ? fragment : Items.PAPER;
-            }
-        };
-        return new ItemStack(item);
+        g.renderOutline(x0, y0, x1 - x0, y1 - y0, 0xFF120C18);
+        g.renderOutline(x0 + 1, y0 + 1, x1 - x0 - 2, y1 - y0 - 2, 0xFF8A6A30);
+        g.renderOutline(x0 + 2, y0 + 2, x1 - x0 - 4, y1 - y0 - 4, 0xFFE2C26A);
+        g.renderOutline(x0 + 3, y0 + 3, x1 - x0 - 6, y1 - y0 - 6, 0xFF8A6A30);
+        int[][] corners = {{x0 + 6, y0 + 6}, {x1 - 7, y0 + 6}, {x0 + 6, y1 - 7}, {x1 - 7, y1 - 7}};
+        for (int[] k : corners)
+            for (int d = 0; d <= 3; d++)
+                g.fill(k[0] - (3 - d), k[1] - d, k[0] + (3 - d) + 1, k[1] - d + 1, 0xFFE2C26A);
+        for (int[] k : corners)
+            for (int d = 1; d <= 3; d++)
+                g.fill(k[0] - (3 - d), k[1] + d, k[0] + (3 - d) + 1, k[1] + d + 1, 0xFFE2C26A);
+    }
+
+    private void tab(GuiGraphics g, int x, int y, Component label, boolean selected, boolean enabled)
+    {
+        g.blit(PANEL, x, y, 320, selected ? 70 : 88, 80, 16, 512, 256);
+        int tc = !enabled ? 0x6A5C70 : selected ? LIGHT_GOLD : DIM_GOLD;
+        g.drawString(font, label, x + (80 - font.width(label)) / 2, y + 4, tc, selected);
     }
 
     private List<Component> nodeTooltip(SkillTree.Node n, State s)
@@ -338,13 +437,14 @@ public class SkillTreeScreen extends Screen
         List<Component> lines = new ArrayList<>();
         SpellElement e = n.element();
         Component elName = e == null ? Component.empty() : e.displayName();
-        int c = color();
+        int c = colorOf(n);
         lines.add(Component.translatable(n.nameKey()).withStyle(st -> st.withColor(c).withBold(true)));
-        String descKey = n.nameKey() + ".desc";
-        for (String part : Component.translatable(descKey, elName).getString().split("\n"))
+        for (String part : Component.translatable(n.nameKey() + ".desc", elName).getString().split("\n"))
             lines.add(Component.literal(part).withStyle(ChatFormatting.GRAY));
+        if (n.id().equals(SkillTree.CORE))
+            return lines;
         MutableComponent cost = Component.translatable(n.patron() ? "gui.magick.skills.cost_proximity" : "gui.magick.skills.cost_affinity", n.cost());
-        lines.add(cost.withStyle(ChatFormatting.DARK_PURPLE));
+        lines.add(cost.withStyle(st -> st.withColor(GOLD)));
         switch (s)
         {
             case OWNED -> lines.add(Component.translatable("gui.magick.skills.owned").withStyle(ChatFormatting.GREEN));
@@ -352,53 +452,130 @@ public class SkillTreeScreen extends Screen
             case POOR -> lines.add(Component.translatable("gui.magick.skills.poor").withStyle(ChatFormatting.RED));
             case LOCKED ->
             {
+                boolean missing = false;
                 for (String req : n.requires())
-                    if (!ClientSkills.has(req))
+                    if (!owned(req))
                     {
                         SkillTree.Node r = SkillTree.get(req);
                         if (r != null)
+                        {
                             lines.add(Component.translatable("gui.magick.skills.requires", Component.translatable(r.nameKey()))
                                     .withStyle(ChatFormatting.RED));
+                            missing = true;
+                        }
                     }
+                if (!missing)
+                    lines.add(Component.translatable("gui.magick.skills.not_connected").withStyle(ChatFormatting.RED));
             }
         }
         return lines;
     }
 
-    // ---------- cliques ----------
+    // ---------- entrada ----------
 
     @Override
     public boolean mouseClicked(double mx, double my, int button)
     {
         if (button == 0)
         {
-            if (inside(mx, my, left + 8, top + 6, 80, 16))
+            int tabsY = patronTab ? top + 9 : 11;
+            if (inside(mx, my, width / 2 - 84, tabsY, 80, 16))
                 return select(false);
-            if (inside(mx, my, left + 92, top + 6, 80, 16))
+            if (inside(mx, my, width / 2 + 4, tabsY, 80, 16))
                 return select(true);
-            if (!patronTab)
+            if (patronTab)
             {
-                List<String> branches = bookBranches();
-                for (int i = 0; i < branches.size(); i++)
-                    if (inside(mx, my, branchSlotX(i), top + 28, 22, 22))
-                    {
-                        bookBranch = branches.get(i);
-                        click(1f);
-                        return true;
-                    }
+                SpellElement p = patron();
+                if (p != null)
+                    for (SkillTree.Node n : SkillTree.branch(SkillTree.patronBranch(p)))
+                        if (Math.hypot(mx - left - W / 2.0 - n.x(), my - top - 84 - n.y()) <= 12)
+                        {
+                            tryUnlock(n);
+                            return true;
+                        }
             }
-            for (SkillTree.Node n : SkillTree.branch(branch()))
-                if (inside(mx, my, nodeX(n) - NODE / 2, nodeY(n) - NODE / 2, NODE, NODE))
-                {
-                    if (state(n) == State.AVAILABLE)
-                    {
-                        ModNetwork.CHANNEL.sendToServer(new UnlockSkillPacket(n.id()));
-                        click(1.3f);
-                    }
-                    return true;
-                }
+            else if (inWeb(mx, my))
+            {
+                pressed = true;
+                dragging = false;
+                pressX = mx;
+                pressY = my;
+                return true;
+            }
         }
         return super.mouseClicked(mx, my, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy)
+    {
+        if (pressed && !patronTab)
+        {
+            if (Math.hypot(mx - pressX, my - pressY) > 3)
+                dragging = true;
+            if (dragging)
+            {
+                panX -= dx / zoom;
+                panY -= dy / zoom;
+                clampPan();
+            }
+            return true;
+        }
+        return super.mouseDragged(mx, my, button, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int button)
+    {
+        if (pressed && button == 0)
+        {
+            pressed = false;
+            if (!dragging && !patronTab && inWeb(mx, my))
+            {
+                double wx = worldX(mx), wy = worldY(my);
+                for (SkillTree.Node n : SkillTree.web())
+                {
+                    double r = n.size() == 0 ? 7 : n.size() == 1 ? 11 : 14;
+                    if (Math.hypot(wx - n.x(), wy - n.y()) <= r + 1)
+                    {
+                        tryUnlock(n);
+                        break;
+                    }
+                }
+            }
+            dragging = false;
+            return true;
+        }
+        return super.mouseReleased(mx, my, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double delta)
+    {
+        if (patronTab || !inWeb(mx, my))
+            return super.mouseScrolled(mx, my, delta);
+        double wx = worldX(mx), wy = worldY(my);
+        zoom = Math.max(fitZoom() * 0.9, Math.min(2.5, zoom * (delta > 0 ? 1.15 : 1 / 1.15)));
+        // Mantém o ponto sob o mouse no lugar.
+        panX = wx - (mx - cx()) / zoom;
+        panY = wy - (my - cy()) / zoom;
+        clampPan();
+        return true;
+    }
+
+    private void clampPan()
+    {
+        panX = Math.max(-WEB_RADIUS, Math.min(WEB_RADIUS, panX));
+        panY = Math.max(-WEB_RADIUS, Math.min(WEB_RADIUS, panY));
+    }
+
+    private void tryUnlock(SkillTree.Node n)
+    {
+        if (state(n) == State.AVAILABLE)
+        {
+            ModNetwork.CHANNEL.sendToServer(new UnlockSkillPacket(n.id()));
+            click(1.3f);
+        }
     }
 
     private boolean select(boolean patron)
@@ -428,11 +605,6 @@ public class SkillTreeScreen extends Screen
     private static boolean inside(double mx, double my, int x, int y, int w, int h)
     {
         return mx >= x && mx < x + w && my >= y && my < y + h;
-    }
-
-    private static int dim(int c, float f)
-    {
-        return mix(0, c, f);
     }
 
     private static int mix(int a, int b, float t)

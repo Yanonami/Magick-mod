@@ -76,6 +76,7 @@ public class Magick
 
     private void commonSetup(final FMLCommonSetupEvent event)
     {
+        event.enqueueWork(com.yanonami.magick.advancement.ModTriggers::init);
         // Some common setup code
         LOGGER.info("HELLO FROM COMMON SETUP");
 

@@ -1,0 +1,15 @@
+{
+  "parent": "magick:grade_two",
+  "display": {
+    "icon": {"item": "minecraft:nether_star"},
+    "title": {"translate": "advancements.magick.grade_three.title"},
+    "description": {"translate": "advancements.magick.grade_three.description"},
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "grade": {"trigger": "magick:skill_unlock", "conditions": {"kind": "grade3"}}
+  }
+}

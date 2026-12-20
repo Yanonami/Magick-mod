@@ -1,0 +1,15 @@
+{
+  "parent": "magick:sorcery_table",
+  "display": {
+    "icon": {"item": "magick:arcane_table"},
+    "title": {"translate": "advancements.magick.arcane_table.title"},
+    "description": {"translate": "advancements.magick.arcane_table.description"},
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "table": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:arcane_table"]}]}}
+  }
+}

@@ -144,6 +144,7 @@ public final class PatronData
     /** O sacrifício: o jogador fica sem patrono e a dificuldade daquele elemento sobe. */
     public static void sacrifice(ServerPlayer player, SpellElement element)
     {
+        com.yanonami.magick.advancement.ModTriggers.PATRON_SACRIFICE.trigger(player, element, null, 0);
         CompoundTag tag = root(player);
         CompoundTag counts = tag.getCompound("sacrificed");
         counts.putInt(element.name(), counts.getInt(element.name()) + 1);
@@ -160,6 +161,7 @@ public final class PatronData
     /** Passa a ter um patrono deste elemento, ativo e com a vida cheia. */
     public static void grant(ServerPlayer player, SpellElement element)
     {
+        com.yanonami.magick.advancement.ModTriggers.PATRON_BOND.trigger(player, element, null, 0);
         setElement(player, element);
         setState(player, State.ACTIVE);
         setEntityId(player, null);

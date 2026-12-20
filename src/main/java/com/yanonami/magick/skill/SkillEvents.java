@@ -106,23 +106,31 @@ public final class SkillEvents
             }
             return null;
         }
-        if (direct instanceof FireboltEntity || direct instanceof MeltingCandleEntity)
+        if (direct instanceof FireboltEntity || direct instanceof MeltingCandleEntity || direct instanceof SearingSlashEntity
+                || direct instanceof EmberTigerEntity || direct instanceof PhoenixEntity)
             return SpellElement.FIRE;
-        if (direct instanceof WaterBoltEntity || direct instanceof WaterBubbleEntity)
+        if (direct instanceof WaterBoltEntity || direct instanceof WaterBubbleEntity || direct instanceof TideSpearEntity
+                || direct instanceof TideSerpentEntity)
             return SpellElement.WATER;
-        if (direct instanceof BoulderEntity || direct instanceof StoneSpikeEntity || direct instanceof AvalancheEntity)
+        if (direct instanceof BoulderEntity || direct instanceof StoneSpikeEntity || direct instanceof AvalancheEntity
+                || direct instanceof SeismicRiftEntity || direct instanceof TitanFistEntity || direct instanceof EarthColossusEntity)
             return SpellElement.EARTH;
-        if (direct instanceof IceSpikeEntity)
+        if (direct instanceof IceSpikeEntity || direct instanceof GlacialClawEntity || direct instanceof FrostTreeEntity
+                || direct instanceof WinterDragonEntity)
             return SpellElement.ICE;
-        if (direct instanceof LightningCrescentEntity)
+        if (direct instanceof LightningCrescentEntity || direct instanceof VoltChainEntity || direct instanceof ThunderJavelinEntity || direct instanceof StormEyeEntity)
             return SpellElement.LIGHTNING;
-        if (direct instanceof LightBladeEntity || direct instanceof LightChainsEntity)
+        if (direct instanceof LightBladeEntity || direct instanceof LightChainsEntity || direct instanceof RadiantFeatherEntity
+                || direct instanceof JudgmentBladeEntity || direct instanceof RisingSunEntity)
             return SpellElement.LIGHT;
-        if (direct instanceof HurricaneEntity)
+        if (direct instanceof WindWingsEntity || direct instanceof GaleBladeEntity || direct instanceof WindHawkEntity || direct instanceof SkyVortexEntity)
             return SpellElement.AIR;
-        if (direct instanceof DecayBoltEntity)
+        if (direct instanceof VoidSkullEntity || direct instanceof GravityWraithEntity || direct instanceof SoulSingularityEntity)
+            return SpellElement.GRAVITY;
+        if (direct instanceof DecayBoltEntity || direct instanceof CrimsonLashEntity || direct instanceof BloodBindEntity || direct instanceof ScarletGardenEntity)
             return SpellElement.DEATH;
-        if (direct instanceof FloraSeedEntity || direct instanceof FloraTreeEntity)
+        if (direct instanceof FloraSeedEntity || direct instanceof FloraTreeEntity || direct instanceof ThornWhipEntity
+                || direct instanceof VerdantStoneEntity || direct instanceof VerdantWyrmEntity)
             return SpellElement.NATURE;
         return null;
     }

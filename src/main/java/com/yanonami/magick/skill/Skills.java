@@ -43,9 +43,7 @@ public final class Skills
     private static final String KEY = "magick_skills";
 
     // Valores das habilidades.
-    public static final double FOCUS = 0.10, MASTERY = 0.20, AWAKEN = 0.10, BOND = 0.10, ATTUNE = 0.15;
-    public static final double THRIFT = 0.15, HASTE = 0.15, ATTUNE_MANA = 0.15;
-    public static final int MANA1 = 40, MANA2 = 40, MANA3 = 60, REGEN = 1;
+    public static final double BOND = 0.10, ATTUNE = 0.15, ATTUNE_MANA = 0.15;
     public static final double VIGOR = 0.30, FURY = 0.30;
 
     private Skills() {}
@@ -163,12 +161,21 @@ public final class Skills
         return patron != null && has.test(SkillTree.patronBranch(patron) + "." + type);
     }
 
+    /** Soma o valor dos nós liberados do ramo com um destes tipos. */
+    private static double sum(Predicate<String> has, String branch, String... kinds)
+    {
+        double total = 0;
+        for (SkillTree.Node node : SkillTree.branch(branch))
+            if (has.test(node.id()))
+                for (String k : kinds)
+                    if (node.kind().equals(k))
+                        total += node.value();
+        return total;
+    }
+
     public static double damageMult(Predicate<String> has, @Nullable SpellElement patron, SpellElement e)
     {
-        double m = 1;
-        if (el(has, e, "focus")) m += FOCUS;
-        if (el(has, e, "mastery")) m += MASTERY;
-        if (has.test("book.awaken")) m += AWAKEN;
+        double m = 1 + sum(has, SkillTree.elementBranch(e), "dmg", "focus", "mastery") + sum(has, "book", "awaken");
         if (patron == e && pat(has, patron, "bond")) m += BOND;
         if (patron == e && pat(has, patron, "attune")) m += ATTUNE;
         return m;
@@ -186,18 +193,18 @@ public final class Skills
             return spell.manaCost();
         Predicate<String> has = view(p);
         SpellElement patron = patronElement(p);
-        double m = 1;
-        if (el(has, e, "thrift")) m -= THRIFT;
-        if (patron == e && pat(has, patron, "attune")) m -= ATTUNE_MANA;
-        return Math.max(1, (int) Math.round(spell.manaCost() * m));
+        double cut = sum(has, SkillTree.elementBranch(e), "mana", "thrift");
+        if (patron == e && pat(has, patron, "attune")) cut += ATTUNE_MANA;
+        return Math.max(1, (int) Math.round(spell.manaCost() * (1 - Math.min(0.6, cut))));
     }
 
     public static int cooldown(Player p, Spell spell)
     {
         SpellElement e = elementOf(spell);
-        if (e == null || !el(view(p), e, "haste"))
+        if (e == null)
             return spell.cooldownTicks();
-        return (int) Math.round(spell.cooldownTicks() * (1 - HASTE));
+        double cut = sum(view(p), SkillTree.elementBranch(e), "cd", "haste");
+        return (int) Math.round(spell.cooldownTicks() * (1 - Math.min(0.6, cut)));
     }
 
     public static int maxGrade(Predicate<String> has, SpellElement e)
@@ -213,12 +220,12 @@ public final class Skills
 
     public static int bonusMana(Predicate<String> has)
     {
-        return (has.test("book.mana1") ? MANA1 : 0) + (has.test("book.mana2") ? MANA2 : 0) + (has.test("book.mana3") ? MANA3 : 0);
+        return (int) Math.round(sum(has, "book", "manamax"));
     }
 
-    public static int bonusRegen(Predicate<String> has)
+    public static double bonusRegen(Predicate<String> has)
     {
-        return (has.test("book.regen1") ? REGEN : 0) + (has.test("book.regen2") ? REGEN : 0);
+        return sum(has, "book", "regen");
     }
 
     /** Se o patrono do dono pode usar a habilidade "slot" (0 é sempre livre). */
@@ -339,7 +346,7 @@ public final class Skills
         if (n == null)
             return;
         Set<String> have = nodes(p);
-        if (have.contains(id) || !have.containsAll(n.requires()))
+        if (have.contains(id) || id.equals(SkillTree.CORE) || !SkillTree.reachable(n, have::contains))
             return;
         int free;
         if (n.patron())
@@ -355,6 +362,7 @@ public final class Skills
         ListTag list = root(p).getList("nodes", Tag.TAG_STRING);
         list.add(StringTag.valueOf(id));
         root(p).put("nodes", list);
+        com.yanonami.magick.advancement.ModTriggers.SKILL_UNLOCK.trigger(p, n.element(), n.kind(), 0);
         p.level().playSound(null, p.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.8f, 1.2f);
         applyMana(p);
         sync(p);

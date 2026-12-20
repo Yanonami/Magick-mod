@@ -41,6 +41,13 @@ public class Mobs extends MobKit
         build(icePatron(), textures, java, preview);
         build(gravityPatron(), textures, java, preview);
         build(deathPatron(), textures, java, preview);
+        build(emberTiger(), textures, java, preview);
+        build(phoenix(), textures, java, preview);
+        build(winterDragon(), textures, java, preview);
+        build(earthColossus(), textures, java, preview);
+        build(windHawk(), textures, java, preview);
+        build(voidSkull(), textures, java, preview);
+        build(gravityWraith(), textures, java, preview);
     }
 
     // =====================================================================
@@ -2822,6 +2829,350 @@ public class Mobs extends MobKit
             wisp.box(-1, -1, -1, 2, 2, 2, glowing(0xC8F0FF));
             wisp.box(-0.5f, -3, -0.5f, 1, 2, 1, glowing(0x7AC8F0));
             wisp.box(-0.5f, 1, -0.5f, 1, 1, 1, glowing(0x4A8AD0));
+        }
+        return m;
+    }
+    // =====================================================================
+    // Magias de Fogo em 3D: o Tigre de Brasas e a Fênix Descendente.
+    // Tudo é fogo: o corpo brilha (glow) e o renderizador desenha emissivo e translúcido.
+    // =====================================================================
+
+    static final int EMBER_DEEP = 0xB8280C, EMBER = 0xF2561A, EMBER_HOT = 0xFF9A2E, EMBER_GOLD = 0xFFD45A, EMBER_WHITE = 0xFFF4C8,
+            CHAR = 0x3A0E06;
+
+    /** Chama: mais quente embaixo-dentro (amarelo), avermelhando para as bordas; "stripes" desenha listras de carvão. */
+    static Painter flame(boolean stripes)
+    {
+        return (f, x, y, w, h) -> {
+            if (stripes && (f == Face.SIDE_A || f == Face.SIDE_B || f == Face.TOP) && ((x + y / 2) % 5 == 0) && y < h - 1)
+                return noise(CHAR, 4);                                                               // listras de tigre, de carvão
+            double t = h <= 1 ? 0.5 : y / (double) (h - 1);
+            int c = t < 0.25 ? EMBER_GOLD : t < 0.55 ? EMBER_HOT : t < 0.85 ? EMBER : EMBER_DEEP;
+            if (MobKit.R.nextInt(9) == 0) c = EMBER_WHITE;                                           // fagulhas
+            return glow(noise(c, 6));
+        };
+    }
+
+    static Model emberTiger()
+    {
+        Model m = new Model("ember_tiger", "EmberTiger", 128, 64);
+        Painter fur = flame(true), hot = flame(false);
+        Painter eye = (f, x, y, w, h) -> glow(EMBER_WHITE);
+        Part body = m.part("body", null, 0, 12, 0);
+        body.box(-4, -4, -8, 8, 8, 17, fur);
+        body.box(-4.5f, -4.5f, -10, 9, 9, 5, fur);                                                 // peito largo
+        // Espinhas de fogo no lombo.
+        body.box(-1, -7, -7, 2, 3, 3, hot);
+        body.box(-1, -8, -2, 2, 4, 3, hot);
+        body.box(-1, -7, 3, 2, 3, 3, hot);
+        Part head = m.part("head", body, 0, -2, -10);
+        head.box(-3.5f, -4, -6, 7, 7, 6, (f, x, y, w, h) -> {
+            if (f == Face.FRONT && y == 2 && (x == 1 || x == 5)) return eye.paint(f, x, y, w, h);  // olhos brancos de tão quentes
+            return fur.paint(f, x, y, w, h);
+        });
+        head.box(-2, -1, -9, 4, 3, 3, hot);                                                         // focinho
+        head.box(-3.5f, -6, -3, 2, 2, 1, hot);                                                      // orelhas
+        head.box(1.5f, -6, -3, 2, 2, 1, hot);
+        head.box(-5, -5, -2, 10, 9, 3, 0.2f, hot);                                                  // juba de chamas
+        Part jaw = m.part("jaw", head, 0, 2, -6);
+        jaw.box(-2, 0, -3, 4, 1, 3, (f, x, y, w, h) -> f == Face.TOP ? glow(EMBER_WHITE) : hot.paint(f, x, y, w, h));
+        String[] legs = {"front_right_leg", "front_left_leg", "back_right_leg", "back_left_leg"};
+        for (int i = 0; i < 4; i++)
+        {
+            boolean back = i >= 2;
+            Part leg = m.part(legs[i], null, i % 2 == 0 ? -2.5f : 2.5f, 14, back ? 6 : -6);
+            leg.box(-1.5f, 0, -1.5f, 3, 9, 3, fur);
+            leg.box(-2, 8, -2.5f, 4, 2, 4, hot);                                                    // patas
+        }
+        Part tail = m.part("tail", body, 0, -3, 9, 0.35f, 0, 0);
+        tail.box(-1, -1, 0, 2, 2, 8, fur);
+        Part tip = m.part("tail_tip", tail, 0, 0, 8, -0.3f, 0, 0);
+        tip.box(-1, -1, 0, 2, 2, 6, fur);
+        tip.box(-1.5f, -1.5f, 6, 3, 3, 4, hot);                                                     // ponta em chama
+        return m;
+    }
+
+    /** Pena: dourada na raiz, laranja no meio e vermelha na ponta, com raque escura. */
+    static Painter feather(boolean along)
+    {
+        return (f, x, y, w, h) -> {
+            int pos = along ? x : y, len = along ? w : h;
+            double t = len <= 1 ? 0.5 : pos / (double) (len - 1);
+            if ((f == Face.TOP || f == Face.BOTTOM) && (along ? y : x) % 3 == 0) return glow(noise(EMBER_DEEP, 5));
+            int c = t < 0.3 ? EMBER_GOLD : t < 0.7 ? EMBER_HOT : EMBER;
+            return glow(noise(c, 6));
+        };
+    }
+
+    static Model phoenix()
+    {
+        Model m = new Model("phoenix", "Phoenix", 128, 128);
+        Painter plume = flame(false);
+        Painter gold = (f, x, y, w, h) -> glow(noise(EMBER_GOLD, 5));
+        Part body = m.part("body", null, 0, 8, 0);
+        body.box(-3, -3, -5, 6, 6, 10, plume);
+        body.box(-3.5f, -2, -6.5f, 7, 6, 4, plume);                                                // peito
+        Part neck = m.part("neck", body, 0, -2, -5, -0.6f, 0, 0);
+        neck.box(-1.5f, -5, -1.5f, 3, 6, 3, plume);
+        Part head = m.part("head", neck, 0, -5, 0, 0.6f, 0, 0);
+        head.box(-2, -3, -3, 4, 3, 4, (f, x, y, w, h) -> f == Face.FRONT && y == 1 && (x == 0 || x == 3)
+                ? glow(EMBER_WHITE) : plume.paint(f, x, y, w, h));
+        head.box(-0.5f, -2, -6, 1, 1, 3, gold);                                                  // bico
+        Part crest = m.part("crest", head, 0, -3, 0, -0.7f, 0, 0);
+        crest.box(-0.5f, -6, 0, 1, 6, 1, gold);
+        crest.box(-1.5f, -4, 0.5f, 1, 4, 1, plume);
+        crest.box(0.5f, -4, 0.5f, 1, 4, 1, plume);
+        for (int side = 0; side < 2; side++)
+        {
+            float s = side == 0 ? -1 : 1;
+            String n = side == 0 ? "r" : "l";
+            Part wing = m.part("wing_" + n, body, 3 * s, -2, -2);
+            wing.box(side == 0 ? -11 : 0, -0.5f, -3, 11, 1, 8, feather(true));
+            Part outer = m.part("wing_" + n + "2", wing, 11 * s, 0, 0);
+            outer.box(side == 0 ? -14 : 0, -0.5f, -3, 14, 1, 10, feather(true));
+            outer.box(side == 0 ? -16 : 12, -0.5f, 3, 4, 1, 5, feather(true));                     // pontas das rêmiges
+        }
+        Part tail0 = m.part("tail0", body, 0, -1, 5, 0.15f, 0, 0);
+        tail0.box(-2, -0.5f, 0, 4, 1, 8, feather(false));
+        Part tail1 = m.part("tail1", tail0, 0, 0, 8);
+        tail1.box(-3, -0.5f, 0, 6, 1, 10, feather(false));
+        for (int side = 0; side < 2; side++)
+        {
+            float s = side == 0 ? -1 : 1;
+            Part streamer = m.part(side == 0 ? "streamer_r" : "streamer_l", body, 1.5f * s, -1, 5, 0.1f, 0.25f * s, 0);
+            streamer.box(-0.5f, -0.5f, 0, 1, 1, 18, feather(false));
+            streamer.box(-1, -1, 16, 2, 2, 3, gold);                                                // olho da pena
+        }
+        Part legs = m.part("legs", body, 0, 3, 1);
+        legs.box(-2, 0, -1, 1, 3, 1, gold);
+        legs.box(1, 0, -1, 1, 3, 1, gold);
+        return m;
+    }
+    // =====================================================================
+    // Dragão do Inverno (Gelo, Grau III): só a cabeça e o pescoço, de cristal, saindo de um portal.
+    // =====================================================================
+
+    static final int FROST_DEEP = 0x2E6FA8, FROST = 0x6FD3FF, FROST_PALE = 0xBFE8FF, FROST_WHITE = 0xEAFBFF;
+
+    /** Cristal: facetas claras e escuras alternadas, bordas brancas, miolo mais escuro embaixo. */
+    static Painter crystal()
+    {
+        return (f, x, y, w, h) -> {
+            if (edge(x, y, w, h) && MobKit.R.nextInt(3) > 0) return glow(noise(FROST_WHITE, 4));
+            double t = h <= 1 ? 0.5 : y / (double) (h - 1);
+            int c = ((x + y) / 2) % 3 == 0 ? FROST_PALE : t < 0.8 ? FROST : FROST_DEEP;
+            if (f == Face.BOTTOM) c = FROST_DEEP;
+            return glow(noise(c, 6));
+        };
+    }
+
+    static Model winterDragon()
+    {
+        Model m = new Model("winter_dragon", "WinterDragon", 128, 128);
+        Painter ice = crystal();
+        Painter white = (f, x, y, w, h) -> glow(noise(FROST_WHITE, 3));
+        Painter eye = (f, x, y, w, h) -> glow(0xFFFFFF);
+        Part neck = m.part("neck", null, 0, 8, 6);
+        neck.box(-4, -4, 0, 8, 8, 10, ice);
+        neck.box(-1, -7, 1, 2, 3, 3, white);                                                       // cristas do pescoço
+        neck.box(-1, -7, 6, 2, 3, 3, white);
+        Part head = m.part("head", neck, 0, 0, 0);
+        head.box(-5, -5, -8, 10, 9, 9, (f, x, y, w, h) -> {
+            if (f == Face.FRONT && y == 2 && (x == 1 || x == 2 || x == 7 || x == 8)) return eye.paint(f, x, y, w, h);
+            return ice.paint(f, x, y, w, h);
+        });
+        head.box(-5.5f, -6, -7, 3, 2, 6, white);                                                   // sobrancelhas
+        head.box(2.5f, -6, -7, 3, 2, 6, white);
+        Part snout = m.part("snout", head, 0, -2, -8);
+        snout.box(-3.5f, -2, -10, 7, 5, 10, ice);
+        snout.box(-3, -3, -9, 2, 1, 2, white);                                                     // narinas
+        snout.box(1, -3, -9, 2, 1, 2, white);
+        for (int k = 0; k < 4; k++)                                                                // dentes de cima
+        {
+            snout.box(-3.5f, 3, -9 + k * 2.5f, 1, 2, 1, white);
+            snout.box(2.5f, 3, -9 + k * 2.5f, 1, 2, 1, white);
+        }
+        Part jaw = m.part("jaw", head, 0, 3, -6);
+        jaw.box(-3, 0, -12, 6, 3, 12, ice);
+        for (int k = 0; k < 4; k++)                                                                // dentes de baixo
+        {
+            jaw.box(-3, -2, -11 + k * 2.5f, 1, 2, 1, white);
+            jaw.box(2, -2, -11 + k * 2.5f, 1, 2, 1, white);
+        }
+        for (int side = 0; side < 2; side++)
+        {
+            float s = side == 0 ? -1 : 1;
+            String n = side == 0 ? "r" : "l";
+            Part horn = m.part("horn_" + n, head, 4 * s, -4, -1, 0.6f, 0.25f * s, 0);
+            horn.box(-1, -1, 0, 2, 2, 8, white);
+            Part tip = m.part("horn_" + n + "2", horn, 0, 0, 8, 0.35f, 0, 0);
+            tip.box(-0.5f, -0.5f, 0, 1, 1, 6, white);
+            Part frill = m.part("frill_" + n, head, 5 * s, 0, -1, 0, 0.5f * s, 0);
+            frill.box(side == 0 ? -1 : 0, -4, 0, 1, 7, 7, ice);                                   // babados de gelo dos lados
+        }
+        return m;
+    }
+    // =====================================================================
+    // Despertar do Colosso (Terra, Grau III): torso de pedra com fendas de lava, saindo do chão.
+    // =====================================================================
+
+    static final int ROCK = 0x6E6A64, ROCK_DARK = 0x4A4743, ROCK_LIGHT = 0x8E8A82, LAVA = 0xFF7A1A, LAVA_HOT = 0xFFC84A;
+
+    /** Pedra com fendas de lava brilhando (linhas tortas), musgo-poeira mais clara em cima. */
+    static Painter lavaRock(int seed)
+    {
+        return (f, x, y, w, h) -> {
+            int k = (x * 7 + y * 13 + seed) % 23;
+            boolean crack = (x + seed) % 7 == 0 && ((y + x / 3) % 4 != 0) || (y + seed) % 9 == 0 && x % 5 > 1;
+            if (crack && f != Face.TOP) return glow(noise(k < 6 ? LAVA_HOT : LAVA, 8));
+            if (edge(x, y, w, h)) return noise(ROCK_DARK, 6);
+            if (f == Face.TOP) return noise(ROCK_LIGHT, 8);
+            return noise(k < 5 ? ROCK_DARK : k > 18 ? ROCK_LIGHT : ROCK, 7);
+        };
+    }
+
+    static Model earthColossus()
+    {
+        Model m = new Model("earth_colossus", "EarthColossus", 256, 128);
+        Painter eye = (f, x, y, w, h) -> glow(LAVA_HOT);
+        Part body = m.part("body", null, 0, 24, 0);
+        body.box(-10, -16, -6, 20, 16, 12, lavaRock(1));
+        body.box(-8, -20, -5, 16, 4, 10, lavaRock(2));                                             // peito alto
+        body.box(-11, -6, -7, 22, 6, 14, lavaRock(3));                                             // cintura saindo do chão
+        Part head = m.part("head", body, 0, -20, -1);
+        head.box(-4, -7, -4, 8, 7, 8, (f, x, y, w, h) -> {
+            if (f == Face.FRONT && y == 3 && (x == 1 || x == 2 || x == 5 || x == 6)) return eye.paint(f, x, y, w, h);
+            return lavaRock(4).paint(f, x, y, w, h);
+        });
+        head.box(-5, -8, -2, 10, 2, 5, lavaRock(5));                                               // testa
+        for (int side = 0; side < 2; side++)
+        {
+            float s = side == 0 ? -1 : 1;
+            String n = side == 0 ? "right" : "left";
+            Part shoulder = m.part(n + "_shoulder", body, 12 * s, -17, 0);
+            shoulder.box(-4, -5, -5, 8, 8, 10, lavaRock(6 + side));                               // pedregulho do ombro
+            Part arm = m.part(n + "_arm", shoulder, 0, 1, 0);
+            arm.box(-3, 0, -3, 6, 13, 6, lavaRock(8 + side));
+            Part fore = m.part(n + "_forearm", arm, 0, 13, 0);
+            fore.box(-3.5f, 0, -3.5f, 7, 11, 7, lavaRock(10 + side));
+            fore.box(-5, 10, -5, 10, 9, 10, lavaRock(12 + side));                                 // punho
+        }
+        return m;
+    }
+    // =====================================================================
+    // Garra do Gavião (Ar, Grau II): gavião de vento translúcido, penas em faixas claras.
+    // =====================================================================
+
+    static final int HAWK = 0x9FF0DC, HAWK_DEEP = 0x5FC8B4, HAWK_PALE = 0xF4FFFC;
+
+    /** Penas: faixas alternadas na direção do comprimento, bordas mais claras. */
+    static Painter feathers(int seed)
+    {
+        return (f, x, y, w, h) -> {
+            if (edge(x, y, w, h)) return noise(HAWK_PALE, 6);
+            int band = (x + y / 2 + seed) % 4;
+            return noise(band == 0 ? HAWK_DEEP : band == 3 ? HAWK_PALE : HAWK, 8);
+        };
+    }
+
+    static Model windHawk()
+    {
+        Model m = new Model("wind_hawk", "WindHawk", 128, 64);
+        Part body = m.part("body", null, 0, 16, 0);
+        body.box(-3, -3, -5, 6, 5, 10, feathers(1));
+        Part head = m.part("head", body, 0, -2, -5);
+        head.box(-2, -3, -4, 4, 4, 4, (f, x, y, w, h) -> {
+            if (f == Face.SIDE_A && y == 1 && x == 1 || f == Face.SIDE_B && y == 1 && x == 2) return glow(HAWK_PALE);
+            return feathers(2).paint(f, x, y, w, h);
+        });
+        head.box(-1, -1, -6, 2, 2, 2, (f, x, y, w, h) -> noise(0xE8D890, 6));                    // bico
+        Part tail = m.part("tail", body, 0, -1, 5);
+        tail.box(-3, 0, 0, 6, 1, 7, feathers(3));
+        for (int side = 0; side < 2; side++)
+        {
+            float s = side == 0 ? -1 : 1;
+            String n = side == 0 ? "right" : "left";
+            Part wing = m.part(n + "_wing", body, 3 * s, -2, -2);
+            wing.box(side == 0 ? -9 : 0, 0, -3, 9, 1, 8, feathers(4 + side));
+            Part tip = m.part(n + "_wing_tip", wing, 9 * s, 0, 0);
+            tip.box(side == 0 ? -9 : 0, 0, -2, 9, 1, 6, feathers(6 + side));
+            Part leg = m.part(n + "_leg", body, 1.5f * s, 2, 1);
+            leg.box(-1, 0, -1, 2, 3, 2, feathers(8));
+            leg.box(-1, 3, -2, 2, 1, 3, (f, x, y, w, h) -> noise(0xE8D890, 6));                // garras
+        }
+        return m;
+    }
+    // =====================================================================
+    // Gravidade (terceira leva): caveira do abismo e espírito encapuzado, roxos e translúcidos.
+    // =====================================================================
+
+    static final int SK_PALE = 0xEBDDFA, SK_BONE = 0xC4A8E6, SK_DEEP = 0x7A50A8, SK_GLOW = 0xD070FF, SK_HOOD = 0x5A2E8A, SK_HOOD_DEEP = 0x34175A;
+
+    /** Osso lilás com rachaduras escuras. */
+    static Painter bone(int seed)
+    {
+        return (f, x, y, w, h) -> {
+            boolean crack = (x * 3 + y * 5 + seed) % 29 == 0 || (x + y * 2 + seed) % 19 == 0 && y % 3 == 1;
+            if (crack) return noise(SK_DEEP, 6);
+            if (edge(x, y, w, h)) return noise(SK_BONE, 6);
+            return noise(((x + y * 2 + seed) % 7 == 0) ? SK_BONE : SK_PALE, 6);
+        };
+    }
+
+    static Model voidSkull()
+    {
+        Model m = new Model("void_skull", "VoidSkull", 64, 32);
+        Part head = m.part("head", null, 0, 20, 0);
+        head.box(-4, -8, -4, 8, 7, 8, (f, x, y, w, h) -> {
+            if (f == Face.FRONT)
+            {
+                if (y >= 3 && y <= 4 && (x == 1 || x == 2 || x == 5 || x == 6)) return glow(SK_GLOW);          // órbitas
+                if (y == 5 && (x == 3 || x == 4)) return noise(SK_DEEP, 4);                                    // nariz
+                if (y == 6 && x % 2 == 1) return noise(SK_DEEP, 4);                                            // dentes de cima
+            }
+            return bone(1).paint(f, x, y, w, h);
+        });
+        head.box(-3, -1, -4, 6, 1, 5, bone(2));                                                                    // maxilar de cima
+        Part jaw = m.part("jaw", head, 0, -1, 2);
+        jaw.box(-3, 0, -6, 6, 2, 6, (f, x, y, w, h) -> {
+            if (f == Face.FRONT && y == 0 && x % 2 == 0) return noise(SK_DEEP, 4);
+            return bone(3).paint(f, x, y, w, h);
+        });
+        return m;
+    }
+
+    static Model gravityWraith()
+    {
+        Model m = new Model("gravity_wraith", "GravityWraith", 64, 64);
+        Painter cloth = (f, x, y, w, h) -> {
+            if ((x + y * 3) % 13 == 0 && y % 2 == 0) return glow(SK_GLOW);
+            return noise(edge(x, y, w, h) ? SK_HOOD_DEEP : ((x + y) % 5 == 0 ? SK_HOOD_DEEP : SK_HOOD), 8);
+        };
+        Part body = m.part("body", null, 0, 12, 0);
+        body.box(-3, -6, -2, 6, 7, 4, cloth);
+        Part head = m.part("head", body, 0, -6, 0);
+        head.box(-3, -6, -3, 6, 6, 6, (f, x, y, w, h) -> {
+            if (f == Face.FRONT)
+            {
+                if (x == 0 || x == 5 || y == 0) return noise(SK_HOOD_DEEP, 6);
+                if (y == 2 && (x == 1 || x == 4)) return glow(SK_GLOW);
+                return bone(4).paint(f, x, y, w, h);                                                             // rosto de caveira
+            }
+            return cloth.paint(f, x, y, w, h);
+        });
+        head.box(-2, -7, -1, 4, 1, 4, cloth);                                                                       // ponta do capuz
+        Part lower = m.part("lower", body, 0, 1, 0);
+        lower.box(-2.5f, 0, -1.5f, 5, 5, 3, cloth);
+        Part tail = m.part("tail", lower, 0, 5, 0);
+        tail.box(-1.5f, 0, -1, 3, 5, 2, cloth);
+        Part tip = m.part("tail_tip", tail, 0, 5, 0);
+        tip.box(-1, 0, -0.5f, 2, 4, 1, cloth);
+        for (int side = 0; side < 2; side++)
+        {
+            float s = side == 0 ? -1 : 1;
+            Part arm = m.part((side == 0 ? "right" : "left") + "_arm", body, 3.5f * s, -5, 0);
+            arm.box(-1, 0, -1, 2, 7, 2, cloth);
+            arm.box(-1, 7, -2, 2, 2, 1, (f, x, y, w, h) -> noise(SK_PALE, 5));                                  // garras
         }
         return m;
     }

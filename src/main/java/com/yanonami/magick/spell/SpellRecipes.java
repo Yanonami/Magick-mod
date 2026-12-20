@@ -95,7 +95,47 @@ public final class SpellRecipes
                     // Ar e Luz
                     page(ModItems.HURRICANE_PAGE.get(), Items.FEATHER, Items.PHANTOM_MEMBRANE, Items.STRING),
                     page(ModItems.LIGHT_ARSENAL_PAGE.get(), Items.GOLD_INGOT, Items.IRON_SWORD, Items.GLOWSTONE_DUST),
-                    page(ModItems.LIGHT_CHAINS_PAGE.get(), Items.CHAIN, Items.GOLD_INGOT, Items.GLOWSTONE_DUST))
+                    page(ModItems.LIGHT_CHAINS_PAGE.get(), Items.CHAIN, Items.GOLD_INGOT, Items.GLOWSTONE_DUST),
+                    // Fogo (terceira leva)
+                    page(ModItems.SEARING_SLASH_PAGE.get(), Items.FLINT_AND_STEEL, Items.IRON_SWORD, Items.BLAZE_POWDER),
+                    page(ModItems.EMBER_TIGER_PAGE.get(), Items.MAGMA_CREAM, Items.BONE, Items.BLAZE_ROD),
+                    page(ModItems.PHOENIX_PAGE.get(), Items.FEATHER, Items.GOLD_BLOCK, Items.FIRE_CHARGE),
+                    // Água (terceira leva)
+                    page(ModItems.TIDE_SPEAR_PAGE.get(), Items.PRISMARINE_SHARD, Items.ARROW, Items.WATER_BUCKET),
+                    page(ModItems.TIDE_SERPENT_PAGE.get(), Items.TROPICAL_FISH, Items.PRISMARINE_CRYSTALS, Items.DRIED_KELP_BLOCK),
+                    page(ModItems.SPEAR_DELUGE_PAGE.get(), Items.NAUTILUS_SHELL, Items.PRISMARINE, Items.LAPIS_BLOCK),
+                    // Gelo (terceira leva)
+                    page(ModItems.GLACIAL_CLAW_PAGE.get(), Items.PACKED_ICE, Items.FLINT, Items.IRON_NUGGET),
+                    page(ModItems.FROST_TREE_PAGE.get(), Items.SNOW_BLOCK, Items.SPRUCE_SAPLING, Items.AMETHYST_SHARD),
+                    page(ModItems.WINTER_DRAGON_PAGE.get(), Items.BLUE_ICE, Items.DIAMOND, Items.PHANTOM_MEMBRANE),
+                    // Natureza (terceira leva)
+                    page(ModItems.THORN_WHIP_PAGE.get(), Items.VINE, Items.SWEET_BERRIES, Items.STRING),
+                    page(ModItems.VERDANT_STONES_PAGE.get(), Items.MOSSY_COBBLESTONE, Items.MOSS_BLOCK, Items.FEATHER),
+                    page(ModItems.VERDANT_WYRM_PAGE.get(), Items.DARK_OAK_LOG, Items.FLOWERING_AZALEA, Items.EMERALD),
+                    // Luz (terceira leva)
+                    page(ModItems.FEATHER_VOLLEY_PAGE.get(), Items.FEATHER, Items.GOLD_NUGGET, Items.GLOW_INK_SAC),
+                    page(ModItems.JUDGMENT_BLADE_PAGE.get(), Items.GOLDEN_SWORD, Items.BELL, Items.GLOWSTONE),
+                    page(ModItems.RISING_SUN_PAGE.get(), Items.SUNFLOWER, Items.GOLD_BLOCK, Items.GLOWSTONE_DUST),
+                    // Terra (terceira leva)
+                    page(ModItems.SEISMIC_RIFT_PAGE.get(), Items.COBBLESTONE, Items.IRON_PICKAXE, Items.GRAVEL),
+                    page(ModItems.TITAN_FIST_PAGE.get(), Items.COBBLED_DEEPSLATE, Items.IRON_BLOCK, Items.PISTON),
+                    page(ModItems.EARTH_COLOSSUS_PAGE.get(), Items.OBSIDIAN, Items.MAGMA_BLOCK, Items.CARVED_PUMPKIN),
+                    // Raio (terceira leva)
+                    page(ModItems.VOLT_CHAIN_PAGE.get(), Items.COPPER_INGOT, Items.REDSTONE, Items.CHAIN),
+                    page(ModItems.THUNDER_JAVELIN_PAGE.get(), Items.TRIDENT, Items.LIGHTNING_ROD, Items.GOLD_INGOT),
+                    page(ModItems.STORM_EYE_PAGE.get(), Items.COPPER_BLOCK, Items.ENDER_EYE, Items.WHITE_WOOL),
+                    // Ar (terceira leva)
+                    page(ModItems.GALE_BLADE_PAGE.get(), Items.FEATHER, Items.IRON_SWORD, Items.STRING),
+                    page(ModItems.WIND_HAWK_PAGE.get(), Items.PHANTOM_MEMBRANE, Items.FEATHER, Items.TRIPWIRE_HOOK),
+                    page(ModItems.SKY_VORTEX_PAGE.get(), Items.FIREWORK_ROCKET, Items.GHAST_TEAR, Items.DIAMOND_BLOCK),
+                    // Gravidade (terceira leva)
+                    page(ModItems.VOID_SKULL_PAGE.get(), Items.SKELETON_SKULL, Items.AMETHYST_SHARD, Items.ENDER_PEARL),
+                    page(ModItems.GRAVITY_WRAITH_PAGE.get(), Items.SOUL_LANTERN, Items.PHANTOM_MEMBRANE, Items.AMETHYST_BLOCK),
+                    page(ModItems.SOUL_SINGULARITY_PAGE.get(), Items.NETHER_STAR, Items.CRYING_OBSIDIAN, Items.ECHO_SHARD),
+                    // Morte (terceira leva)
+                    page(ModItems.CRIMSON_LASH_PAGE.get(), Items.NETHER_WART, Items.REDSTONE, Items.LEAD),
+                    page(ModItems.BLOOD_BIND_PAGE.get(), Items.NETHER_WART_BLOCK, Items.GLISTERING_MELON_SLICE, Items.CHAIN),
+                    page(ModItems.SCARLET_GARDEN_PAGE.get(), Items.CRIMSON_FUNGUS, Items.WITHER_ROSE, Items.REDSTONE_BLOCK))
                     // Toda magia pede também o item do seu elemento (Carapaça Aquática, Brasa Eterna...).
                     .stream().map(SpellRecipes::withEssence).toList();
         }
