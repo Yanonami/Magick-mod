@@ -12,6 +12,7 @@ public final class ModTriggers
     public static final MagickTrigger PATRON_REVIVE = CriteriaTriggers.register(new MagickTrigger("patron_revive"));
     public static final MagickTrigger PATRON_SACRIFICE = CriteriaTriggers.register(new MagickTrigger("patron_sacrifice"));
     public static final MagickTrigger ARMOR_SET = CriteriaTriggers.register(new MagickTrigger("armor_set"));
+    public static final MagickTrigger PACT = CriteriaTriggers.register(new MagickTrigger("pact"));
 
     private ModTriggers() {}
 

@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": { "particle": "magick:block/pact_seal_7", "seal": "magick:block/pact_seal_7" },
+  "elements": [
+    { "from": [0, 0, 7], "to": [16, 16, 9], "shade": false,
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#seal" },
+        "south": { "uv": [16, 0, 0, 16], "texture": "#seal" } } }
+  ]
+}

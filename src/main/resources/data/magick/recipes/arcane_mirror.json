@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["OSO", "GAG", "OGO"],
+  "key": {
+    "O": { "item": "minecraft:crying_obsidian" },
+    "S": { "item": "minecraft:amethyst_shard" },
+    "G": { "item": "minecraft:glass_pane" },
+    "A": { "item": "minecraft:ender_eye" }
+  },
+  "result": { "item": "magick:arcane_mirror" }
+}

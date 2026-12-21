@@ -277,6 +277,20 @@ public class GuideScreen extends Screen
         View armorIndex = new View(List.of(index("guide.magick.tab.armor", "guide.magick.armor.text", armorLinks)), 0x8C8AA0, 5);
         topics.add(new Topic(Component.translatable("guide.magick.tab.armor"), armorIcon, 0x8C8AA0, armorIndex));
 
+        // Arcana: a linhagem do jogador, o espelho, o portão e o acordo com o demônio.
+        ItemStack mirror = ModItems.ARCANE_MIRROR.get().getDefaultInstance(), forbidden = ModItems.VULKHAR_HAND_PAGE.get().getDefaultInstance();
+        View arcanaPages = new View(List.of(arcanaPage(mirror), textAndRecipe("arcane_mirror", "arcane_mirror", mirror),
+                textPage(new ItemStack(net.minecraft.world.item.Items.IRON_BARS), "inner_seal"), textPage(forbidden, "forbidden_pact")), 0x9A1A2A, 6);
+        com.yanonami.magick.arcana.Arcana mine = com.yanonami.magick.client.arcana.ClientArcana.arcana();
+        View arcanaIndex = new View(List.of(index("guide.magick.tab.arcana", "guide.magick.arcana.text", List.of(
+                new Link(mine != null ? ModItems.essence(mine.element).getDefaultInstance() : mirror,
+                        mine != null ? Component.translatable("gui.magick.arcana.badge", mine.displayName()) : Component.translatable("guide.magick.arcana_info.title"),
+                        0x9A1A2A, to(arcanaPages, 0)),
+                new Link(mirror, mirror.getHoverName(), 0x8A86B8, to(arcanaPages, 1)),
+                new Link(new ItemStack(net.minecraft.world.item.Items.IRON_BARS), Component.translatable("guide.magick.inner_seal.title"), 0x5C5668, to(arcanaPages, 2)),
+                new Link(forbidden, Component.translatable("guide.magick.forbidden_pact.title"), 0xB01010, to(arcanaPages, 3))))), 0x9A1A2A, 6);
+        topics.add(new Topic(Component.translatable("guide.magick.tab.arcana"), mirror, 0x9A1A2A, arcanaIndex));
+
         // Início: o sumário com os temas.
         List<Link> contents = new ArrayList<>();
         for (int i = 0; i < topics.size(); i++)
@@ -589,6 +603,42 @@ public class GuideScreen extends Screen
     }
 
     /** Página só de texto: "guide.magick.<key>.title/.text" à esquerda e ".title2/.text2" à direita. */
+    /** A Arcana: o que é (esquerda) e a do jogador, com o bônus e o acordo (direita). */
+    private Spread arcanaPage(ItemStack icon)
+    {
+        return new Spread()
+        {
+            @Override
+            public void left(GuiGraphics g, int x, int y, int mx, int my)
+            {
+                drawItem(g, icon, x, y - 2, mx, my);
+                g.drawString(font, Component.translatable("guide.magick.arcana_info.title").withStyle(ChatFormatting.BOLD), x + 20, y + 3, INK, false);
+                g.drawWordWrap(font, Component.translatable("guide.magick.arcana_info.text"), x, y + 22, PAGE_W, INK);
+            }
+
+            @Override
+            public void right(GuiGraphics g, int x, int y, int mx, int my)
+            {
+                com.yanonami.magick.arcana.Arcana a = com.yanonami.magick.client.arcana.ClientArcana.arcana();
+                header(g, Component.translatable("guide.magick.arcana_info.yours"), x, y);
+                if (a == null)
+                    return;
+                drawItem(g, ModItems.essence(a.element).getDefaultInstance(), x, y + 20, mx, my);
+                g.drawString(font, Component.translatable("arcana.magick." + a.id).withStyle(ChatFormatting.BOLD), x + 20, y + 25, INK, false);
+                g.drawWordWrap(font, a.description(), x, y + 44, PAGE_W, INK);
+                int ty = y + 50 + font.wordWrapHeight(a.description(), PAGE_W);
+                boolean pact = com.yanonami.magick.client.arcana.ClientArcana.pact();
+                g.drawWordWrap(font, Component.translatable("gui.magick.arcana.bonus", Math.round((com.yanonami.magick.arcana.ArcanaData.BLOOD_BONUS
+                        + (pact ? com.yanonami.magick.arcana.ArcanaData.PACT_BONUS : 0)) * 100)), x, ty, PAGE_W, INK);
+                ty += 22;
+                g.drawWordWrap(font, Component.translatable("guide.magick.arcana_info.demon", Component.translatable("arcana.magick." + a.id + ".demon")), x, ty, PAGE_W, INK);
+                ty += 22;
+                g.drawWordWrap(font, pact ? Component.translatable("gui.magick.arcana.pact_yes", Component.translatable("arcana.magick." + a.id + ".demon"))
+                        : Component.translatable("gui.magick.arcana.pact_no"), x, ty, PAGE_W, pact ? 0x8A1010 : INK);
+            }
+        };
+    }
+
     private Spread textPage(ItemStack icon, String key)
     {
         return new Spread()

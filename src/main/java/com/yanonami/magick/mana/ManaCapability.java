@@ -42,11 +42,15 @@ public final class ManaCapability
     public static class Provider implements ICapabilitySerializable<CompoundTag>
     {
         private final PlayerMana mana = new PlayerMana();
-        private final LazyOptional<PlayerMana> optional = LazyOptional.of(() -> mana);
+        private LazyOptional<PlayerMana> optional = LazyOptional.of(() -> mana);
 
         @Override
         public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side)
         {
+            // Trocar de dimensão por teleporte (o espelho) invalida as capabilities do jogador, que continua
+            // o mesmo: a mana volta a responder em vez de sumir (o que fazia toda magia dizer "mana insuficiente").
+            if (!optional.isPresent())
+                optional = LazyOptional.of(() -> mana);
             return MANA.orEmpty(cap, optional);
         }
 

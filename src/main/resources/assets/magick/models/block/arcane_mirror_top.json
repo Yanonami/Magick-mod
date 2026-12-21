@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": { "particle": "magick:block/arcane_mirror_frame", "front": "magick:block/arcane_mirror_top", "frame": "magick:block/arcane_mirror_frame" },
+  "elements": [
+    { "from": [1, 0, 14], "to": [15, 16, 16],
+      "faces": {
+        "north": { "uv": [1, 0, 15, 16], "texture": "#front" },
+        "south": { "uv": [1, 0, 15, 16], "texture": "#frame" },
+        "east": { "uv": [0, 0, 2, 16], "texture": "#frame" },
+        "west": { "uv": [0, 0, 2, 16], "texture": "#frame" },
+        "up": { "uv": [1, 0, 15, 2], "texture": "#frame" },
+        "down": { "uv": [1, 0, 15, 2], "texture": "#frame" } } }
+  ]
+}

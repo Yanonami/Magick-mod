@@ -1,0 +1,15 @@
+{
+  "parent": "magick:inner_seal",
+  "display": {
+    "icon": {"item": "minecraft:totem_of_undying"},
+    "title": {"translate": "advancements.magick.forbidden_pact.title"},
+    "description": {"translate": "advancements.magick.forbidden_pact.description"},
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "pact": {"trigger": "magick:pact", "conditions": {}}
+  }
+}

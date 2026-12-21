@@ -468,6 +468,50 @@ public final class ModEntities
             () -> EntityType.Builder.<com.yanonami.magick.entity.TitanFistEntity>of(com.yanonami.magick.entity.TitanFistEntity::new, MobCategory.MISC)
                     .sized(1.5f, 1f).clientTrackingRange(10).updateInterval(10).build("titan_fist"));
 
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.ArcanaDemonEntity>> ARCANA_DEMON = ENTITIES.register("arcana_demon",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.ArcanaDemonEntity>of(com.yanonami.magick.entity.ArcanaDemonEntity::new, MobCategory.MISC)
+                    .sized(8f, 15f).fireImmune().clientTrackingRange(16).updateInterval(20).build("arcana_demon"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.VulkharHandEntity>> VULKHAR_HAND = ENTITIES.register("vulkhar_hand",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.VulkharHandEntity>of(com.yanonami.magick.entity.VulkharHandEntity::new, MobCategory.MISC)
+                    .sized(3f, 3f).fireImmune().clientTrackingRange(12).updateInterval(10).build("vulkhar_hand"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.NhalgorMawEntity>> NHALGOR_MAW = ENTITIES.register("nhalgor_maw",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.NhalgorMawEntity>of(com.yanonami.magick.entity.NhalgorMawEntity::new, MobCategory.MISC)
+                    .sized(3f, 3f).fireImmune().clientTrackingRange(12).updateInterval(10).build("nhalgor_maw"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.GorrumakEyeEntity>> GORRUMAK_EYE = ENTITIES.register("gorrumak_eye",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.GorrumakEyeEntity>of(com.yanonami.magick.entity.GorrumakEyeEntity::new, MobCategory.MISC)
+                    .sized(3f, 3f).fireImmune().clientTrackingRange(12).updateInterval(10).build("gorrumak_eye"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.ZhaerakHoundEntity>> ZHAERAK_HOUND = ENTITIES.register("zhaerak_hound",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.ZhaerakHoundEntity>of(com.yanonami.magick.entity.ZhaerakHoundEntity::new, MobCategory.MISC)
+                    .sized(1.5f, 1.5f).fireImmune().clientTrackingRange(12).updateInterval(1).build("zhaerak_hound"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.HrimvaldAntlersEntity>> HRIMVALD_ANTLERS = ENTITIES.register("hrimvald_antlers",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.HrimvaldAntlersEntity>of(com.yanonami.magick.entity.HrimvaldAntlersEntity::new, MobCategory.MISC)
+                    .sized(1f, 1f).fireImmune().clientTrackingRange(12).updateInterval(5).build("hrimvald_antlers"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.OubliathEyeEntity>> OUBLIATH_EYE = ENTITIES.register("oubliath_eye",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.OubliathEyeEntity>of(com.yanonami.magick.entity.OubliathEyeEntity::new, MobCategory.MISC)
+                    .sized(1f, 1f).fireImmune().clientTrackingRange(12).updateInterval(5).build("oubliath_eye"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.MorvessaChainsEntity>> MORVESSA_CHAINS = ENTITIES.register("morvessa_chains",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.MorvessaChainsEntity>of(com.yanonami.magick.entity.MorvessaChainsEntity::new, MobCategory.MISC)
+                    .sized(1f, 1f).fireImmune().clientTrackingRange(12).updateInterval(5).build("morvessa_chains"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.SylmorrowMaidenEntity>> SYLMORROW_MAIDEN = ENTITIES.register("sylmorrow_maiden",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.SylmorrowMaidenEntity>of(com.yanonami.magick.entity.SylmorrowMaidenEntity::new, MobCategory.MISC)
+                    .sized(1f, 1f).fireImmune().clientTrackingRange(12).updateInterval(5).build("sylmorrow_maiden"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.AuraelTearsEntity>> AURAEL_TEARS = ENTITIES.register("aurael_tears",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.AuraelTearsEntity>of(com.yanonami.magick.entity.AuraelTearsEntity::new, MobCategory.MISC)
+                    .sized(1f, 1f).fireImmune().clientTrackingRange(12).updateInterval(5).build("aurael_tears"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.KawthruunFlockEntity>> KAWTHRUUN_FLOCK = ENTITIES.register("kawthruun_flock",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.KawthruunFlockEntity>of(com.yanonami.magick.entity.KawthruunFlockEntity::new, MobCategory.MISC)
+                    .sized(1f, 1f).fireImmune().clientTrackingRange(12).updateInterval(5).build("kawthruun_flock"));
+
     public static final RegistryObject<EntityType<com.yanonami.magick.entity.EarthColossusEntity>> EARTH_COLOSSUS = ENTITIES.register("earth_colossus",
             () -> EntityType.Builder.<com.yanonami.magick.entity.EarthColossusEntity>of(com.yanonami.magick.entity.EarthColossusEntity::new, MobCategory.MISC)
                     .sized(2f, 3f).clientTrackingRange(12).updateInterval(10).build("earth_colossus"));

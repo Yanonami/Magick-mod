@@ -1,0 +1,15 @@
+{
+  "parent": "magick:arcane_mirror",
+  "display": {
+    "icon": {"item": "minecraft:iron_bars"},
+    "title": {"translate": "advancements.magick.inner_seal.title"},
+    "description": {"translate": "advancements.magick.inner_seal.description"},
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "enter": {"trigger": "minecraft:changed_dimension", "conditions": {"to": "magick:inner_seal"}}
+  }
+}

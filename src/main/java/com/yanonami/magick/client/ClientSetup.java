@@ -91,6 +91,7 @@ public final class ClientSetup
         event.registerEntityRenderer(ModEntities.PATRON_SHOT.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 1.4f, true));
         event.registerEntityRenderer(ModEntities.PATRON_FIREBALL.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 1.5f, true));
         event.registerEntityRenderer(ModEntities.MOSS_COLOSSUS.get(), c -> new MagickMobRenderer<>(c, new MossColossusModel(c.bakeLayer(MossColossusModel.LAYER)), "moss_colossus", 1.6f, 1.5f, true));
+        event.registerEntityRenderer(ModEntities.ARCANA_DEMON.get(), com.yanonami.magick.client.arcana.ArcanaDemonRenderer::new);
         event.registerEntityRenderer(ModEntities.COLOSSUS_ROCK.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 3.0f, false));
         event.registerEntityRenderer(ModEntities.INK_GLOB.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.POISON_SEED.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
@@ -119,6 +120,16 @@ public final class ClientSetup
         event.registerEntityRenderer(ModEntities.RISING_SUN.get(), RisingSunRenderer::new);
         event.registerEntityRenderer(ModEntities.SEISMIC_RIFT.get(), SeismicRiftRenderer::new);
         event.registerEntityRenderer(ModEntities.TITAN_FIST.get(), TitanFistRenderer::new);
+        event.registerEntityRenderer(ModEntities.VULKHAR_HAND.get(), VulkharHandRenderer::new);
+        event.registerEntityRenderer(ModEntities.NHALGOR_MAW.get(), ForbiddenRenderers.Maw::new);
+        event.registerEntityRenderer(ModEntities.GORRUMAK_EYE.get(), ForbiddenRenderers.Eye::new);
+        event.registerEntityRenderer(ModEntities.ZHAERAK_HOUND.get(), ForbiddenRenderers.Hound::new);
+        event.registerEntityRenderer(ModEntities.HRIMVALD_ANTLERS.get(), ForbiddenRenderers.Antlers::new);
+        event.registerEntityRenderer(ModEntities.OUBLIATH_EYE.get(), ForbiddenRenderers.VoidEye::new);
+        event.registerEntityRenderer(ModEntities.MORVESSA_CHAINS.get(), ForbiddenRenderers.Chains::new);
+        event.registerEntityRenderer(ModEntities.SYLMORROW_MAIDEN.get(), ForbiddenRenderers.Maiden::new);
+        event.registerEntityRenderer(ModEntities.AURAEL_TEARS.get(), ForbiddenRenderers.Tears::new);
+        event.registerEntityRenderer(ModEntities.KAWTHRUUN_FLOCK.get(), ForbiddenRenderers.Flock::new);
         event.registerEntityRenderer(ModEntities.EARTH_COLOSSUS.get(), EarthColossusRenderer::new);
         event.registerEntityRenderer(ModEntities.VOLT_CHAIN.get(), VoltChainRenderer::new);
         event.registerEntityRenderer(ModEntities.THUNDER_JAVELIN.get(), ThunderJavelinRenderer::new);
@@ -167,6 +178,26 @@ public final class ClientSetup
         event.registerLayerDefinition(PhoenixModel.LAYER, com.yanonami.magick.client.mesh.PhoenixMesh::create);
         event.registerLayerDefinition(WinterDragonModel.LAYER, com.yanonami.magick.client.mesh.WinterDragonMesh::create);
         event.registerLayerDefinition(EarthColossusModel.LAYER, com.yanonami.magick.client.mesh.EarthColossusMesh::create);
+        event.registerLayerDefinition(VulkharHandRenderer.LAYER, com.yanonami.magick.client.mesh.VulkharHandMesh::create);
+        event.registerLayerDefinition(ForbiddenRenderers.Maw.HEAD, com.yanonami.magick.client.mesh.NhalgorHeadMesh::create);
+        event.registerLayerDefinition(ForbiddenRenderers.EYE, com.yanonami.magick.client.mesh.GorrumakEyeMesh::create);
+        event.registerLayerDefinition(ForbiddenRenderers.HOUND, com.yanonami.magick.client.mesh.ZhaerakHoundMesh::create);
+        event.registerLayerDefinition(ForbiddenRenderers.SKULL, com.yanonami.magick.client.mesh.HrimvaldSkullMesh::create);
+        event.registerLayerDefinition(ForbiddenRenderers.VOID_EYE, com.yanonami.magick.client.mesh.OubliathEyeMesh::create);
+        event.registerLayerDefinition(ForbiddenRenderers.SPECTRE, com.yanonami.magick.client.mesh.DeathDemonMesh::create);
+        event.registerLayerDefinition(ForbiddenRenderers.MASK, com.yanonami.magick.client.mesh.AuraelMaskMesh::create);
+        event.registerLayerDefinition(ForbiddenRenderers.CROW, com.yanonami.magick.client.mesh.KawthruunCrowMesh::create);
+        event.registerLayerDefinition(ForbiddenRenderers.MAIDEN, com.yanonami.magick.client.mesh.SylmorrowMaidenMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.arcana.EmberDemonModel.LAYER, com.yanonami.magick.client.mesh.EmberDemonMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.arcana.WaterDemonModel.LAYER, com.yanonami.magick.client.mesh.WaterDemonMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.arcana.EarthDemonModel.LAYER, com.yanonami.magick.client.mesh.EarthDemonMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.arcana.LightningDemonModel.LAYER, com.yanonami.magick.client.mesh.LightningDemonMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.arcana.IceDemonModel.LAYER, com.yanonami.magick.client.mesh.IceDemonMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.arcana.GravityDemonModel.LAYER, com.yanonami.magick.client.mesh.GravityDemonMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.arcana.DeathDemonModel.LAYER, com.yanonami.magick.client.mesh.DeathDemonMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.arcana.NatureDemonModel.LAYER, com.yanonami.magick.client.mesh.NatureDemonMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.arcana.LightDemonModel.LAYER, com.yanonami.magick.client.mesh.LightDemonMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.arcana.AirDemonModel.LAYER, com.yanonami.magick.client.mesh.AirDemonMesh::create);
         event.registerLayerDefinition(WindHawkModel.LAYER, com.yanonami.magick.client.mesh.WindHawkMesh::create);
         event.registerLayerDefinition(VoidSkullModel.LAYER, com.yanonami.magick.client.mesh.VoidSkullMesh::create);
         event.registerLayerDefinition(GravityWraithModel.LAYER, com.yanonami.magick.client.mesh.GravityWraithMesh::create);
@@ -246,7 +277,7 @@ public final class ClientSetup
                 ModItems.GLACIAL_CLAW_PAGE.get(), ModItems.FROST_TREE_PAGE.get(), ModItems.WINTER_DRAGON_PAGE.get(),
                 ModItems.THORN_WHIP_PAGE.get(), ModItems.VERDANT_STONES_PAGE.get(), ModItems.VERDANT_WYRM_PAGE.get(),
                 ModItems.FEATHER_VOLLEY_PAGE.get(), ModItems.JUDGMENT_BLADE_PAGE.get(), ModItems.RISING_SUN_PAGE.get(),
-                ModItems.SEISMIC_RIFT_PAGE.get(), ModItems.TITAN_FIST_PAGE.get(), ModItems.EARTH_COLOSSUS_PAGE.get(),
+                ModItems.SEISMIC_RIFT_PAGE.get(), ModItems.TITAN_FIST_PAGE.get(), ModItems.VULKHAR_HAND_PAGE.get(), ModItems.NHALGOR_MAW_PAGE.get(), ModItems.GORRUMAK_EYE_PAGE.get(), ModItems.ZHAERAK_HUNT_PAGE.get(), ModItems.HRIMVALD_ANTLERS_PAGE.get(), ModItems.OUBLIATH_EYE_PAGE.get(), ModItems.MORVESSA_CHAINS_PAGE.get(), ModItems.SYLMORROW_MAIDEN_PAGE.get(), ModItems.AURAEL_TEARS_PAGE.get(), ModItems.KAWTHRUUN_FLOCK_PAGE.get(), ModItems.EARTH_COLOSSUS_PAGE.get(),
                 ModItems.VOLT_CHAIN_PAGE.get(), ModItems.THUNDER_JAVELIN_PAGE.get(), ModItems.STORM_EYE_PAGE.get(),
                 ModItems.GALE_BLADE_PAGE.get(), ModItems.WIND_HAWK_PAGE.get(), ModItems.SKY_VORTEX_PAGE.get(),
                 ModItems.VOID_SKULL_PAGE.get(), ModItems.GRAVITY_WRAITH_PAGE.get(), ModItems.SOUL_SINGULARITY_PAGE.get(),

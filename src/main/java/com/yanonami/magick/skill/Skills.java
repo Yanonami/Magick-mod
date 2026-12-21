@@ -215,7 +215,7 @@ public final class Skills
     public static boolean canCastGrade(Player p, Spell spell)
     {
         SpellElement e = elementOf(spell);
-        return e == null || spell.grade() <= maxGrade(view(p), e);
+        return e == null || spell instanceof com.yanonami.magick.spell.ForbiddenSpell || spell.grade() <= maxGrade(view(p), e);
     }
 
     public static int bonusMana(Predicate<String> has)

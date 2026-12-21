@@ -115,6 +115,16 @@ public class MorePages
         write(crimsonLash(), new File(root, "page/crimson_lash_page.png"));
         write(bloodBind(), new File(root, "page/blood_bind_page.png"));
         write(scarletGarden(), new File(root, "page/scarlet_garden_page.png"));
+        write(vulkharHand(), new File(root, "page/vulkhar_hand_page.png"));
+        write(nhalgorMaw(), new File(root, "page/nhalgor_maw_page.png"));
+        write(gorrumakEye(), new File(root, "page/gorrumak_eye_page.png"));
+        write(zhaerakHunt(), new File(root, "page/zhaerak_hunt_page.png"));
+        write(hrimvaldAntlers(), new File(root, "page/hrimvald_antlers_page.png"));
+        write(oubliathEye(), new File(root, "page/oubliath_eye_page.png"));
+        write(morvessaChains(), new File(root, "page/morvessa_chains_page.png"));
+        write(sylmorrowMaiden(), new File(root, "page/sylmorrow_maiden_page.png"));
+        write(auraelTears(), new File(root, "page/aurael_tears_page.png"));
+        write(kawthruunFlock(), new File(root, "page/kawthruun_flock_page.png"));
     }
 
     // ---------- Fogo, terceira leva ----------
@@ -1156,6 +1166,256 @@ public class MorePages
     }
 
     // ---------- molduras ----------
+
+    /** Mão de Vulkhar (proibida): um braço com grilhão desce de uma fenda e crava as garras no chão em chamas. */
+    static BufferedImage vulkharHand()
+    {
+        BufferedImage big = canvas();
+        Graphics2D g = runeCircle(big);
+        inkLine(g, 22, 12, 42, 12, 1.4);                                                        // a fenda
+        inkLine(g, 24, 10, 40, 14, 0.7);
+        inkLine(g, 28.5, 12, 28.5, 28, 1.3);                                                    // braço
+        inkLine(g, 35.5, 12, 35.5, 28, 1.3);
+        inkShape(g, new java.awt.geom.Rectangle2D.Double(27, 18, 10, 3), 1.0);                  // grilhão
+        inkLine(g, 37, 19.5, 41, 24, 0.7);                                                      // corrente partida
+        inkLine(g, 41, 24, 40, 27, 0.7);
+        inkShape(g, new java.awt.geom.RoundRectangle2D.Double(25.5, 28, 13, 8, 3, 3), 1.2);     // palma
+        double[] xs = {24.5, 29, 35, 39.5};
+        for (int i = 0; i < 4; i++)
+        {
+            double dx = (i - 1.5) * 1.6;
+            inkLine(g, xs[i], 35, xs[i] + dx, 41, 1.1);                                         // dedos
+            inkLine(g, xs[i] + dx, 41, xs[i] + dx * 1.6, 44.5, 0.6);                            // garras
+        }
+        for (int i = 0; i < 6; i++)                                                              // labaredas no chão
+        {
+            double x = 15 + i * 6.8;
+            inkLine(g, x, 47, x + 1.5, 43 - (i % 2) * 2, 0.7);
+            inkLine(g, x + 1.5, 43 - (i % 2) * 2, x + 3, 47, 0.7);
+        }
+        inkLine(g, 13, 47.5, 51, 47.5, 1.1);
+        g.dispose();
+        return downsample(big);
+    }
+
+    /** Bocarra de Nhalgor (proibida): um redemoinho em espiral e a bocarra saindo dele, aberta para o alto. */
+    static BufferedImage nhalgorMaw()
+    {
+        BufferedImage big = canvas();
+        Graphics2D g = runeCircle(big);
+        java.awt.geom.Path2D spiral = new java.awt.geom.Path2D.Double();
+        for (int i = 0; i <= 80; i++)                                                              // redemoinho
+        {
+            double t = i / 80.0, a = t * Math.PI * 5, r = 13 * (1 - t) + 1;
+            double x = 32 + Math.cos(a) * r, y = 36 + Math.sin(a) * r * 0.45;
+            if (i == 0) spiral.moveTo(x, y); else spiral.lineTo(x, y);
+        }
+        inkShape(g, spiral, 0.9);
+        for (int side = 0; side < 2; side++)                                                      // as duas mandíbulas, abertas em V
+        {
+            double s = side == 0 ? -1 : 1;
+            java.awt.geom.Path2D jaw = new java.awt.geom.Path2D.Double();
+            jaw.moveTo(32 + s * 3, 33);
+            jaw.curveTo(32 + s * 10, 30, 32 + s * 17, 22, 32 + s * 19, 12);
+            jaw.curveTo(32 + s * 15, 15, 32 + s * 11, 22, 32 + s * 6, 29);
+            inkShape(g, jaw, 1.2);
+            for (int i = 0; i < 4; i++)                                                            // dentes para dentro
+            {
+                double t = 0.2 + i * 0.2, x = 32 + s * (6 + 12 * t), y = 29 - 15 * t;
+                inkLine(g, x, y, x - s * 3.5, y + 0.5, 0.8);
+            }
+        }
+        inkLine(g, 32 - 19, 12, 32 - 22, 7, 0.9);                                                 // isca
+        inkCircle(g, 32 - 23, 5.5, 1.6, 1.0);
+        g.dispose();
+        return downsample(big);
+    }
+
+    /** Olhar de Gorrumak (proibida): um olho de pedra enorme saindo do chão, pálpebras abertas, pupila de fenda. */
+    static BufferedImage gorrumakEye()
+    {
+        BufferedImage big = canvas();
+        Graphics2D g = runeCircle(big);
+        inkShape(g, new java.awt.geom.Ellipse2D.Double(18, 20, 28, 18), 1.4);                      // olho
+        inkCircle(g, 32, 29, 5.5, 1.2);                                                            // íris
+        inkLine(g, 32, 25, 32, 33, 1.6);                                                           // pupila
+        inkLine(g, 18, 29, 14, 27, 0.8);                                                           // cantos
+        inkLine(g, 46, 29, 50, 27, 0.8);
+        for (int i = 0; i < 5; i++)                                                                 // cílios de pedra
+            inkLine(g, 22 + i * 5, 21 - (i == 2 ? 1 : 0), 21 + i * 5.2, 17, 0.8);
+        inkRock(g, 18, 44, 3, 0.9, 7);
+        inkRock(g, 46, 44, 3, 0.9, 8);
+        inkLine(g, 14, 46.5, 50, 46.5, 1.1);
+        inkLine(g, 24, 41, 40, 41, 0.9);
+        g.dispose();
+        return downsample(big);
+    }
+
+    /** Caçada de Zhaerak (proibida): o cão da tempestade em pleno salto, com raios saindo das patas. */
+    static BufferedImage zhaerakHunt()
+    {
+        BufferedImage big = canvas();
+        Graphics2D g = runeCircle(big);
+        inkShape(g, new java.awt.geom.RoundRectangle2D.Double(20, 26, 20, 8, 4, 4), 1.3);         // corpo
+        inkShape(g, new java.awt.geom.RoundRectangle2D.Double(39, 21, 8, 7, 2, 2), 1.2);          // cabeça
+        inkLine(g, 47, 25, 51, 26, 1.0);                                                           // focinho
+        inkLine(g, 41, 21, 41, 17, 0.9);                                                           // orelhas
+        inkLine(g, 44, 21, 45, 17, 0.9);
+        inkLine(g, 37, 33, 44, 38, 1.0);                                                           // patas da frente esticadas
+        inkLine(g, 35, 33, 41, 40, 1.0);
+        inkLine(g, 23, 33, 16, 38, 1.0);                                                           // patas de trás
+        inkLine(g, 25, 33, 19, 40, 1.0);
+        inkLine(g, 20, 28, 14, 23, 1.0);                                                           // cauda
+        inkBolt(g, 0.8, 29, 26, 27, 21, 31, 20, 29, 15);                                           // raio nas costas
+        inkBolt(g, 0.7, 16, 42, 20, 45, 17, 47);
+        inkBolt(g, 0.7, 45, 41, 48, 44, 45, 46);
+        g.dispose();
+        return downsample(big);
+    }
+
+    /** Chifres de Hrimvald (proibida): o crânio de alce de frente, com os chifres, e chifres de gelo rompendo do chão. */
+    static BufferedImage hrimvaldAntlers()
+    {
+        BufferedImage big = canvas();
+        Graphics2D g = runeCircle(big);
+        inkShape(g, new java.awt.geom.RoundRectangle2D.Double(27, 22, 10, 9, 3, 3), 1.2);         // crânio de frente
+        inkShape(g, new java.awt.geom.Rectangle2D.Double(29.5, 30, 5, 7), 1.1);                     // focinho
+        inkCircle(g, 29.5, 26, 1.1, 0.9);                                                          // órbitas
+        inkCircle(g, 34.5, 26, 1.1, 0.9);
+        for (int side = 0; side < 2; side++)                                                       // chifres
+        {
+            double s = side == 0 ? -1 : 1;
+            inkLine(g, 32 + s * 4, 23, 32 + s * 10, 15, 1.1);
+            inkLine(g, 32 + s * 10, 15, 32 + s * 12, 9, 1.0);
+            inkLine(g, 32 + s * 7, 19, 32 + s * 6, 13, 0.9);
+            inkLine(g, 32 + s * 10, 15, 32 + s * 15, 14, 0.9);
+            inkLine(g, 32 + s * 11.5, 11, 32 + s * 9, 8, 0.8);
+        }
+        inkLine(g, 14, 45, 50, 45, 1.0);                                                           // chão
+        for (int i = 0; i < 4; i++)                                                                // chifres de gelo rompendo
+        {
+            double x = 17 + i * 10 + (i > 1 ? 2 : 0), top = 37 - (i % 2) * 3;
+            inkLine(g, x - 1.5, 45, x, top, 1.0);
+            inkLine(g, x + 1.5, 45, x, top, 1.0);
+            inkLine(g, x, top + 4, x + (i % 2 == 0 ? 3 : -3), top + 1, 0.8);
+        }
+        g.dispose();
+        return downsample(big);
+    }
+
+    /** Olho de Oubliath (proibida): um olho com anéis, e o olhar caindo em cone sobre o chão. */
+    static BufferedImage oubliathEye()
+    {
+        BufferedImage big = canvas();
+        Graphics2D g = runeCircle(big);
+        inkCircle(g, 32, 22, 5, 1.3);                                                              // olho
+        inkCircle(g, 32, 22, 1.8, 1.2);
+        inkShape(g, new java.awt.geom.Ellipse2D.Double(21, 19, 22, 6), 0.8);                       // anéis
+        inkShape(g, new java.awt.geom.Ellipse2D.Double(26, 12, 12, 20), 0.7);
+        inkLine(g, 29, 27, 20, 46, 0.9);                                                           // cone
+        inkLine(g, 35, 27, 44, 46, 0.9);
+        inkLine(g, 20, 46, 44, 46, 1.1);                                                           // chão
+        for (int i = 0; i < 3; i++)                                                                // corpos subindo
+            inkLine(g, 26 + i * 6, 42 - (i % 2) * 4, 26 + i * 6, 38 - (i % 2) * 4, 1.0);
+        g.dispose();
+        return downsample(big);
+    }
+
+    /** Cem Correntes de Morvessa (proibida): um poço com correntes saindo e um coração no centro. */
+    static BufferedImage morvessaChains()
+    {
+        BufferedImage big = canvas();
+        Graphics2D g = runeCircle(big);
+        inkShape(g, new java.awt.geom.Ellipse2D.Double(20, 38, 24, 7), 1.1);                       // poço
+        for (int c = 0; c < 4; c++)                                                                // correntes em arco
+        {
+            double sx = 24 + c * 5.5, ex = 14 + c * 12, ey = 18 + (c % 2) * 4;
+            for (int k = 0; k < 5; k++)
+            {
+                double t = k / 5.0, x = sx + (ex - sx) * t, y = 40 + (ey - 40) * t - Math.sin(t * Math.PI) * 3;
+                inkShape(g, new java.awt.geom.Ellipse2D.Double(x - 1.3, y - 1.8, 2.6, 3.6), 0.7);
+            }
+        }
+        java.awt.geom.Path2D heart = new java.awt.geom.Path2D.Double();                             // coração
+        heart.moveTo(32, 35);
+        heart.curveTo(26, 30, 28, 25, 32, 28);
+        heart.curveTo(36, 25, 38, 30, 32, 35);
+        inkShape(g, heart, 1.1);
+        g.dispose();
+        return downsample(big);
+    }
+
+    /** Dama de Sylmorrow (proibida): a dama de madeira com rosto entalhado e as portas de espinhos abertas. */
+    static BufferedImage sylmorrowMaiden()
+    {
+        BufferedImage big = canvas();
+        Graphics2D g = runeCircle(big);
+        java.awt.geom.Path2D body = new java.awt.geom.Path2D.Double();                              // corpo com a cabeça arredondada
+        body.moveTo(27, 47);
+        body.lineTo(27, 24);
+        body.curveTo(27, 13, 37, 13, 37, 24);
+        body.lineTo(37, 47);
+        body.closePath();
+        inkShape(g, body, 1.2);
+        inkCircle(g, 30, 20, 0.8, 0.8);                                                            // rosto
+        inkCircle(g, 34, 20, 0.8, 0.8);
+        inkLine(g, 31, 23, 33, 23, 0.7);
+        inkLine(g, 26, 26, 38, 26, 1.0);                                                           // gola
+        for (int side = 0; side < 2; side++)                                                       // portas abertas com espinhos
+        {
+            double s = side == 0 ? -1 : 1, hx = 32 + s * 5, ox = 32 + s * 14;
+            inkLine(g, hx, 28, ox, 25, 1.0);
+            inkLine(g, hx, 47, ox, 46, 1.0);
+            inkLine(g, ox, 25, ox, 46, 1.0);
+            for (int k = 0; k < 4; k++)
+            {
+                double y = 30 + k * 4.5, x = hx + (ox - hx) * 0.6;
+                inkLine(g, x, y, x - s * 3, y + 0.5, 0.7);
+            }
+        }
+        for (int k = 0; k < 3; k++)                                                                // espinhos do fundo
+            inkLine(g, 32, 30 + k * 5, 32, 32 + k * 5, 0.7);
+        g.dispose();
+        return downsample(big);
+    }
+
+    /** Lágrimas de Aurael (proibida): a máscara chorosa com asas, lágrimas caindo e a auréola rachada. */
+    static BufferedImage auraelTears()
+    {
+        BufferedImage big = canvas();
+        Graphics2D g = runeCircle(big);
+        inkShape(g, new java.awt.geom.Ellipse2D.Double(22, 9, 20, 5), 0.9);                       // auréola
+        inkShape(g, new java.awt.geom.RoundRectangle2D.Double(26, 15, 12, 14, 5, 5), 1.2);        // máscara
+        inkLine(g, 28, 21, 31, 21, 0.9);                                                           // olhos
+        inkLine(g, 33, 21, 36, 21, 0.9);
+        inkLine(g, 26, 18, 14, 14, 1.0);                                                           // asas
+        inkLine(g, 14, 14, 18, 26, 0.9);
+        inkLine(g, 38, 18, 50, 14, 1.0);
+        inkLine(g, 50, 14, 46, 26, 0.9);
+        inkLine(g, 29.5, 23, 27, 45, 0.9);                                                         // lágrimas
+        inkLine(g, 34.5, 23, 37, 45, 0.9);
+        inkCircle(g, 27, 46, 1.4, 0.8);
+        inkCircle(g, 37, 46, 1.4, 0.8);
+        g.dispose();
+        return downsample(big);
+    }
+
+    /** Revoada de Kaw'thruun (proibida): corvos girando em espiral em volta de um olho. */
+    static BufferedImage kawthruunFlock()
+    {
+        BufferedImage big = canvas();
+        Graphics2D g = runeCircle(big);
+        inkShape(g, new java.awt.geom.Ellipse2D.Double(27, 29, 10, 6), 1.0);                       // olho
+        inkCircle(g, 32, 32, 1.6, 1.1);
+        for (int i = 0; i < 7; i++)                                                                // corvos (V) em espiral
+        {
+            double a = i * 0.9, r = 8 + i * 1.6, x = 32 + Math.cos(a) * r, y = 32 + Math.sin(a) * r * 0.8;
+            inkLine(g, x - 2.5, y - 1.5, x, y, 0.9);
+            inkLine(g, x, y, x + 2.5, y - 1.5, 0.9);
+        }
+        g.dispose();
+        return downsample(big);
+    }
 
     static Graphics2D runeCircle(BufferedImage big)
     {

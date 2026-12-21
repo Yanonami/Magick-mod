@@ -69,7 +69,8 @@ public final class SkillEvents
             SpellElement element = spellElement(source, player);
             if (element != null)
                 event.setAmount((float) (event.getAmount() * Skills.damageMult(player, element)
-                        * com.yanonami.magick.armor.ArmorBonuses.spellMult(player, element)));
+                        * com.yanonami.magick.armor.ArmorBonuses.spellMult(player, element)
+                        * com.yanonami.magick.arcana.ArcanaData.spellMult(player, element)));
         }
         else if (attacker instanceof PatronEntity patron && patron.isBonded() && patron.ownerId() != null)
             mark(victim, HIT_PATRON, patron.ownerId(), now);
@@ -108,30 +109,32 @@ public final class SkillEvents
             return null;
         }
         if (direct instanceof FireboltEntity || direct instanceof MeltingCandleEntity || direct instanceof SearingSlashEntity
-                || direct instanceof EmberTigerEntity || direct instanceof PhoenixEntity)
+                || direct instanceof EmberTigerEntity || direct instanceof PhoenixEntity || direct instanceof com.yanonami.magick.entity.VulkharHandEntity)
             return SpellElement.FIRE;
         if (direct instanceof WaterBoltEntity || direct instanceof WaterBubbleEntity || direct instanceof TideSpearEntity
-                || direct instanceof TideSerpentEntity)
+                || direct instanceof TideSerpentEntity || direct instanceof com.yanonami.magick.entity.NhalgorMawEntity)
             return SpellElement.WATER;
         if (direct instanceof BoulderEntity || direct instanceof StoneSpikeEntity || direct instanceof AvalancheEntity
-                || direct instanceof SeismicRiftEntity || direct instanceof TitanFistEntity || direct instanceof EarthColossusEntity)
+                || direct instanceof SeismicRiftEntity || direct instanceof TitanFistEntity || direct instanceof EarthColossusEntity
+                || direct instanceof com.yanonami.magick.entity.GorrumakEyeEntity)
             return SpellElement.EARTH;
         if (direct instanceof IceSpikeEntity || direct instanceof GlacialClawEntity || direct instanceof FrostTreeEntity
-                || direct instanceof WinterDragonEntity)
+                || direct instanceof WinterDragonEntity || direct instanceof com.yanonami.magick.entity.HrimvaldAntlersEntity)
             return SpellElement.ICE;
-        if (direct instanceof LightningCrescentEntity || direct instanceof VoltChainEntity || direct instanceof ThunderJavelinEntity || direct instanceof StormEyeEntity)
+        if (direct instanceof LightningCrescentEntity || direct instanceof VoltChainEntity || direct instanceof ThunderJavelinEntity || direct instanceof StormEyeEntity
+                || direct instanceof com.yanonami.magick.entity.ZhaerakHoundEntity)
             return SpellElement.LIGHTNING;
         if (direct instanceof LightBladeEntity || direct instanceof LightChainsEntity || direct instanceof RadiantFeatherEntity
-                || direct instanceof JudgmentBladeEntity || direct instanceof RisingSunEntity)
+                || direct instanceof JudgmentBladeEntity || direct instanceof RisingSunEntity || direct instanceof com.yanonami.magick.entity.AuraelTearsEntity)
             return SpellElement.LIGHT;
-        if (direct instanceof WindWingsEntity || direct instanceof GaleBladeEntity || direct instanceof WindHawkEntity || direct instanceof SkyVortexEntity)
+        if (direct instanceof WindWingsEntity || direct instanceof GaleBladeEntity || direct instanceof WindHawkEntity || direct instanceof SkyVortexEntity || direct instanceof com.yanonami.magick.entity.KawthruunFlockEntity)
             return SpellElement.AIR;
-        if (direct instanceof VoidSkullEntity || direct instanceof GravityWraithEntity || direct instanceof SoulSingularityEntity)
+        if (direct instanceof VoidSkullEntity || direct instanceof GravityWraithEntity || direct instanceof SoulSingularityEntity || direct instanceof com.yanonami.magick.entity.OubliathEyeEntity)
             return SpellElement.GRAVITY;
-        if (direct instanceof DecayBoltEntity || direct instanceof CrimsonLashEntity || direct instanceof BloodBindEntity || direct instanceof ScarletGardenEntity)
+        if (direct instanceof DecayBoltEntity || direct instanceof CrimsonLashEntity || direct instanceof BloodBindEntity || direct instanceof ScarletGardenEntity || direct instanceof com.yanonami.magick.entity.MorvessaChainsEntity)
             return SpellElement.DEATH;
         if (direct instanceof FloraSeedEntity || direct instanceof FloraTreeEntity || direct instanceof ThornWhipEntity
-                || direct instanceof VerdantStoneEntity || direct instanceof VerdantWyrmEntity)
+                || direct instanceof VerdantStoneEntity || direct instanceof VerdantWyrmEntity || direct instanceof com.yanonami.magick.entity.SylmorrowMaidenEntity)
             return SpellElement.NATURE;
         return null;
     }

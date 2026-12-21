@@ -127,6 +127,18 @@ public final class ModItems
     // ---------- Terra (terceira leva) ----------
 
     public static final RegistryObject<Item> SEISMIC_RIFT_PAGE = page("seismic_rift_page", new com.yanonami.magick.spell.SeismicRiftSpell(), SpellElement.EARTH);
+    /** Páginas proibidas: só saem do acordo com o demônio da Arcana (sem receita). */
+    public static final RegistryObject<Item> VULKHAR_HAND_PAGE = page("vulkhar_hand_page", new com.yanonami.magick.spell.VulkharHandSpell(), SpellElement.FIRE);
+    public static final RegistryObject<Item> NHALGOR_MAW_PAGE = page("nhalgor_maw_page", new com.yanonami.magick.spell.NhalgorMawSpell(), SpellElement.WATER);
+    public static final RegistryObject<Item> GORRUMAK_EYE_PAGE = page("gorrumak_eye_page", new com.yanonami.magick.spell.GorrumakEyeSpell(), SpellElement.EARTH);
+    public static final RegistryObject<Item> ZHAERAK_HUNT_PAGE = page("zhaerak_hunt_page", new com.yanonami.magick.spell.ZhaerakHuntSpell(), SpellElement.LIGHTNING);
+    public static final RegistryObject<Item> HRIMVALD_ANTLERS_PAGE = page("hrimvald_antlers_page", new com.yanonami.magick.spell.HrimvaldAntlersSpell(), SpellElement.ICE);
+    public static final RegistryObject<Item> OUBLIATH_EYE_PAGE = page("oubliath_eye_page", new com.yanonami.magick.spell.OubliathEyeSpell(), SpellElement.GRAVITY);
+    public static final RegistryObject<Item> MORVESSA_CHAINS_PAGE = page("morvessa_chains_page", new com.yanonami.magick.spell.MorvessaChainsSpell(), SpellElement.DEATH);
+    public static final RegistryObject<Item> SYLMORROW_MAIDEN_PAGE = page("sylmorrow_maiden_page", new com.yanonami.magick.spell.SylmorrowMaidenSpell(), SpellElement.NATURE);
+    public static final RegistryObject<Item> AURAEL_TEARS_PAGE = page("aurael_tears_page", new com.yanonami.magick.spell.AuraelTearsSpell(), SpellElement.LIGHT);
+    public static final RegistryObject<Item> KAWTHRUUN_FLOCK_PAGE = page("kawthruun_flock_page", new com.yanonami.magick.spell.KawthruunFlockSpell(), SpellElement.AIR);
+
     public static final RegistryObject<Item> TITAN_FIST_PAGE = page("titan_fist_page", new com.yanonami.magick.spell.TitanFistSpell(), SpellElement.EARTH);
     public static final RegistryObject<Item> EARTH_COLOSSUS_PAGE = page("earth_colossus_page", new com.yanonami.magick.spell.EarthColossusSpell(), SpellElement.EARTH);
 
@@ -279,6 +291,9 @@ public final class ModItems
 
     public static final RegistryObject<Item> SOUL_BRAZIER = ITEMS.register("soul_brazier",
             () -> new BlockItem(ModBlocks.SOUL_BRAZIER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> ARCANE_MIRROR = ITEMS.register("arcane_mirror",
+            () -> new BlockItem(ModBlocks.ARCANE_MIRROR.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> BLOODSTONE = ITEMS.register("bloodstone",
             () -> new BlockItem(ModBlocks.BLOODSTONE.get(), new Item.Properties()));

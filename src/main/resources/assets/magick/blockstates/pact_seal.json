@@ -1,0 +1,11 @@
+{ "variants": {
+  "part=0": { "model": "magick:block/pact_seal_0" },
+  "part=1": { "model": "magick:block/pact_seal_1" },
+  "part=2": { "model": "magick:block/pact_seal_2" },
+  "part=3": { "model": "magick:block/pact_seal_3" },
+  "part=4": { "model": "magick:block/pact_seal_4" },
+  "part=5": { "model": "magick:block/pact_seal_5" },
+  "part=6": { "model": "magick:block/pact_seal_6" },
+  "part=7": { "model": "magick:block/pact_seal_7" },
+  "part=8": { "model": "magick:block/pact_seal_8" }
+} }

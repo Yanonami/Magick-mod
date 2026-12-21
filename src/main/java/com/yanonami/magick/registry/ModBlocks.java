@@ -84,6 +84,15 @@ public final class ModBlocks
                     .lightLevel(state -> state.getValue(com.yanonami.magick.block.SoulBrazierBlock.LIT) ? 12 : 0)
                     .noOcclusion()));
 
+    /** Espelho Arcano (passagem para o mundo interior) e o selo do portão de lá. */
+    public static final RegistryObject<Block> ARCANE_MIRROR = BLOCKS.register("arcane_mirror",
+            () -> new com.yanonami.magick.block.ArcaneMirrorBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).strength(2f, 6f).sound(SoundType.AMETHYST).lightLevel(state -> 4).noOcclusion()));
+
+    public static final RegistryObject<Block> PACT_SEAL = BLOCKS.register("pact_seal",
+            () -> new com.yanonami.magick.block.PactSealBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_RED).strength(-1f, 3600000f).noLootTable().lightLevel(state -> 7).noOcclusion()));
+
     public static final RegistryObject<Block> BLOODSTONE = BLOCKS.register("bloodstone",
             () -> new Block(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.CRIMSON_NYLIUM)

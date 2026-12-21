@@ -8,7 +8,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork
 {
-    private static final String PROTOCOL = "8";
+    private static final String PROTOCOL = "9";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Magick.MODID, "main"),
@@ -86,5 +86,13 @@ public final class ModNetwork
                 .decoder(AirJumpPacket::new)
                 .consumerMainThread(AirJumpPacket::handle)
                 .add();
+        CHANNEL.messageBuilder(ArcanaSyncPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(ArcanaSyncPacket::encode).decoder(ArcanaSyncPacket::new).consumerMainThread(ArcanaSyncPacket::handle).add();
+        CHANNEL.messageBuilder(MirrorFxPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(MirrorFxPacket::encode).decoder(MirrorFxPacket::new).consumerMainThread(MirrorFxPacket::handle).add();
+        CHANNEL.messageBuilder(OpenPactPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(OpenPactPacket::encode).decoder(OpenPactPacket::new).consumerMainThread(OpenPactPacket::handle).add();
+        CHANNEL.messageBuilder(PactPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(PactPacket::encode).decoder(PactPacket::new).consumerMainThread(PactPacket::handle).add();
     }
 }
