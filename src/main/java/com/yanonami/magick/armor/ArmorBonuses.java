@@ -197,6 +197,14 @@ public final class ArmorBonuses
         }
     }
 
+    /** Máscara do Vazio: os monstros só notam quem a usa bem de perto. */
+    @SubscribeEvent
+    public static void onVisibility(net.minecraftforge.event.entity.living.LivingEvent.LivingVisibilityEvent event)
+    {
+        if (event.getEntity().getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof RelicItem item && item.relic == Relic.VOID_MASK)
+            event.modifyVisibility(0.35);
+    }
+
     @SubscribeEvent
     public static void onFall(LivingFallEvent event)
     {

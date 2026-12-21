@@ -3,6 +3,7 @@ package com.yanonami.magick.client.armor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.yanonami.magick.Magick;
 import com.yanonami.magick.armor.MagickArmorItem;
+import com.yanonami.magick.armor.RelicItem;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -30,9 +31,20 @@ public class ArmorGlowLayer<T extends LivingEntity, M extends HumanoidModel<T>> 
     {
         for (EquipmentSlot slot : SLOTS)
         {
-            if (!(entity.getItemBySlot(slot).getItem() instanceof MagickArmorItem armor))
+            ArmorModel model;
+            String texture;
+            if (entity.getItemBySlot(slot).getItem() instanceof MagickArmorItem armor)
+            {
+                model = ArmorModels.model(armor.set(), armor.getType(), entity);
+                texture = armor.set().glowTexture(armor.getType());
+            }
+            else if (entity.getItemBySlot(slot).getItem() instanceof RelicItem item)
+            {
+                model = ArmorModels.model(item.relic, entity);
+                texture = "textures/entity/armor_" + item.relic.id + "_glow.png";
+            }
+            else
                 continue;
-            ArmorModel model = ArmorModels.model(armor.set(), armor.getType(), entity);
             if (model == null)
                 continue;
             getParentModel().copyPropertiesTo((HumanoidModel) model);
@@ -58,7 +70,7 @@ public class ArmorGlowLayer<T extends LivingEntity, M extends HumanoidModel<T>> 
                     model.leftLeg.visible = true;
                 }
             }
-            ResourceLocation glow = ResourceLocation.fromNamespaceAndPath(Magick.MODID, armor.set().glowTexture(armor.getType()));
+            ResourceLocation glow = ResourceLocation.fromNamespaceAndPath(Magick.MODID, texture);
             model.renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(glow)), 0xF000F0, OverlayTexture.NO_OVERLAY, 1f, 1f, 1f, 1f);
         }
     }

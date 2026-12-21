@@ -108,6 +108,10 @@ public final class SkillEvents
             }
             return null;
         }
+        if (direct instanceof com.yanonami.magick.weapon.WeaponStrikeEntity strike)
+            return strike.weapon().element;
+        if (direct instanceof com.yanonami.magick.entity.ConjurationEntity conjuration)
+            return conjuration.kind().element;
         if (direct instanceof FireboltEntity || direct instanceof MeltingCandleEntity || direct instanceof SearingSlashEntity
                 || direct instanceof EmberTigerEntity || direct instanceof PhoenixEntity || direct instanceof com.yanonami.magick.entity.VulkharHandEntity)
             return SpellElement.FIRE;

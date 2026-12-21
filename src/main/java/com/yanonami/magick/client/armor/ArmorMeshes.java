@@ -1,6 +1,7 @@
 package com.yanonami.magick.client.armor;
 
 import com.yanonami.magick.armor.ArmorSet;
+import com.yanonami.magick.armor.Relic;
 import com.yanonami.magick.client.mesh.*;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
@@ -14,6 +15,16 @@ final class ArmorMeshes
     record Entry(Supplier<LayerDefinition> create, BiFunction<ModelPart, String, ModelPart> get) {}
 
     private ArmorMeshes() {}
+
+    static Entry of(Relic relic)
+    {
+        return switch (relic)
+        {
+            case VOID_MASK -> new Entry(ArmorVoidMaskMesh::create, ArmorVoidMaskMesh::get);
+            case CRIMSON_VESTIGE -> new Entry(ArmorCrimsonVestigeMesh::create, ArmorCrimsonVestigeMesh::get);
+            case CRYSTAL_WINGS -> new Entry(ArmorCrystalWingsMesh::create, ArmorCrystalWingsMesh::get);
+        };
+    }
 
     static Entry of(ArmorSet set, String part)
     {

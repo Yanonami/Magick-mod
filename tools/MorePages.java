@@ -125,6 +125,12 @@ public class MorePages
         write(sylmorrowMaiden(), new File(root, "page/sylmorrow_maiden_page.png"));
         write(auraelTears(), new File(root, "page/aurael_tears_page.png"));
         write(kawthruunFlock(), new File(root, "page/kawthruun_flock_page.png"));
+        write(throne(), new File(root, "page/throne_page.png"));
+        write(deck(), new File(root, "page/deck_page.png"));
+        write(soulBeast(), new File(root, "page/soul_beast_page.png"));
+        write(geode(), new File(root, "page/geode_page.png"));
+        write(dragonRoar(), new File(root, "page/dragon_roar_page.png"));
+        write(inkEmbrace(), new File(root, "page/ink_embrace_page.png"));
     }
 
     // ---------- Fogo, terceira leva ----------
@@ -1413,6 +1419,103 @@ public class MorePages
             inkLine(g, x - 2.5, y - 1.5, x, y, 0.9);
             inkLine(g, x, y, x + 2.5, y - 1.5, 0.9);
         }
+        g.dispose();
+        return downsample(big);
+    }
+
+    /** Trono: olho no centro de três anéis cruzados, com quatro asas. */
+    static BufferedImage throne()
+    {
+        BufferedImage big = canvas();
+        Graphics2D g = sunCircle(big);
+        for (int i = 0; i < 3; i++)
+            inkShape(g, AffineTransform.getRotateInstance(i * Math.PI / 3, 32, 32).createTransformedShape(new Ellipse2D.Double(17, 26, 30, 12)), 0.9);
+        inkShape(g, new Ellipse2D.Double(26, 28.5, 12, 7), 1.2);
+        inkCircle(g, 32, 32, 2, 1.4);
+        g.dispose();
+        return downsample(big);
+    }
+
+    /** Baralho: leque de cinco cartas, a do meio com uma chama. */
+    static BufferedImage deck()
+    {
+        BufferedImage big = canvas();
+        Graphics2D g = swirlCircle(big);
+        for (int i = -2; i <= 2; i++)
+            inkShape(g, AffineTransform.getRotateInstance(i * 0.38, 32, 48).createTransformedShape(new RoundRectangle2D.Double(27.5, 19, 9, 14, 2, 2)), 1.0);
+        inkLine(g, 32, 22, 30, 27, 0.9);
+        inkLine(g, 32, 22, 34, 27, 0.9);
+        inkLine(g, 30, 27, 34, 27, 0.9);
+        g.dispose();
+        return downsample(big);
+    }
+
+    /** Fera de Almas: cabeça de perfil com a boca aberta, chifre e juba de fogo-fátuo. */
+    static BufferedImage soulBeast()
+    {
+        BufferedImage big = canvas();
+        Graphics2D g = bloodFrame(big);
+        double[][] lines = {{16, 29, 28, 22}, {28, 22, 40, 23}, {16, 29, 18, 32}, {18, 32, 31, 33}, {31, 33, 19, 41}, {19, 41, 22, 44}, {22, 44, 36, 40}, {33, 22, 42, 14}, {42, 14, 38, 23}};
+        for (double[] l : lines)
+            inkLine(g, l[0], l[1], l[2], l[3], 1.2);
+        for (int i = 0; i < 4; i++)
+            inkTendril(g, 39, 25 + i * 4, 45, 22 + i * 5, 49, 27 + i * 5, 1.2);
+        inkCircle(g, 30, 27, 1.2, 1.1);
+        for (int i = 0; i < 3; i++)
+            inkLine(g, 20 + i * 4, 32.5, 21 + i * 4, 35, 0.9);
+        g.dispose();
+        return downsample(big);
+    }
+
+    /** Geodo: cristais abrindo em leque sobre a pedra. */
+    static BufferedImage geode()
+    {
+        BufferedImage big = canvas();
+        Graphics2D g = stoneFrame(big);
+        for (int i = -3; i <= 3; i++)
+        {
+            double a = i * 0.36, len = 25 - Math.abs(i) * 3.5;
+            inkCrystal(g, 32 + i * 1.5, 45, 32 + Math.sin(a) * len, 45 - Math.cos(a) * len, 3, 1.0);
+        }
+        inkLine(g, 14, 46.5, 50, 46.5, 1.1);
+        g.dispose();
+        return downsample(big);
+    }
+
+    /** Rugido do Dragão: cabeça de perfil com chifres, e o rugido em ondas. */
+    static BufferedImage dragonRoar()
+    {
+        BufferedImage big = canvas();
+        Graphics2D g = runeCircle(big);
+        double[][] lines = {{26, 30, 29, 27}, {29, 27, 40, 22}, {40, 22, 46, 26}, {26, 30, 38, 32}, {38, 32, 28, 40}, {28, 40, 31, 42}, {31, 42, 42, 39}, {42, 39, 46, 47},
+                {39, 22, 47, 15}, {47, 15, 43, 23}, {36, 23, 41, 14}, {46, 26, 50, 36}};
+        for (double[] l : lines)
+            inkLine(g, l[0], l[1], l[2], l[3], 1.2);
+        inkCircle(g, 38, 27, 1, 1.0);
+        for (int i = 0; i < 3; i++)
+            inkLine(g, 29 + i * 3, 31, 30 + i * 3, 33.5, 0.8);
+        for (int i = 0; i < 3; i++)
+        {
+            double r = 4 + i * 4;
+            for (int k = -3; k < 3; k++)
+                inkLine(g, 25 - Math.cos(k * 0.22) * r, 36 + Math.sin(k * 0.22) * r, 25 - Math.cos((k + 1) * 0.22) * r, 36 + Math.sin((k + 1) * 0.22) * r, 1.0);
+        }
+        g.dispose();
+        return downsample(big);
+    }
+
+    /** Abraço de Tinta: tentáculos em volta de uma poça. */
+    static BufferedImage inkEmbrace()
+    {
+        BufferedImage big = canvas();
+        Graphics2D g = waveCircle(big);
+        inkShape(g, new Ellipse2D.Double(17, 42, 30, 7), 1.0);
+        for (int s : new int[] {-1, 1})
+        {
+            inkTendril(g, 32 + s * 11, 45, 32 + s * 17, 28, 32 + s * 6, 22, 2.4);
+            inkTendril(g, 32 + s * 5, 44, 32 + s * 9, 32, 32 + s * 2, 30, 1.9);
+        }
+        inkTendril(g, 32, 43, 28, 26, 34, 14, 2.6);
         g.dispose();
         return downsample(big);
     }

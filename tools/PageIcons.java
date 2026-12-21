@@ -703,6 +703,26 @@ public class PageIcons
                 "XXXXXXXXXX",
                 ".........."});
 
+        icons.put("throne_page", new String[]{
+                "...XXXX...", ".XX.XX.XX.", ".X.XXXX.X.", "X.X....X.X", "XX..XX..XX", "X..XXXX..X",
+                "X..XXXX..X", "XX..XX..XX", "X.X....X.X", ".X.XXXX.X.", ".XX.XX.XX.", "...XXXX..."});
+        icons.put("deck_page", new String[]{
+                "...XXXXX..", ".XXX...X..", ".X.X.X.XXX", ".X.XXXXX.X", ".X.X.X.X.X", ".X.X...X.X",
+                ".X.XXXXX.X", ".X..X.X..X", ".XXXX.XXXX", "....X.X...", ".....X....", ".........."});
+        icons.put("soul_beast_page", new String[]{
+                "........X.", ".......XX.", "...XXXXX.X", ".XXX.XX.X.", "XXXXXXXX.X", "X.X.X.XXX.",
+                "......XX.X", "X.X.XXXXX.", "XXXXXXX..X", ".XXXX..X..", "........X.", ".........."});
+        icons.put("geode_page", new String[]{
+                "....XX....", "....XX....", "X..X.XX..X", "XX.X.XX.XX", ".X.X.XX.X.", ".XXX.XXXX.",
+                "..XX.XXX..", "X.XX.XXX.X", "XXXX.XXXXX", ".XXXXXXXX.", "XXXXXXXXXX", ".........."});
+
+        icons.put("dragon_roar_page", new String[]{
+                "......X.X.", ".......XXX", "...XXXXXX.", ".XXXX.XXXX", "XXXXXXXXXX", ".X.X.XXXXX",
+                ".....XXXXX", "X..X.XXX.X", ".XXXXXX..X", "X.......XX", ".X.X...XX.", "X.X......."});
+        icons.put("ink_embrace_page", new String[]{
+                "....XXX...", "...XX.X...", "...XX.....", ".XX.XX.XX.", "X.X.XX.X.X", "X...XX...X",
+                "XX.XXX..XX", ".X.XXXX.X.", ".XXXXXXXX.", "..XXXXXX..", "XXXXXXXXXX", ".XXXXXXXX."});
+
         File dir = new File(args[0], "item");
         for (Map.Entry<String, String[]> e : icons.entrySet())
         {

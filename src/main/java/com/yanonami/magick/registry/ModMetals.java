@@ -3,6 +3,8 @@ package com.yanonami.magick.registry;
 import com.yanonami.magick.armor.ArmorSet;
 import com.yanonami.magick.armor.MagickArmorItem;
 import com.yanonami.magick.armor.Metal;
+import com.yanonami.magick.armor.Relic;
+import com.yanonami.magick.armor.RelicItem;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
@@ -25,6 +27,7 @@ public final class ModMetals
     public static final Map<Metal, RegistryObject<Item>> RAWS = new EnumMap<>(Metal.class);
     public static final Map<Metal, RegistryObject<Item>> INGOTS = new EnumMap<>(Metal.class);
     public static final Map<ArmorSet, Map<ArmorItem.Type, RegistryObject<Item>>> ARMOR = new EnumMap<>(ArmorSet.class);
+    public static final Map<Relic, RegistryObject<Item>> RELICS = new EnumMap<>(Relic.class);
 
     static
     {
@@ -43,6 +46,8 @@ public final class ModMetals
                 pieces.put(type, ModItems.ITEMS.register(set.id + "_" + type.getName(), () -> new MagickArmorItem(set, type)));
             ARMOR.put(set, pieces);
         }
+        for (Relic relic : Relic.values())
+            RELICS.put(relic, ModItems.ITEMS.register(relic.id, () -> new RelicItem(relic)));
     }
 
     private static BlockBehaviour.Properties oreProperties(Metal m)

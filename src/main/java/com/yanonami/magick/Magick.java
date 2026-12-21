@@ -62,6 +62,7 @@ public class Magick
 
         ModBlocks.register(modEventBus);
         ModMetals.init();
+        com.yanonami.magick.registry.ModWeapons.init();
         ModItems.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModMenus.register(modEventBus);

@@ -1,0 +1,27 @@
+{
+  "parent": "magick:metal_ingot",
+  "display": {
+    "icon": {"item": "magick:storm_stinger"},
+    "title": {"translate": "advancements.magick.arcane_weapon.title"},
+    "description": {"translate": "advancements.magick.arcane_weapon.description"},
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "star_shatterer": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:star_shatterer"]}]}},
+    "tide_crescent": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:tide_crescent"]}]}},
+    "twin_fangs": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:twin_fangs"]}]}},
+    "storm_stinger": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:storm_stinger"]}]}},
+    "frozen_brambles": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:frozen_brambles"]}]}},
+    "rift_prism": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:rift_prism"]}]}},
+    "halo_lance": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:halo_lance"]}]}},
+    "umbra_rose": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:umbra_rose"]}]}},
+    "prism_axe": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:prism_axe"]}]}},
+    "wind_harp": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:wind_harp"]}]}},
+    "azure_bow": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:azure_bow"]}]}},
+    "spine_lash": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:spine_lash"]}]}}
+  },
+  "requirements": [["star_shatterer", "tide_crescent", "twin_fangs", "storm_stinger", "frozen_brambles", "rift_prism", "halo_lance", "umbra_rose", "prism_axe", "wind_harp", "azure_bow", "spine_lash"]]
+}

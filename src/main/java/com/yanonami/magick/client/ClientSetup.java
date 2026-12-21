@@ -281,7 +281,9 @@ public final class ClientSetup
                 ModItems.VOLT_CHAIN_PAGE.get(), ModItems.THUNDER_JAVELIN_PAGE.get(), ModItems.STORM_EYE_PAGE.get(),
                 ModItems.GALE_BLADE_PAGE.get(), ModItems.WIND_HAWK_PAGE.get(), ModItems.SKY_VORTEX_PAGE.get(),
                 ModItems.VOID_SKULL_PAGE.get(), ModItems.GRAVITY_WRAITH_PAGE.get(), ModItems.SOUL_SINGULARITY_PAGE.get(),
-                ModItems.CRIMSON_LASH_PAGE.get(), ModItems.BLOOD_BIND_PAGE.get(), ModItems.SCARLET_GARDEN_PAGE.get());
+                ModItems.CRIMSON_LASH_PAGE.get(), ModItems.BLOOD_BIND_PAGE.get(), ModItems.SCARLET_GARDEN_PAGE.get(),
+                ModItems.THRONE_PAGE.get(), ModItems.DECK_PAGE.get(), ModItems.SOUL_BEAST_PAGE.get(), ModItems.GEODE_PAGE.get(),
+                ModItems.DRAGON_ROAR_PAGE.get(), ModItems.INK_EMBRACE_PAGE.get());
     }
 
     /** Partículas das magias: faíscas, ondas de choque e a partícula de cada elemento (mesma classe, comportamentos diferentes). */

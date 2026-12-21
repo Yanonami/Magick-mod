@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SIS",
+    "IXI",
+    " E "
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:echo_shard"
+    },
+    "I": {
+      "item": "magick:gravium_ingot"
+    },
+    "X": {
+      "item": "minecraft:wither_skeleton_skull"
+    },
+    "E": {
+      "item": "magick:void_core"
+    }
+  },
+  "result": {
+    "item": "magick:void_mask"
+  }
+}

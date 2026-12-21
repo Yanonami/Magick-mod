@@ -572,6 +572,16 @@ public final class ModEntities
             () -> EntityType.Builder.<com.yanonami.magick.entity.ScarletGardenEntity>of(com.yanonami.magick.entity.ScarletGardenEntity::new, MobCategory.MISC)
                     .sized(1.5f, 1.5f).clientTrackingRange(12).updateInterval(20).build("scarlet_garden"));
 
+    /** O poder de qualquer arma arcana (a arma vem nos dados sincronizados). */
+    public static final RegistryObject<EntityType<com.yanonami.magick.weapon.WeaponStrikeEntity>> WEAPON_STRIKE = ENTITIES.register("weapon_strike",
+            () -> EntityType.Builder.<com.yanonami.magick.weapon.WeaponStrikeEntity>of(com.yanonami.magick.weapon.WeaponStrikeEntity::new, MobCategory.MISC)
+                    .sized(0.8f, 0.8f).clientTrackingRange(10).updateInterval(1).build("weapon_strike"));
+
+    /** As conjurações (qual delas vem nos dados sincronizados). */
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.ConjurationEntity>> CONJURATION = ENTITIES.register("conjuration",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.ConjurationEntity>of(com.yanonami.magick.entity.ConjurationEntity::new, MobCategory.MISC)
+                    .sized(0.8f, 0.8f).fireImmune().clientTrackingRange(10).updateInterval(1).build("conjuration"));
+
     private ModEntities() {}
 
     public static void register(IEventBus modBus)

@@ -165,6 +165,19 @@ public final class ModItems
     public static final RegistryObject<Item> CRIMSON_LASH_PAGE = page("crimson_lash_page", new com.yanonami.magick.spell.CrimsonLashSpell(), SpellElement.DEATH);
     public static final RegistryObject<Item> BLOOD_BIND_PAGE = page("blood_bind_page", new com.yanonami.magick.spell.BloodBindSpell(), SpellElement.DEATH);
     public static final RegistryObject<Item> SCARLET_GARDEN_PAGE = page("scarlet_garden_page", new com.yanonami.magick.spell.ScarletGardenSpell(), SpellElement.DEATH);
+    // Conjurações
+    public static final RegistryObject<Item> THRONE_PAGE = page("throne_page", new com.yanonami.magick.spell.ConjurationSpell(
+            com.yanonami.magick.entity.ConjurationEntity.Kind.THRONE, 64, 480), SpellElement.LIGHT);
+    public static final RegistryObject<Item> DECK_PAGE = page("deck_page", new com.yanonami.magick.spell.ConjurationSpell(
+            com.yanonami.magick.entity.ConjurationEntity.Kind.CARDS, 44, 180), SpellElement.AIR);
+    public static final RegistryObject<Item> SOUL_BEAST_PAGE = page("soul_beast_page", new com.yanonami.magick.spell.ConjurationSpell(
+            com.yanonami.magick.entity.ConjurationEntity.Kind.SOUL_BEAST, 50, 220), SpellElement.DEATH);
+    public static final RegistryObject<Item> GEODE_PAGE = page("geode_page", new com.yanonami.magick.spell.ConjurationSpell(
+            com.yanonami.magick.entity.ConjurationEntity.Kind.GEODES, 52, 240), SpellElement.EARTH);
+    public static final RegistryObject<Item> DRAGON_ROAR_PAGE = page("dragon_roar_page", new com.yanonami.magick.spell.ConjurationSpell(
+            com.yanonami.magick.entity.ConjurationEntity.Kind.DRAGON, 60, 440), SpellElement.FIRE);
+    public static final RegistryObject<Item> INK_EMBRACE_PAGE = page("ink_embrace_page", new com.yanonami.magick.spell.ConjurationSpell(
+            com.yanonami.magick.entity.ConjurationEntity.Kind.INK, 54, 320), SpellElement.WATER);
 
     // ---------- Itens de elemento (um por elemento, pedido no ritual de toda magia dele) ----------
 
@@ -342,6 +355,8 @@ public final class ModItems
         items.sort(java.util.Comparator.comparingInt(ModItems::tabGroup)
                 .thenComparingInt(item -> item instanceof SpellPageItem page ? page.getElement().ordinal()
                         : item instanceof com.yanonami.magick.armor.MagickArmorItem armor ? armor.set().element.ordinal()
+                        : item instanceof com.yanonami.magick.armor.RelicItem relic ? relic.relic.element.ordinal()
+                        : item instanceof com.yanonami.magick.weapon.WeaponItem weapon ? weapon.weapon().element.ordinal()
                         : item instanceof EssenceItem essence ? essence.getElement().ordinal() : 0)
                 .thenComparingInt(item -> item instanceof EssenceItem ? 0 : 1)
                 .thenComparingInt(order::get));

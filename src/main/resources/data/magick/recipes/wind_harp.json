@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["EIE", "IXI", " S "],
+  "key": {
+    "I": {"item": "magick:zephyrite_ingot"},
+    "E": {"item": "magick:wind_feather"},
+    "X": {"item": "minecraft:string"},
+    "S": {"item": "minecraft:stick"}
+  },
+  "result": {"item": "magick:wind_harp"}
+}

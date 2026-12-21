@@ -13,11 +13,12 @@ import java.util.function.BiFunction;
 /**
  * Modelo de armadura 3D (gerado por tools/Armors.java). As partes com nomes conhecidos ganham
  * animação: capa ("cape", "cape2") e saias ("tasset_*") balançam com o passo, asas ("wing_left",
- * "wing_right") batem devagar, penachos ("plume") ondulam e chamas ("flame0".."flame9") tremulam.
+ * "wing_right") batem devagar, penachos ("plume") ondulam, chamas ("flame0".."flame9") tremulam
+ * e tentáculos ("tendril0".."tendril23", quatro gomos de seis) serpenteiam e avançam quando a criatura golpeia.
  */
 public class ArmorModel extends HumanoidModel<LivingEntity>
 {
-    private final List<ModelPart> capes = new ArrayList<>(), flames = new ArrayList<>(), plumes = new ArrayList<>();
+    private final List<ModelPart> capes = new ArrayList<>(), flames = new ArrayList<>(), plumes = new ArrayList<>(), tendrils = new ArrayList<>();
     private final ModelPart wingLeft, wingRight, tassetFront, tassetBack;
 
     public ArmorModel(ModelPart root, BiFunction<ModelPart, String, ModelPart> get)
@@ -29,6 +30,8 @@ public class ArmorModel extends HumanoidModel<LivingEntity>
             add(flames, root, get, "flame" + i);
         for (String n : new String[] {"plume", "plume2"})
             add(plumes, root, get, n);
+        for (int i = 0; i < 24; i++)
+            add(tendrils, root, get, "tendril" + i);
         wingLeft = find(root, get, "wing_left");
         wingRight = find(root, get, "wing_right");
         tassetFront = find(root, get, "tasset_front");
@@ -109,6 +112,16 @@ public class ArmorModel extends HumanoidModel<LivingEntity>
         {
             plume.resetPose();
             plume.xRot += Mth.sin(t * 0.1f + i) * 0.06f + speed * 0.3f;
+            i++;
+        }
+        i = 0;
+        float lunge = Mth.sin(entity.getAttackAnim(pt) * Mth.PI);
+        for (ModelPart tendril : tendrils)
+        {
+            tendril.resetPose();
+            float phase = t * 0.09f + i % 6 * 1.1f - i / 6 * 0.8f;
+            tendril.xRot += Mth.cos(phase) * 0.12f + lunge * 0.4f;
+            tendril.zRot += Mth.sin(phase) * 0.14f;
             i++;
         }
     }

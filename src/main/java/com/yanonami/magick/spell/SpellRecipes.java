@@ -135,7 +135,14 @@ public final class SpellRecipes
                     // Morte (terceira leva)
                     page(ModItems.CRIMSON_LASH_PAGE.get(), Items.NETHER_WART, Items.REDSTONE, Items.LEAD),
                     page(ModItems.BLOOD_BIND_PAGE.get(), Items.NETHER_WART_BLOCK, Items.GLISTERING_MELON_SLICE, Items.CHAIN),
-                    page(ModItems.SCARLET_GARDEN_PAGE.get(), Items.CRIMSON_FUNGUS, Items.WITHER_ROSE, Items.REDSTONE_BLOCK))
+                    page(ModItems.SCARLET_GARDEN_PAGE.get(), Items.CRIMSON_FUNGUS, Items.WITHER_ROSE, Items.REDSTONE_BLOCK),
+                    // Conjurações
+                    page(ModItems.THRONE_PAGE.get(), Items.ENDER_EYE, Items.GOLD_INGOT, Items.SPYGLASS),
+                    page(ModItems.DECK_PAGE.get(), Items.MAP, Items.FEATHER, Items.RED_DYE),
+                    page(ModItems.SOUL_BEAST_PAGE.get(), Items.SOUL_SAND, Items.BONE, Items.SOUL_LANTERN),
+                    page(ModItems.GEODE_PAGE.get(), Items.AMETHYST_SHARD, Items.CALCITE, Items.IRON_PICKAXE),
+                    page(ModItems.DRAGON_ROAR_PAGE.get(), Items.DRAGON_BREATH, Items.BLAZE_ROD, Items.GOAT_HORN),
+                    page(ModItems.INK_EMBRACE_PAGE.get(), Items.BLACK_DYE, Items.SLIME_BALL, Items.NAUTILUS_SHELL))
                     // Toda magia pede também o item do seu elemento (Carapaça Aquática, Brasa Eterna...).
                     .stream().map(SpellRecipes::withEssence).toList();
         }

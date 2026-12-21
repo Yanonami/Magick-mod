@@ -266,11 +266,20 @@ public class GuideScreen extends Screen
                 if (armorIcon.isEmpty())
                     armorIcon = chest;
             }
+            List<com.yanonami.magick.armor.Relic> relics = java.util.Arrays.stream(com.yanonami.magick.armor.Relic.values()).filter(r -> r.element == element).toList();
+            int relicPage = pages.size();
+            for (com.yanonami.magick.armor.Relic relic : relics)
+                pages.add(textAndRecipe(relic.id, relic.id, com.yanonami.magick.registry.ModMetals.RELICS.get(relic).get().getDefaultInstance()));
             View armorPages = new View(pages, element.glowColor(), 5);
             List<Link> links = new ArrayList<>();
             links.add(new Link(ore, ore.getHoverName(), element.glowColor(), to(armorPages, 0)));
             if (set != null)
                 links.add(new Link(chest, Component.translatable("guide.magick." + set.id + ".title"), element.glowColor(), to(armorPages, 1)));
+            for (int i = 0; i < relics.size(); i++)
+            {
+                ItemStack relic = com.yanonami.magick.registry.ModMetals.RELICS.get(relics.get(i)).get().getDefaultInstance();
+                links.add(new Link(relic, relic.getHoverName(), element.glowColor(), to(armorPages, relicPage + i)));
+            }
             View chapter = new View(List.of(elementPage(element, Component.translatable("guide.magick.tab.armor"), links)), element.glowColor(), 5);
             armorLinks.add(new Link(set != null ? chest : ore, element.displayName(), element.glowColor(), to(chapter, 0)));
         }
@@ -290,6 +299,19 @@ public class GuideScreen extends Screen
                 new Link(new ItemStack(net.minecraft.world.item.Items.IRON_BARS), Component.translatable("guide.magick.inner_seal.title"), 0x5C5668, to(arcanaPages, 2)),
                 new Link(forbidden, Component.translatable("guide.magick.forbidden_pact.title"), 0xB01010, to(arcanaPages, 3))))), 0x9A1A2A, 6);
         topics.add(new Topic(Component.translatable("guide.magick.tab.arcana"), mirror, 0x9A1A2A, arcanaIndex));
+
+        // Armas: uma página por arma arcana, na ordem dos elementos.
+        List<Spread> weaponPages = new ArrayList<>();
+        List<Link> weaponLinks = new ArrayList<>();
+        View weaponView = new View(weaponPages, 0xB8465A, 7);
+        for (com.yanonami.magick.weapon.ArcaneWeapon weapon : com.yanonami.magick.weapon.ArcaneWeapon.values())
+        {
+            ItemStack stack = com.yanonami.magick.registry.ModWeapons.WEAPONS.get(weapon).get().getDefaultInstance();
+            weaponLinks.add(new Link(stack, stack.getHoverName(), weapon.element.glowColor(), to(weaponView, weaponPages.size())));
+            weaponPages.add(textAndRecipe(weapon.id, weapon.id, stack));
+        }
+        View weaponIndex = new View(List.of(index("guide.magick.tab.weapons", "guide.magick.weapons.text", weaponLinks)), 0xB8465A, 7);
+        topics.add(new Topic(Component.translatable("guide.magick.tab.weapons"), weaponLinks.get(0).icon(), 0xB8465A, weaponIndex));
 
         // Início: o sumário com os temas.
         List<Link> contents = new ArrayList<>();
@@ -793,7 +815,7 @@ public class GuideScreen extends Screen
     }
 
     // Post-its: os temas saem da folha direita (ponta de seta); a seta de voltar sai da folha esquerda.
-    private static final int TOPIC_H = 22, TOPIC_OUT = 20, BACK_H = 20, BACK_OUT = 18;
+    private static final int TOPIC_H = 20, TOPIC_OUT = 20, BACK_H = 20, BACK_OUT = 18;
 
     private void drawTabs(GuiGraphics g, int mx, int my)
     {
@@ -805,7 +827,7 @@ public class GuideScreen extends Screen
             int out = TOPIC_OUT + (open ? 5 : i == hoveredTopic ? 2 : 0);
             int y = topicY(i);
             ribbonSide(g, left + W - 9, left + W + out, y, TOPIC_H, true, open ? t.color() : darken(t.color()));
-            g.renderItem(t.icon(), left + W + out - 17, y + 3);
+            g.renderItem(t.icon(), left + W + out - 17, y + 2);
         }
         if (!history.isEmpty())
         {
@@ -854,7 +876,7 @@ public class GuideScreen extends Screen
 
     private int topicY(int i)
     {
-        return top + 12 + i * (TOPIC_H + 4);
+        return top + 12 + i * (TOPIC_H + 1);
     }
 
     private int topicAt(double mx, double my)
