@@ -175,6 +175,7 @@ public class GuideScreen extends Screen
         mobs.add(mob(ModItems.FROST_CAT_SPAWN_EGG.get().getDefaultInstance(), ModEntities.FROST_CAT.get(), "frost_cat", SpellElement.ICE, 40, 40f, 0));
         mobs.add(mob(ModItems.THUNDER_BARD_SPAWN_EGG.get().getDefaultInstance(), ModEntities.THUNDER_BARD.get(), "thunder_bard", SpellElement.LIGHTNING, 28, 20f, 0));
         mobs.add(mob(ModItems.MOSS_COLOSSUS_SPAWN_EGG.get().getDefaultInstance(), ModEntities.MOSS_COLOSSUS.get(), "moss_colossus", SpellElement.EARTH, 21, 25f, 0));
+        mobs.add(mob(ModItems.VELMORATH_SPAWN_EGG.get().getDefaultInstance(), ModEntities.VELMORATH.get(), "velmorath", SpellElement.GRAVITY, 11));
         List<Link> mobLinks = new ArrayList<>();
         for (SpellElement element : SpellElement.values())
         {
@@ -202,7 +203,7 @@ public class GuideScreen extends Screen
                 textAndRecipe("rune_stone", "rune_stone", rune), textAndRecipe("rune_stone_corner", "rune_stone_corner", runeCorner),
                 textAndRecipe("rune_pillar", "rune_pillar", pillar), sacrificeRitual(),
                 textAndRecipe("sacrificial_altar", "sacrificial_altar", sacAltar), textAndRecipe("soul_brazier", "soul_brazier", brazier),
-                textAndRecipe("bloodstone", "bloodstone", bloodstone), textAndRecipe("sacrificial_dagger", "sacrificial_dagger", dagger)), 0xB0242E, 3);
+                textAndRecipe("bloodstone", "bloodstone", bloodstone), textAndRecipe("sacrificial_dagger", "sacrificial_dagger", dagger), velmorathRitual()), 0xB0242E, 3);
         View rituals = new View(List.of(index("guide.magick.tab.rituals", "guide.magick.rituals.text", List.of(
                 new Link(altar, Component.translatable("guide.magick.patron_ritual.title"), 0xE0601C, to(ritualPages, 0)),
                 new Link(altar, altar.getHoverName(), 0xE0601C, to(ritualPages, 1)),
@@ -213,7 +214,8 @@ public class GuideScreen extends Screen
                 new Link(sacAltar, sacAltar.getHoverName(), 0xB0242E, to(ritualPages, 6)),
                 new Link(brazier, brazier.getHoverName(), 0x3AC8E0, to(ritualPages, 7)),
                 new Link(bloodstone, bloodstone.getHoverName(), 0x8A1018, to(ritualPages, 8)),
-                new Link(dagger, dagger.getHoverName(), 0x8A5AC8, to(ritualPages, 9))))), 0xB0242E, 3);
+                new Link(dagger, dagger.getHoverName(), 0x8A5AC8, to(ritualPages, 9)),
+                new Link(new ItemStack(Items.DRAGON_EGG), Component.translatable("guide.magick.velmorath_ritual.title"), 0x5A2BD0, to(ritualPages, 10))))), 0xB0242E, 3);
         topics.add(new Topic(Component.translatable("guide.magick.tab.rituals"), altar, 0xB0242E, rituals));
 
         // Patronos: como conquistá-los e uma página para cada um (com o fragmento como ícone).
@@ -620,6 +622,52 @@ public class GuideScreen extends Screen
                 for (int i = 0; i < parts.length; i++)
                     drawSlot(g, parts[i], sx + i * 24, oy + size + 6, mx, my);
                 g.drawWordWrap(font, Component.translatable("guide.magick.sacrifice_ritual.legend"), x, oy + size + 28, PAGE_W, INK_SOFT);
+            }
+        };
+    }
+
+    /** O ritual de Velmorath: explicação à esquerda e a planta (9x9, vista de cima) montada com os próprios itens à direita. */
+    private Spread velmorathRitual()
+    {
+        ItemStack altar = ModItems.SACRIFICIAL_ALTAR.get().getDefaultInstance(), brazier = ModItems.SOUL_BRAZIER.get().getDefaultInstance(),
+                stone = ModItems.BLOODSTONE.get().getDefaultInstance(), egg = new ItemStack(Items.DRAGON_EGG),
+                obsidian = new ItemStack(Items.CRYING_OBSIDIAN), rod = new ItemStack(Items.END_ROD);
+        return new Spread()
+        {
+            @Override
+            public void left(GuiGraphics g, int x, int y, int mx, int my)
+            {
+                drawItem(g, egg, x, y - 2, mx, my);
+                g.drawString(font, Component.translatable("guide.magick.velmorath_ritual.title").withStyle(ChatFormatting.BOLD), x + 20, y + 3, INK, false);
+                g.drawWordWrap(font, Component.translatable("guide.magick.velmorath_ritual.text"), x, y + 22, PAGE_W, INK);
+            }
+
+            @Override
+            public void right(GuiGraphics g, int x, int y, int mx, int my)
+            {
+                header(g, Component.translatable("guide.magick.velmorath_ritual.layout"), x, y);
+                int cell = 10, size = cell * 9, ox = x + (PAGE_W - size) / 2, oy = y + 16;
+                g.fill(ox - 2, oy - 2, ox + size + 2, oy + size + 2, 0xFF2B1D14);
+                for (int i = 0; i < 81; i++)
+                    g.fill(ox + i % 9 * cell, oy + i / 9 * cell, ox + i % 9 * cell + cell - 1, oy + i / 9 * cell + cell - 1, 0xFF4A3A30);
+                piece(g, altar, 0, 0, ox, oy, cell);
+                for (int[] b : com.yanonami.magick.patron.SacrificeRitual.BRAZIERS)
+                    piece(g, brazier, b[0], b[1], ox, oy, cell);
+                for (int[] s : com.yanonami.magick.patron.SacrificeRitual.STONES)
+                    piece(g, stone, s[0], s[1], ox, oy, cell);
+                int p = com.yanonami.magick.boss.VelmorathRitual.PILLAR;
+                for (int[] c : new int[][] {{-p, -p}, {p, -p}, {p, p}, {-p, p}})
+                    piece(g, obsidian, c[0], c[1], ox, oy, cell);
+                ItemStack[] parts = {altar, brazier, stone, obsidian, rod};
+                int sx = x + (PAGE_W - parts.length * 22 + 4) / 2;
+                for (int i = 0; i < parts.length; i++)
+                    drawSlot(g, parts[i], sx + i * 22, oy + size + 5, mx, my);
+                g.drawWordWrap(font, Component.translatable("guide.magick.velmorath_ritual.legend"), x, oy + size + 26, PAGE_W, INK_SOFT);
+            }
+
+            private void piece(GuiGraphics g, ItemStack item, int dx, int dz, int ox, int oy, int cell)
+            {
+                smallItem(g, item, ox + (dx + 4) * cell - 1, oy + (dz + 4) * cell - 2);
             }
         };
     }

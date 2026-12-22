@@ -247,6 +247,8 @@ public final class ModItems
             () -> new ForgeSpawnEggItem(ModEntities.THUNDER_BARD, 0x6A2A8A, 0xFFE040, new Item.Properties()));
     public static final RegistryObject<Item> MOSS_COLOSSUS_SPAWN_EGG = ITEMS.register("moss_colossus_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.MOSS_COLOSSUS, 0x4A4E58, 0x40E0C0, new Item.Properties()));
+    public static final RegistryObject<Item> VELMORATH_SPAWN_EGG = ITEMS.register("velmorath_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.VELMORATH, 0x1A1722, 0xFF9A20, new Item.Properties()));
     public static final RegistryObject<Item> FIRE_PATRON_SPAWN_EGG = ITEMS.register("fire_patron_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.FIRE_PATRON, 0xC2481E, 0xFFC830, new Item.Properties()));
     public static final RegistryObject<Item> WATER_PATRON_SPAWN_EGG = ITEMS.register("water_patron_spawn_egg",

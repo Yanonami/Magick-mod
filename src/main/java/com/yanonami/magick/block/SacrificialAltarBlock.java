@@ -1,5 +1,6 @@
 package com.yanonami.magick.block;
 
+import com.yanonami.magick.boss.VelmorathRitual;
 import com.yanonami.magick.patron.SacrificeRitual;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -12,6 +13,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -47,7 +50,10 @@ public class SacrificialAltarBlock extends Block
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
     {
-        if (!player.getItemInHand(hand).isEmpty())
+        ItemStack held = player.getItemInHand(hand);
+        if (held.is(Items.DRAGON_EGG))
+            return offerEgg(level, pos, player, held);
+        if (!held.isEmpty())
             return InteractionResult.PASS;
         if (level.isClientSide)
             return InteractionResult.SUCCESS;
@@ -60,11 +66,30 @@ public class SacrificialAltarBlock extends Block
         else
         {
             player.displayClientMessage(Component.translatable("message.magick.sacrifice.incomplete", wrong.size()).withStyle(ChatFormatting.GRAY), true);
-            if (level instanceof ServerLevel server)
-                for (BlockPos p : wrong)
-                    server.sendParticles(BLOOD, p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.5, 8, 0.25, 0.1, 0.25, 0);
+            mark(level, wrong);
         }
         return InteractionResult.CONSUME;
+    }
+
+    /** O ovo do dragão no altar: chama Velmorath, ou diz o que falta (sem gastar o ovo). */
+    private static InteractionResult offerEgg(Level level, BlockPos pos, Player player, ItemStack egg)
+    {
+        if (!(level instanceof ServerLevel server))
+            return InteractionResult.SUCCESS;
+        VelmorathRitual.Result result = VelmorathRitual.summon(server, pos, player, egg);
+        List<BlockPos> wrong = VelmorathRitual.problems(level, pos);
+        if (result == VelmorathRitual.Result.INCOMPLETE)
+            mark(level, wrong);
+        player.displayClientMessage(Component.translatable("message.magick.velmorath." + result.name().toLowerCase(java.util.Locale.ROOT), wrong.size())
+                .withStyle(result == VelmorathRitual.Result.SUMMONED ? ChatFormatting.DARK_PURPLE : ChatFormatting.GRAY), true);
+        return InteractionResult.CONSUME;
+    }
+
+    private static void mark(Level level, List<BlockPos> wrong)
+    {
+        if (level instanceof ServerLevel server)
+            for (BlockPos p : wrong)
+                server.sendParticles(BLOOD, p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.5, 8, 0.25, 0.1, 0.25, 0);
     }
 
     @Override

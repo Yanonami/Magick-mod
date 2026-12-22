@@ -582,6 +582,15 @@ public final class ModEntities
             () -> EntityType.Builder.<com.yanonami.magick.entity.ConjurationEntity>of(com.yanonami.magick.entity.ConjurationEntity::new, MobCategory.MISC)
                     .sized(0.8f, 0.8f).fireImmune().clientTrackingRange(10).updateInterval(1).build("conjuration"));
 
+    /** Velmorath, o chefe do ovo do dragão, e o que ele solta no mundo (fenda, colunas, runas, penas). */
+    public static final RegistryObject<EntityType<com.yanonami.magick.boss.VelmorathEntity>> VELMORATH = ENTITIES.register("velmorath",
+            () -> EntityType.Builder.of(com.yanonami.magick.boss.VelmorathEntity::new, MobCategory.MONSTER)
+                    .sized(2.0f, 5.8f).fireImmune().clientTrackingRange(10).build("velmorath"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.boss.VelmorathOmenEntity>> VELMORATH_OMEN = ENTITIES.register("velmorath_omen",
+            () -> EntityType.Builder.<com.yanonami.magick.boss.VelmorathOmenEntity>of(com.yanonami.magick.boss.VelmorathOmenEntity::new, MobCategory.MISC)
+                    .sized(0.8f, 0.8f).fireImmune().clientTrackingRange(10).updateInterval(1).build("velmorath_omen"));
+
     private ModEntities() {}
 
     public static void register(IEventBus modBus)

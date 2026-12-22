@@ -91,6 +91,8 @@ public final class ClientSetup
         event.registerEntityRenderer(ModEntities.PATRON_SHOT.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 1.4f, true));
         event.registerEntityRenderer(ModEntities.PATRON_FIREBALL.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 1.5f, true));
         event.registerEntityRenderer(ModEntities.MOSS_COLOSSUS.get(), c -> new MagickMobRenderer<>(c, new MossColossusModel(c.bakeLayer(MossColossusModel.LAYER)), "moss_colossus", 1.6f, 1.5f, true));
+        event.registerEntityRenderer(ModEntities.VELMORATH.get(), com.yanonami.magick.client.boss.VelmorathRenderer::new);
+        event.registerEntityRenderer(ModEntities.VELMORATH_OMEN.get(), com.yanonami.magick.client.boss.VelmorathOmenRenderer::new);
         event.registerEntityRenderer(ModEntities.ARCANA_DEMON.get(), com.yanonami.magick.client.arcana.ArcanaDemonRenderer::new);
         event.registerEntityRenderer(ModEntities.COLOSSUS_ROCK.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 3.0f, false));
         event.registerEntityRenderer(ModEntities.INK_GLOB.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
@@ -198,6 +200,8 @@ public final class ClientSetup
         event.registerLayerDefinition(com.yanonami.magick.client.arcana.NatureDemonModel.LAYER, com.yanonami.magick.client.mesh.NatureDemonMesh::create);
         event.registerLayerDefinition(com.yanonami.magick.client.arcana.LightDemonModel.LAYER, com.yanonami.magick.client.mesh.LightDemonMesh::create);
         event.registerLayerDefinition(com.yanonami.magick.client.arcana.AirDemonModel.LAYER, com.yanonami.magick.client.mesh.AirDemonMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.boss.VelmorathModel.LAYER, com.yanonami.magick.client.mesh.VelmorathMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.boss.VelmorathOmenRenderer.LAYER, com.yanonami.magick.client.mesh.VelmorathRiftMesh::create);
         event.registerLayerDefinition(WindHawkModel.LAYER, com.yanonami.magick.client.mesh.WindHawkMesh::create);
         event.registerLayerDefinition(VoidSkullModel.LAYER, com.yanonami.magick.client.mesh.VoidSkullMesh::create);
         event.registerLayerDefinition(GravityWraithModel.LAYER, com.yanonami.magick.client.mesh.GravityWraithMesh::create);

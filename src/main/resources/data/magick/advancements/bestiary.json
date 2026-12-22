@@ -28,6 +28,7 @@
     "apple_jester": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:apple_jester"}}},
     "frost_cat": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:frost_cat"}}},
     "thunder_bard": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:thunder_bard"}}},
-    "moss_colossus": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:moss_colossus"}}}
+    "moss_colossus": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:moss_colossus"}}},
+    "velmorath": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:velmorath"}}}
   }
 }

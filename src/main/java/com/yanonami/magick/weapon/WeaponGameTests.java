@@ -40,7 +40,7 @@ public final class WeaponGameTests
     }
 
     /** O Chicote de Ossos ergue o inimigo para onde o dono olha, bate com ele em outro e o arremessa ao soltar. */
-    @GameTest(template = "test_floor", batch = "puppet")
+    @GameTest(template = "test_floor", batch = "puppet", setupTicks = 20) // espera o mapa em volta carregar
     public static void puppet(GameTestHelper helper)
     {
         ServerPlayer player = caster(helper);
