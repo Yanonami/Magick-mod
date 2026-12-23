@@ -53,6 +53,8 @@ public class SacrificialAltarBlock extends Block
         ItemStack held = player.getItemInHand(hand);
         if (held.is(Items.DRAGON_EGG))
             return offerEgg(level, pos, player, held);
+        if (held.is(Items.NETHER_STAR))
+            return offerStar(level, pos, player, held);
         if (!held.isEmpty())
             return InteractionResult.PASS;
         if (level.isClientSide)
@@ -82,6 +84,20 @@ public class SacrificialAltarBlock extends Block
             mark(level, wrong);
         player.displayClientMessage(Component.translatable("message.magick.velmorath." + result.name().toLowerCase(java.util.Locale.ROOT), wrong.size())
                 .withStyle(result == VelmorathRitual.Result.SUMMONED ? ChatFormatting.DARK_PURPLE : ChatFormatting.GRAY), true);
+        return InteractionResult.CONSUME;
+    }
+
+    /** A Estrela do Nether no altar: começa o pacto de Quorvath, ou diz o que falta (sem gastar nada). */
+    private static InteractionResult offerStar(Level level, BlockPos pos, Player player, ItemStack star)
+    {
+        if (!(level instanceof ServerLevel server) || !(player instanceof net.minecraft.server.level.ServerPlayer sp))
+            return InteractionResult.SUCCESS;
+        com.yanonami.magick.devourer.QuorvathRitual.Result result = com.yanonami.magick.devourer.QuorvathRitual.begin(server, pos, sp, star);
+        List<BlockPos> wrong = com.yanonami.magick.devourer.QuorvathRitual.problems(level, pos);
+        if (result == com.yanonami.magick.devourer.QuorvathRitual.Result.INCOMPLETE)
+            mark(level, wrong);
+        player.displayClientMessage(Component.translatable("message.magick.quorvath." + result.name().toLowerCase(java.util.Locale.ROOT), wrong.size())
+                .withStyle(result == com.yanonami.magick.devourer.QuorvathRitual.Result.BEGUN ? ChatFormatting.DARK_RED : ChatFormatting.GRAY), true);
         return InteractionResult.CONSUME;
     }
 

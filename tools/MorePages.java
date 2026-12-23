@@ -125,6 +125,7 @@ public class MorePages
         write(sylmorrowMaiden(), new File(root, "page/sylmorrow_maiden_page.png"));
         write(auraelTears(), new File(root, "page/aurael_tears_page.png"));
         write(kawthruunFlock(), new File(root, "page/kawthruun_flock_page.png"));
+        write(velmorathPillars(), new File(root, "page/velmorath_pillars_page.png"));
         write(throne(), new File(root, "page/throne_page.png"));
         write(deck(), new File(root, "page/deck_page.png"));
         write(soulBeast(), new File(root, "page/soul_beast_page.png"));
@@ -1386,6 +1387,26 @@ public class MorePages
     }
 
     /** Lágrimas de Aurael (proibida): a máscara chorosa com asas, lágrimas caindo e a auréola rachada. */
+    /** Colunas de Velmorath: três olhos abertos no chão, cada um soltando uma coluna de luz para o céu. */
+    static BufferedImage velmorathPillars()
+    {
+        BufferedImage big = canvas();
+        Graphics2D g = runeCircle(big);
+        double[][] eyes = {{22, 44, 4.5}, {42, 44, 4.5}, {32, 49, 5.5}};
+        for (double[] e : eyes)
+        {
+            double x = e[0], y = e[1], r = e[2];
+            inkShape(g, new java.awt.geom.Ellipse2D.Double(x - r, y - r * 0.45, r * 2, r * 0.9), 1.0);
+            inkCircle(g, x, y, r * 0.22, 0.9);
+            inkLine(g, x - r * 0.6, y - r * 0.3, x - r * 0.6, 14 + (y - 44), 0.9);
+            inkLine(g, x + r * 0.6, y - r * 0.3, x + r * 0.6, 14 + (y - 44), 0.9);
+            for (int k = 0; k < 3; k++)
+                inkLine(g, x, y - r * 0.7 - k * 7, x, y - r * 0.7 - k * 7 - 3, 0.7);
+        }
+        g.dispose();
+        return downsample(big);
+    }
+
     static BufferedImage auraelTears()
     {
         BufferedImage big = canvas();

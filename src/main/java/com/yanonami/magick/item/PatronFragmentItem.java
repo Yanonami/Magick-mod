@@ -52,6 +52,11 @@ public class PatronFragmentItem extends Item
         ItemStack stack = player.getItemInHand(hand);
         if (!(player instanceof ServerPlayer sp))
             return InteractionResultHolder.success(stack);
+        if (com.yanonami.magick.devourer.QuorvathData.has(sp))
+        {
+            sp.displayClientMessage(Component.translatable("message.magick.quorvath.no_patron"), true);
+            return InteractionResultHolder.fail(stack);
+        }
         if (PatronData.state(sp) != PatronData.State.NONE)
         {
             sp.displayClientMessage(Component.translatable("message.magick.patron.already_has"), true);

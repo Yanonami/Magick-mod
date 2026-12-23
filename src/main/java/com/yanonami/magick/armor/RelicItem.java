@@ -31,7 +31,7 @@ import java.util.function.Consumer;
 public class RelicItem extends ArmorItem
 {
     private static final int LASH_EVERY = 30;
-    private static final double LASH_REACH = 4.5;
+    private static final double LASH_REACH = 4.5, MASK_REACH = 8;
 
     public final Relic relic;
 
@@ -45,6 +45,11 @@ public class RelicItem extends ArmorItem
     @Override
     public void onArmorTick(ItemStack stack, Level level, Player player)
     {
+        if (relic == Relic.VELMORATH_MASK)
+        {
+            mask(level, player);
+            return;
+        }
         if (relic != Relic.CRIMSON_VESTIGE || !(level instanceof ServerLevel server) || player.tickCount % LASH_EVERY != 0 || player.isSpectator())
             return;
         level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(LASH_REACH),
@@ -60,6 +65,20 @@ public class RelicItem extends ArmorItem
                     }
                     level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.6f, 0.6f);
                 });
+    }
+
+    /** As duas faces: a cada dois segundos, os inimigos perto ficam marcados (brilho) e fracos diante de quem a usa. */
+    private static void mask(Level level, Player player)
+    {
+        if (!(level instanceof ServerLevel server) || player.tickCount % 40 != 0 || player.isSpectator())
+            return;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(MASK_REACH),
+                e -> e != player && e.isAlive() && ForbiddenEffectEntity.hostile(e, player)))
+        {
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 60, 0, false, false), player);
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 60, 0, false, true), player);
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, e.getX(), e.getY() + e.getBbHeight() + 0.3, e.getZ(), 2, 0.2, 0.1, 0.2, 0.01);
+        }
     }
 
     @Override

@@ -41,6 +41,7 @@ public final class ModEntityEvents
         event.put(ModEntities.THUNDER_BARD.get(), ThunderBardEntity.createAttributes().build());
         event.put(ModEntities.MOSS_COLOSSUS.get(), MossColossusEntity.createAttributes().build());
         event.put(ModEntities.VELMORATH.get(), com.yanonami.magick.boss.VelmorathEntity.createAttributes().build());
+        event.put(ModEntities.POMPOM.get(), com.yanonami.magick.theater.PompomEntity.createAttributes().build());
         event.put(ModEntities.FIRE_PATRON.get(), FirePatronEntity.createAttributes().build());
         event.put(ModEntities.WATER_PATRON.get(), WaterPatronEntity.createAttributes().build());
         event.put(ModEntities.EARTH_PATRON.get(), com.yanonami.magick.entity.EarthPatronEntity.createAttributes().build());

@@ -1,6 +1,16 @@
 package com.yanonami.magick.client;
 
 import com.yanonami.magick.registry.ModEntities;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import com.yanonami.magick.registry.ModBlocks;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.client.model.data.ModelData;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -57,6 +67,8 @@ public class GuideScreen extends Screen
 
     private int spread;
     private int left, top;
+    /** Onde o texto das folhas tem de acabar (acima das setas de virar a página). */
+    private int bottom;
     private PageButton next, previous;
     private ItemStack hovered = ItemStack.EMPTY;
 
@@ -148,6 +160,13 @@ public class GuideScreen extends Screen
             links.add(new Link(essence, essence.getHoverName(), element.glowColor(), to(spells, 0)));
             for (int i = 0; i < recipes.size(); i++)
                 links.add(new Link(recipes.get(i).result(), recipes.get(i).result().getHoverName(), element.glowColor(), to(spells, i + 1)));
+            // A magia que Velmorath deixa cair não tem receita: entra no capítulo da Luz como página de texto.
+            if (element == SpellElement.LIGHT)
+            {
+                ItemStack pillars = ModItems.VELMORATH_PILLARS_PAGE.get().getDefaultInstance();
+                pages.add(textPage(pillars, "velmorath_pillars"));
+                links.add(new Link(pillars, pillars.getHoverName(), element.glowColor(), to(spells, pages.size() - 1)));
+            }
             View chapter = new View(List.of(elementPage(element, Component.translatable("guide.magick.tab.spells"), links)), element.glowColor(), 1);
             spellLinks.add(new Link(recipes.get(0).result(), element.displayName(), element.glowColor(), to(chapter, 0)));
         }
@@ -176,6 +195,7 @@ public class GuideScreen extends Screen
         mobs.add(mob(ModItems.THUNDER_BARD_SPAWN_EGG.get().getDefaultInstance(), ModEntities.THUNDER_BARD.get(), "thunder_bard", SpellElement.LIGHTNING, 28, 20f, 0));
         mobs.add(mob(ModItems.MOSS_COLOSSUS_SPAWN_EGG.get().getDefaultInstance(), ModEntities.MOSS_COLOSSUS.get(), "moss_colossus", SpellElement.EARTH, 21, 25f, 0));
         mobs.add(mob(ModItems.VELMORATH_SPAWN_EGG.get().getDefaultInstance(), ModEntities.VELMORATH.get(), "velmorath", SpellElement.GRAVITY, 11));
+        mobs.add(mob(ModItems.POMPOM_SPAWN_EGG.get().getDefaultInstance(), ModEntities.POMPOM.get(), "pompom", SpellElement.DEATH, 14));
         List<Link> mobLinks = new ArrayList<>();
         for (SpellElement element : SpellElement.values())
         {
@@ -199,23 +219,31 @@ public class GuideScreen extends Screen
                 runeCorner = ModItems.RUNE_STONE_CORNER.get().getDefaultInstance(), pillar = ModItems.RUNE_PILLAR.get().getDefaultInstance(),
                 dagger = ModItems.SACRIFICIAL_DAGGER.get().getDefaultInstance(), sacAltar = ModItems.SACRIFICIAL_ALTAR.get().getDefaultInstance(),
                 brazier = ModItems.SOUL_BRAZIER.get().getDefaultInstance(), bloodstone = ModItems.BLOODSTONE.get().getDefaultInstance();
-        View ritualPages = new View(List.of(patronRitual(), textAndRecipe("patron_altar", "patron_altar", altar),
-                textAndRecipe("rune_stone", "rune_stone", rune), textAndRecipe("rune_stone_corner", "rune_stone_corner", runeCorner),
-                textAndRecipe("rune_pillar", "rune_pillar", pillar), sacrificeRitual(),
-                textAndRecipe("sacrificial_altar", "sacrificial_altar", sacAltar), textAndRecipe("soul_brazier", "soul_brazier", brazier),
-                textAndRecipe("bloodstone", "bloodstone", bloodstone), textAndRecipe("sacrificial_dagger", "sacrificial_dagger", dagger), velmorathRitual()), 0xB0242E, 3);
-        View rituals = new View(List.of(index("guide.magick.tab.rituals", "guide.magick.rituals.text", List.of(
-                new Link(altar, Component.translatable("guide.magick.patron_ritual.title"), 0xE0601C, to(ritualPages, 0)),
-                new Link(altar, altar.getHoverName(), 0xE0601C, to(ritualPages, 1)),
-                new Link(rune, rune.getHoverName(), 0x5C5668, to(ritualPages, 2)),
-                new Link(runeCorner, runeCorner.getHoverName(), 0x5C5668, to(ritualPages, 3)),
-                new Link(pillar, pillar.getHoverName(), 0x5C5668, to(ritualPages, 4)),
-                new Link(sacAltar, Component.translatable("guide.magick.sacrifice_ritual.title"), 0xB0242E, to(ritualPages, 5)),
-                new Link(sacAltar, sacAltar.getHoverName(), 0xB0242E, to(ritualPages, 6)),
-                new Link(brazier, brazier.getHoverName(), 0x3AC8E0, to(ritualPages, 7)),
-                new Link(bloodstone, bloodstone.getHoverName(), 0x8A1018, to(ritualPages, 8)),
-                new Link(dagger, dagger.getHoverName(), 0x8A5AC8, to(ritualPages, 9)),
-                new Link(new ItemStack(Items.DRAGON_EGG), Component.translatable("guide.magick.velmorath_ritual.title"), 0x5A2BD0, to(ritualPages, 10))))), 0xB0242E, 3);
+        ItemStack dragonEgg = new ItemStack(Items.DRAGON_EGG), netherStar = new ItemStack(Items.NETHER_STAR), ticket = ModItems.THEATER_TICKET.get().getDefaultInstance(),
+                obsidian = new ItemStack(Items.CRYING_OBSIDIAN), rod = new ItemStack(Items.END_ROD);
+        List<Spread> rPages = new ArrayList<>();
+        List<Link> rLinks = new ArrayList<>();
+        Object[][] ritualEntries = {
+                {ritual("patron_ritual", altar, patronPieces(), altar, rune, runeCorner, pillar), altar, Component.translatable("guide.magick.patron_ritual.title"), 0xE0601C},
+                {textAndRecipe("patron_altar", "patron_altar", altar), altar, altar.getHoverName(), 0xE0601C},
+                {textAndRecipe("rune_stone", "rune_stone", rune), rune, rune.getHoverName(), 0x5C5668},
+                {textAndRecipe("rune_stone_corner", "rune_stone_corner", runeCorner), runeCorner, runeCorner.getHoverName(), 0x5C5668},
+                {textAndRecipe("rune_pillar", "rune_pillar", pillar), pillar, pillar.getHoverName(), 0x5C5668},
+                {ritual("sacrifice_ritual", sacAltar, sacrificePieces(), sacAltar, brazier, bloodstone, dagger), sacAltar, Component.translatable("guide.magick.sacrifice_ritual.title"), 0xB0242E},
+                {textAndRecipe("sacrificial_altar", "sacrificial_altar", sacAltar), sacAltar, sacAltar.getHoverName(), 0xB0242E},
+                {textAndRecipe("soul_brazier", "soul_brazier", brazier), brazier, brazier.getHoverName(), 0x3AC8E0},
+                {textAndRecipe("bloodstone", "bloodstone", bloodstone), bloodstone, bloodstone.getHoverName(), 0x8A1018},
+                {textAndRecipe("sacrificial_dagger", "sacrificial_dagger", dagger), dagger, dagger.getHoverName(), 0x8A5AC8},
+                {ritual("velmorath_ritual", dragonEgg, velmorathPieces(), sacAltar, brazier, bloodstone, obsidian, rod, dragonEgg), dragonEgg, Component.translatable("guide.magick.velmorath_ritual.title"), 0x5A2BD0},
+                {ritual("quorvath_ritual", netherStar, quorvathPieces(), sacAltar, brazier, bloodstone, netherStar), netherStar, Component.translatable("guide.magick.quorvath_ritual.title"), 0xB0122A},
+                {textAndRecipe("theater_ticket", "theater_ticket", ticket), ticket, Component.translatable("guide.magick.theater_ticket.title"), 0xB0182C}};
+        View ritualPages = new View(rPages, 0xB0242E, 3);
+        for (int i = 0; i < ritualEntries.length; i++)
+        {
+            rPages.add((Spread) ritualEntries[i][0]);
+            rLinks.add(new Link((ItemStack) ritualEntries[i][1], (Component) ritualEntries[i][2], (int) ritualEntries[i][3], to(ritualPages, i)));
+        }
+        View rituals = new View(List.of(index("guide.magick.tab.rituals", "guide.magick.rituals.text", rLinks)), 0xB0242E, 3);
         topics.add(new Topic(Component.translatable("guide.magick.tab.rituals"), altar, 0xB0242E, rituals));
 
         // Patronos: como conquistá-los e uma página para cada um (com o fragmento como ícone).
@@ -241,11 +269,15 @@ public class GuideScreen extends Screen
             patronPages.add(creature(type, (String) p[1], element, 36, 35f, 0));
             patronLinks.add(new Link(((net.minecraft.world.item.Item) p[3]).getDefaultInstance(), type.getDescription(), element.glowColor(), null));
         }
+        // Quorvath, o Devorador: o pacto dos sete fragmentos e o grimório dos mortos.
+        ItemStack star = new ItemStack(net.minecraft.world.item.Items.NETHER_STAR);
+        patronPages.add(textPage(star, "quorvath"));
+        patronLinks.add(new Link(star, ModEntities.QUORVATH.get().getDescription(), 0xB0122A, null));
         View patronView = new View(patronPages, 0xE8B830, 4);
         for (int i = 0; i < patronLinks.size(); i++)
         {
             Link l = patronLinks.get(i);
-            patronLinks.set(i, new Link(l.icon(), l.name(), l.color(), to(patronView, i)));
+            patronLinks.set(i, new Link(l.icon(), l.name(), l.color(), to(patronView, i == 0 ? 0 : i + 1)));
         }
         View patronIndex = new View(List.of(index("guide.magick.tab.patrons", "guide.magick.patrons.text", patronLinks)), 0xE8B830, 4);
         topics.add(new Topic(Component.translatable("guide.magick.tab.patrons"), fireFragment, 0xE8B830, patronIndex));
@@ -381,7 +413,7 @@ public class GuideScreen extends Screen
             public void left(GuiGraphics g, int x, int y, int mx, int my)
             {
                 header(g, Component.translatable(titleKey), x, y);
-                g.drawWordWrap(font, Component.translatable(textKey), x, y + 22, PAGE_W, INK);
+                wrap(g, Component.translatable(textKey), x, y + 22, PAGE_W, INK);
             }
 
             @Override
@@ -403,9 +435,9 @@ public class GuideScreen extends Screen
             public void left(GuiGraphics g, int x, int y, int mx, int my)
             {
                 drawItem(g, essence, x, y - 2, mx, my);
-                g.drawString(font, element.displayName().copy().withStyle(ChatFormatting.BOLD), x + 20, y + 3, darken(element.glowColor()), false);
+                fit(g, element.displayName().copy().withStyle(ChatFormatting.BOLD), x + 20, y + 3, PAGE_W - 20, darken(element.glowColor()), false);
                 g.fill(x, y + 17, x + PAGE_W, y + 18, 0xFF000000 | element.glowColor());
-                g.drawWordWrap(font, Component.translatable("guide.magick.element." + element.name().toLowerCase(Locale.ROOT)), x, y + 24, PAGE_W, INK);
+                wrap(g, Component.translatable("guide.magick.element." + element.name().toLowerCase(Locale.ROOT)), x, y + 24, PAGE_W, INK);
             }
 
             @Override
@@ -420,23 +452,46 @@ public class GuideScreen extends Screen
     /** Lista de links no estilo de sumário: ícone, nome, pontilhado e número; o nome muda de cor com o mouse em cima. */
     private void links(GuiGraphics g, List<Link> links, int x, int y, int mx, int my)
     {
+        // Lista comprida demais para a folha: encolhe tudo por igual.
+        float s = Math.min(1f, (bottom - y) / (links.size() * 12f));
+        if (s < 1f)
+        {
+            g.pose().pushPose();
+            g.pose().translate(x, y, 0);
+            g.pose().scale(s, s, 1f);
+            List<Hit> before = new ArrayList<>(hits);
+            hits.clear();
+            linkRows(g, links, 0, 0, Math.round(PAGE_W / s), (int) Math.floor((mx - x) / s), (int) Math.floor((my - y) / s));
+            g.pose().popPose();
+            List<Hit> mine = new ArrayList<>(hits);
+            hits.clear();
+            hits.addAll(before);
+            for (Hit h : mine)
+                hits.add(new Hit(x + Math.round(h.x0() * s), y + Math.round(h.y0() * s), x + Math.round(h.x1() * s), y + Math.round(h.y1() * s), h.open()));
+            return;
+        }
+        linkRows(g, links, x, y, PAGE_W, mx, my);
+    }
+
+    private void linkRows(GuiGraphics g, List<Link> links, int x, int y, int pageW, int mx, int my)
+    {
         for (int i = 0; i < links.size(); i++)
         {
             Link link = links.get(i);
             int ry = y + i * 12;
-            boolean over = mx >= x && mx < x + PAGE_W && my >= ry && my < ry + 12;
+            boolean over = mx >= x && mx < x + pageW && my >= ry && my < ry + 12;
             int color = over ? darken(link.color()) : INK;
             String number = String.valueOf(i + 1);
-            String name = font.plainSubstrByWidth(link.name().getString(), PAGE_W - 22 - font.width(number));
+            String name = font.plainSubstrByWidth(link.name().getString(), pageW - 22 - font.width(number));
             smallItem(g, link.icon(), x, ry);
             g.drawString(font, name, x + 15, ry + 2, color, false);
-            int dotsEnd = x + PAGE_W - font.width(number) - 2;
+            int dotsEnd = x + pageW - font.width(number) - 2;
             for (int d = x + 17 + font.width(name); d < dotsEnd; d += 3)
                 g.fill(d, ry + 9, d + 1, ry + 10, over ? color : INK_SOFT);
-            g.drawString(font, number, x + PAGE_W - font.width(number), ry + 2, color, false);
+            g.drawString(font, number, x + pageW - font.width(number), ry + 2, color, false);
             if (over)
                 g.fill(x + 15, ry + 11, x + 15 + font.width(name), ry + 12, color);
-            hits.add(new Hit(x, ry, x + PAGE_W, ry + 12, link.open()));
+            hits.add(new Hit(x, ry, x + pageW, ry + 12, link.open()));
         }
     }
 
@@ -450,9 +505,8 @@ public class GuideScreen extends Screen
             public void left(GuiGraphics g, int x, int y, int mx, int my)
             {
                 drawItem(g, item, x, y - 2, mx, my);
-                g.drawString(font, item.getHoverName().copy().withStyle(ChatFormatting.BOLD), x + 20, y + 3,
-                        darken(element.glowColor()), false);
-                g.drawWordWrap(font, Component.translatable("guide.magick.essence.text", item.getHoverName(), element.displayName()),
+                fit(g, item.getHoverName().copy().withStyle(ChatFormatting.BOLD), x + 20, y + 3, PAGE_W - 20, darken(element.glowColor()), false);
+                wrap(g, Component.translatable("guide.magick.essence.text", item.getHoverName(), element.displayName()),
                         x, y + 22, PAGE_W, INK);
             }
 
@@ -489,7 +543,7 @@ public class GuideScreen extends Screen
             @Override
             public void left(GuiGraphics g, int x, int y, int mx, int my)
             {
-                g.drawString(font, type.getDescription().copy().withStyle(ChatFormatting.BOLD), x, y, darken(element.glowColor()), false);
+                fit(g, type.getDescription().copy().withStyle(ChatFormatting.BOLD), x, y, PAGE_W, darken(element.glowColor()), false);
                 g.drawString(font, Component.translatable("tooltip.magick.element", element.displayName()), x, y + 11, INK_SOFT, false);
                 if (preview == null && minecraft != null && minecraft.level != null)
                 {
@@ -501,14 +555,14 @@ public class GuideScreen extends Screen
                 g.fill(x + 14, y + 26, x + PAGE_W - 14, y + 110, 0x22000000 | (element.paperColor() & 0xFFFFFF));
                 if (preview != null)
                     renderFollowingMouse(g, cx, cy, size, cx - mx, cy - 50 - my, yaw, preview);
-                g.drawWordWrap(font, Component.translatable("guide.magick." + key + ".where"), x, y + 116, PAGE_W, INK_SOFT);
+                wrap(g, Component.translatable("guide.magick." + key + ".where"), x, y + 116, PAGE_W, INK_SOFT);
             }
 
             @Override
             public void right(GuiGraphics g, int x, int y, int mx, int my)
             {
                 header(g, Component.translatable("guide.magick.behavior"), x, y);
-                g.drawWordWrap(font, Component.translatable("guide.magick." + key + ".text"), x, y + 22, PAGE_W, INK);
+                wrap(g, Component.translatable("guide.magick." + key + ".text"), x, y + 22, PAGE_W, INK);
             }
         };
     }
@@ -543,9 +597,8 @@ public class GuideScreen extends Screen
             public void left(GuiGraphics g, int x, int y, int mx, int my)
             {
                 drawItem(g, icon, x, y - 2, mx, my);
-                g.drawString(font, Component.translatable("guide.magick." + key + ".title").withStyle(ChatFormatting.BOLD),
-                        x + 20, y + 3, INK, false);
-                g.drawWordWrap(font, Component.translatable("guide.magick." + key + ".text"), x, y + 22, PAGE_W, INK);
+                fit(g, Component.translatable("guide.magick." + key + ".title").withStyle(ChatFormatting.BOLD), x + 20, y + 3, PAGE_W - 20, INK, false);
+                wrap(g, Component.translatable("guide.magick." + key + ".text"), x, y + 22, PAGE_W, INK);
             }
 
             @Override
@@ -557,119 +610,156 @@ public class GuideScreen extends Screen
         };
     }
 
-    private static final ResourceLocation RITUAL_MAP = ResourceLocation.fromNamespaceAndPath(Magick.MODID, "textures/gui/patron_ritual.png");
+    /** Um bloco da maquete de um ritual: posição em relação ao altar (y para cima) e o estado. */
+    private record Piece(int x, int y, int z, BlockState state) {}
 
-    /** O ritual do patrono: explicação à esquerda e o desenho do sigilo montado à direita. */
-    private Spread patronRitual()
+    /** Giro da maquete arrastada com o mouse (somado ao giro sozinho) e a inclinação. */
+    private float dragYaw, dragPitch;
+    private int[] modelBox = new int[4];
+
+    private static List<Piece> sacrificePieces()
     {
-        ItemStack altar = ModItems.PATRON_ALTAR.get().getDefaultInstance(), rune = ModItems.RUNE_STONE.get().getDefaultInstance(),
-                corner = ModItems.RUNE_STONE_CORNER.get().getDefaultInstance(), pillar = ModItems.RUNE_PILLAR.get().getDefaultInstance();
+        List<Piece> p = new ArrayList<>();
+        p.add(new Piece(0, 0, 0, ModBlocks.SACRIFICIAL_ALTAR.get().defaultBlockState()));
+        for (int[] b : com.yanonami.magick.patron.SacrificeRitual.BRAZIERS)
+            p.add(new Piece(b[0], 0, b[1], ModBlocks.SOUL_BRAZIER.get().defaultBlockState().setValue(com.yanonami.magick.block.SoulBrazierBlock.LIT, true)));
+        for (int[] s : com.yanonami.magick.patron.SacrificeRitual.STONES)
+            p.add(new Piece(s[0], 0, s[1], ModBlocks.BLOODSTONE.get().defaultBlockState()));
+        return p;
+    }
+
+    private static List<Piece> patronPieces()
+    {
+        List<Piece> p = new ArrayList<>();
+        p.add(new Piece(0, 0, 0, ModBlocks.PATRON_ALTAR.get().defaultBlockState()));
+        for (int[] r : com.yanonami.magick.patron.PatronRitual.RING)
+        {
+            boolean corner = com.yanonami.magick.patron.PatronRitual.isCorner(r[0], r[1]);
+            BlockState s = (corner ? ModBlocks.RUNE_STONE_CORNER : ModBlocks.RUNE_STONE).get().defaultBlockState()
+                    .setValue(com.yanonami.magick.block.RuneStoneBlock.TURN, com.yanonami.magick.patron.PatronRitual.expectedTurn(r[0], r[1]))
+                    .setValue(com.yanonami.magick.block.RuneStoneBlock.LIT, true);
+            p.add(new Piece(r[0], 0, r[1], s));
+            if (corner)
+                p.add(new Piece(r[0], 1, r[1], ModBlocks.RUNE_PILLAR.get().defaultBlockState()));
+        }
+        return p;
+    }
+
+    private static List<Piece> velmorathPieces()
+    {
+        List<Piece> p = sacrificePieces();
+        int k = com.yanonami.magick.boss.VelmorathRitual.PILLAR;
+        for (int[] c : new int[][] {{-k, -k}, {k, -k}, {k, k}, {-k, k}})
+        {
+            p.add(new Piece(c[0], 0, c[1], Blocks.CRYING_OBSIDIAN.defaultBlockState()));
+            p.add(new Piece(c[0], 1, c[1], Blocks.CRYING_OBSIDIAN.defaultBlockState()));
+            p.add(new Piece(c[0], 2, c[1], Blocks.END_ROD.defaultBlockState()));
+        }
+        return p;
+    }
+
+    private static List<Piece> quorvathPieces()
+    {
+        List<Piece> p = sacrificePieces();
+        int k = com.yanonami.magick.devourer.QuorvathRitual.COLUMN;
+        for (int[] c : new int[][] {{0, -k}, {k, 0}, {0, k}, {-k, 0}})
+        {
+            p.add(new Piece(c[0], 0, c[1], ModBlocks.BLOODSTONE.get().defaultBlockState()));
+            p.add(new Piece(c[0], 1, c[1], ModBlocks.BLOODSTONE.get().defaultBlockState()));
+            p.add(new Piece(c[0], 2, c[1], ModBlocks.SOUL_BRAZIER.get().defaultBlockState().setValue(com.yanonami.magick.block.SoulBrazierBlock.LIT, true)));
+        }
+        return p;
+    }
+
+    /**
+     * Página de um ritual: explicação à esquerda; à direita, a maquete 3D da construção (gira sozinha e com o mouse
+     * arrastado), as peças (nome ao passar o mouse) e uma legenda curta.
+     */
+    private Spread ritual(String key, ItemStack icon, List<Piece> pieces, ItemStack... parts)
+    {
         return new Spread()
         {
             @Override
             public void left(GuiGraphics g, int x, int y, int mx, int my)
             {
-                drawItem(g, altar, x, y - 2, mx, my);
-                g.drawString(font, Component.translatable("guide.magick.patron_ritual.title").withStyle(ChatFormatting.BOLD), x + 20, y + 3, INK, false);
-                g.drawWordWrap(font, Component.translatable("guide.magick.patron_ritual.text"), x, y + 22, PAGE_W, INK);
+                drawItem(g, icon, x, y - 2, mx, my);
+                fit(g, Component.translatable("guide.magick." + key + ".title").withStyle(ChatFormatting.BOLD), x + 20, y + 3, PAGE_W - 20, INK, false);
+                wrap(g, Component.translatable("guide.magick." + key + ".text"), x, y + 22, PAGE_W, INK);
             }
 
             @Override
             public void right(GuiGraphics g, int x, int y, int mx, int my)
             {
-                header(g, Component.translatable("guide.magick.patron_ritual.layout"), x, y);
-                // O desenho do sigilo completo, visto de cima.
-                int size = 88, ox = x + (PAGE_W - size) / 2, oy = y + 18;
-                g.fill(ox - 2, oy - 2, ox + size + 2, oy + size + 2, 0xFF2B1D14);
-                g.blit(RITUAL_MAP, ox, oy, size, size, 0, 0, 80, 80, 80, 80);
-                // As peças, com o nome ao passar o mouse.
-                ItemStack[] parts = {altar, rune, corner, pillar};
-                int sx = x + (PAGE_W - parts.length * 24 + 6) / 2;
+                header(g, Component.translatable("guide.magick." + key + ".layout"), x, y);
+                int bx = x + 4, by = y + 17, bw = PAGE_W - 8, bh = 86;
+                g.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF2B1D14);
+                g.fill(bx, by, bx + bw, by + bh, 0xFF3A2E28);
+                modelBox = new int[] {bx, by, bx + bw, by + bh};
+                g.enableScissor(bx, by, bx + bw, by + bh);
+                structure(g, pieces, bx + bw / 2, by + bh / 2 + 4, Math.min(bw, bh));
+                g.disableScissor();
+                int sx = x + (PAGE_W - parts.length * 21 + 3) / 2;
                 for (int i = 0; i < parts.length; i++)
-                    drawSlot(g, parts[i], sx + i * 24, oy + size + 6, mx, my);
-                g.drawWordWrap(font, Component.translatable("guide.magick.patron_ritual.legend"), x, oy + size + 28, PAGE_W, INK_SOFT);
+                    drawSlot(g, parts[i], sx + i * 21, by + bh + 4, mx, my);
+                wrap(g, Component.translatable("guide.magick." + key + ".legend"), x, by + bh + 25, PAGE_W, INK_SOFT);
             }
         };
     }
 
-    private static final ResourceLocation SACRIFICE_MAP = ResourceLocation.fromNamespaceAndPath(Magick.MODID, "textures/gui/sacrifice_ritual.png");
-
-    /** O ritual de sacrifício: explicação à esquerda e o desenho da construção à direita. */
-    private Spread sacrificeRitual()
+    /** A maquete: os blocos de verdade (com os modelos do jogo), girando, centrada em (cx, cy) dentro de "box" pixels. */
+    private void structure(GuiGraphics g, List<Piece> pieces, int cx, int cy, int box)
     {
-        ItemStack altar = ModItems.SACRIFICIAL_ALTAR.get().getDefaultInstance(), brazier = ModItems.SOUL_BRAZIER.get().getDefaultInstance(),
-                stone = ModItems.BLOODSTONE.get().getDefaultInstance(), dagger = ModItems.SACRIFICIAL_DAGGER.get().getDefaultInstance();
-        return new Spread()
+        int minX = 0, maxX = 0, minY = 0, maxY = 0, minZ = 0, maxZ = 0;
+        for (Piece p : pieces)
         {
-            @Override
-            public void left(GuiGraphics g, int x, int y, int mx, int my)
+            minX = Math.min(minX, p.x()); maxX = Math.max(maxX, p.x());
+            minY = Math.min(minY, p.y()); maxY = Math.max(maxY, p.y());
+            minZ = Math.min(minZ, p.z()); maxZ = Math.max(maxZ, p.z());
+        }
+        float span = Math.max(maxX - minX, maxZ - minZ) + 1;
+        float s = box / (span * 1.3f + (maxY - minY + 1) * 0.5f);
+        float yaw = (System.currentTimeMillis() % 36000L) / 100f + dragYaw;
+        PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.translate(cx, cy, 150);
+        ps.scale(s, -s, s);
+        ps.mulPose(Axis.XP.rotationDegrees(30 + dragPitch));
+        ps.mulPose(Axis.YP.rotationDegrees(yaw));
+        ps.translate(-(minX + maxX + 1) / 2f, -(minY + maxY + 1) / 2f, -(minZ + maxZ + 1) / 2f);
+        Lighting.setupFor3DItems();
+        var blocks = Minecraft.getInstance().getBlockRenderer();
+        MultiBufferSource.BufferSource buffers = g.bufferSource();
+        // Um chão de lajotas escuras por baixo, para dar noção de onde cada peça fica.
+        BlockState floor = Blocks.DEEPSLATE_TILES.defaultBlockState();
+        for (int x = minX; x <= maxX; x++)
+            for (int z = minZ; z <= maxZ; z++)
             {
-                drawItem(g, altar, x, y - 2, mx, my);
-                g.drawString(font, Component.translatable("guide.magick.sacrifice_ritual.title").withStyle(ChatFormatting.BOLD), x + 20, y + 3, INK, false);
-                g.drawWordWrap(font, Component.translatable("guide.magick.sacrifice_ritual.text"), x, y + 22, PAGE_W, INK);
+                ps.pushPose();
+                ps.translate(x, minY - 1, z);
+                blocks.renderSingleBlock(floor, ps, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
+                ps.popPose();
             }
-
-            @Override
-            public void right(GuiGraphics g, int x, int y, int mx, int my)
-            {
-                header(g, Component.translatable("guide.magick.sacrifice_ritual.layout"), x, y);
-                int size = 88, ox = x + (PAGE_W - size) / 2, oy = y + 18;
-                g.fill(ox - 2, oy - 2, ox + size + 2, oy + size + 2, 0xFF2B1D14);
-                g.fill(ox, oy, ox + size, oy + size, 0xFF4A3A30);
-                g.blit(SACRIFICE_MAP, ox, oy, size, size, 0, 0, 80, 80, 80, 80);
-                ItemStack[] parts = {altar, brazier, stone, dagger};
-                int sx = x + (PAGE_W - parts.length * 24 + 6) / 2;
-                for (int i = 0; i < parts.length; i++)
-                    drawSlot(g, parts[i], sx + i * 24, oy + size + 6, mx, my);
-                g.drawWordWrap(font, Component.translatable("guide.magick.sacrifice_ritual.legend"), x, oy + size + 28, PAGE_W, INK_SOFT);
-            }
-        };
+        for (Piece p : pieces)
+        {
+            ps.pushPose();
+            ps.translate(p.x(), p.y(), p.z());
+            blocks.renderSingleBlock(p.state(), ps, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
+            ps.popPose();
+        }
+        g.flush();
+        ps.popPose();
     }
 
-    /** O ritual de Velmorath: explicação à esquerda e a planta (9x9, vista de cima) montada com os próprios itens à direita. */
-    private Spread velmorathRitual()
+    @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy)
     {
-        ItemStack altar = ModItems.SACRIFICIAL_ALTAR.get().getDefaultInstance(), brazier = ModItems.SOUL_BRAZIER.get().getDefaultInstance(),
-                stone = ModItems.BLOODSTONE.get().getDefaultInstance(), egg = new ItemStack(Items.DRAGON_EGG),
-                obsidian = new ItemStack(Items.CRYING_OBSIDIAN), rod = new ItemStack(Items.END_ROD);
-        return new Spread()
+        if (button == 0 && mx >= modelBox[0] && mx < modelBox[2] && my >= modelBox[1] && my < modelBox[3])
         {
-            @Override
-            public void left(GuiGraphics g, int x, int y, int mx, int my)
-            {
-                drawItem(g, egg, x, y - 2, mx, my);
-                g.drawString(font, Component.translatable("guide.magick.velmorath_ritual.title").withStyle(ChatFormatting.BOLD), x + 20, y + 3, INK, false);
-                g.drawWordWrap(font, Component.translatable("guide.magick.velmorath_ritual.text"), x, y + 22, PAGE_W, INK);
-            }
-
-            @Override
-            public void right(GuiGraphics g, int x, int y, int mx, int my)
-            {
-                header(g, Component.translatable("guide.magick.velmorath_ritual.layout"), x, y);
-                int cell = 10, size = cell * 9, ox = x + (PAGE_W - size) / 2, oy = y + 16;
-                g.fill(ox - 2, oy - 2, ox + size + 2, oy + size + 2, 0xFF2B1D14);
-                for (int i = 0; i < 81; i++)
-                    g.fill(ox + i % 9 * cell, oy + i / 9 * cell, ox + i % 9 * cell + cell - 1, oy + i / 9 * cell + cell - 1, 0xFF4A3A30);
-                piece(g, altar, 0, 0, ox, oy, cell);
-                for (int[] b : com.yanonami.magick.patron.SacrificeRitual.BRAZIERS)
-                    piece(g, brazier, b[0], b[1], ox, oy, cell);
-                for (int[] s : com.yanonami.magick.patron.SacrificeRitual.STONES)
-                    piece(g, stone, s[0], s[1], ox, oy, cell);
-                int p = com.yanonami.magick.boss.VelmorathRitual.PILLAR;
-                for (int[] c : new int[][] {{-p, -p}, {p, -p}, {p, p}, {-p, p}})
-                    piece(g, obsidian, c[0], c[1], ox, oy, cell);
-                ItemStack[] parts = {altar, brazier, stone, obsidian, rod};
-                int sx = x + (PAGE_W - parts.length * 22 + 4) / 2;
-                for (int i = 0; i < parts.length; i++)
-                    drawSlot(g, parts[i], sx + i * 22, oy + size + 5, mx, my);
-                g.drawWordWrap(font, Component.translatable("guide.magick.velmorath_ritual.legend"), x, oy + size + 26, PAGE_W, INK_SOFT);
-            }
-
-            private void piece(GuiGraphics g, ItemStack item, int dx, int dz, int ox, int oy, int cell)
-            {
-                smallItem(g, item, ox + (dx + 4) * cell - 1, oy + (dz + 4) * cell - 2);
-            }
-        };
+            dragYaw += (float) dx * 2f;
+            dragPitch = Mth.clamp(dragPitch + (float) dy * 1.5f, -25f, 55f);
+            return true;
+        }
+        return super.mouseDragged(mx, my, button, dx, dy);
     }
 
     /** Página só de texto: "guide.magick.<key>.title/.text" à esquerda e ".title2/.text2" à direita. */
@@ -682,8 +772,8 @@ public class GuideScreen extends Screen
             public void left(GuiGraphics g, int x, int y, int mx, int my)
             {
                 drawItem(g, icon, x, y - 2, mx, my);
-                g.drawString(font, Component.translatable("guide.magick.arcana_info.title").withStyle(ChatFormatting.BOLD), x + 20, y + 3, INK, false);
-                g.drawWordWrap(font, Component.translatable("guide.magick.arcana_info.text"), x, y + 22, PAGE_W, INK);
+                fit(g, Component.translatable("guide.magick.arcana_info.title").withStyle(ChatFormatting.BOLD), x + 20, y + 3, PAGE_W - 20, INK, false);
+                wrap(g, Component.translatable("guide.magick.arcana_info.text"), x, y + 22, PAGE_W, INK);
             }
 
             @Override
@@ -694,16 +784,16 @@ public class GuideScreen extends Screen
                 if (a == null)
                     return;
                 drawItem(g, ModItems.essence(a.element).getDefaultInstance(), x, y + 20, mx, my);
-                g.drawString(font, Component.translatable("arcana.magick." + a.id).withStyle(ChatFormatting.BOLD), x + 20, y + 25, INK, false);
-                g.drawWordWrap(font, a.description(), x, y + 44, PAGE_W, INK);
+                fit(g, Component.translatable("arcana.magick." + a.id).withStyle(ChatFormatting.BOLD), x + 20, y + 25, PAGE_W - 20, INK, false);
+                wrap(g, a.description(), x, y + 44, PAGE_W, INK);
                 int ty = y + 50 + font.wordWrapHeight(a.description(), PAGE_W);
                 boolean pact = com.yanonami.magick.client.arcana.ClientArcana.pact();
-                g.drawWordWrap(font, Component.translatable("gui.magick.arcana.bonus", Math.round((com.yanonami.magick.arcana.ArcanaData.BLOOD_BONUS
+                wrap(g, Component.translatable("gui.magick.arcana.bonus", Math.round((com.yanonami.magick.arcana.ArcanaData.BLOOD_BONUS
                         + (pact ? com.yanonami.magick.arcana.ArcanaData.PACT_BONUS : 0)) * 100)), x, ty, PAGE_W, INK);
                 ty += 22;
-                g.drawWordWrap(font, Component.translatable("guide.magick.arcana_info.demon", Component.translatable("arcana.magick." + a.id + ".demon")), x, ty, PAGE_W, INK);
+                wrap(g, Component.translatable("guide.magick.arcana_info.demon", Component.translatable("arcana.magick." + a.id + ".demon")), x, ty, PAGE_W, INK);
                 ty += 22;
-                g.drawWordWrap(font, pact ? Component.translatable("gui.magick.arcana.pact_yes", Component.translatable("arcana.magick." + a.id + ".demon"))
+                wrap(g, pact ? Component.translatable("gui.magick.arcana.pact_yes", Component.translatable("arcana.magick." + a.id + ".demon"))
                         : Component.translatable("gui.magick.arcana.pact_no"), x, ty, PAGE_W, pact ? 0x8A1010 : INK);
             }
         };
@@ -717,15 +807,15 @@ public class GuideScreen extends Screen
             public void left(GuiGraphics g, int x, int y, int mx, int my)
             {
                 drawItem(g, icon, x, y - 2, mx, my);
-                g.drawString(font, Component.translatable("guide.magick." + key + ".title").withStyle(ChatFormatting.BOLD), x + 20, y + 3, INK, false);
-                g.drawWordWrap(font, Component.translatable("guide.magick." + key + ".text"), x, y + 22, PAGE_W, INK);
+                fit(g, Component.translatable("guide.magick." + key + ".title").withStyle(ChatFormatting.BOLD), x + 20, y + 3, PAGE_W - 20, INK, false);
+                wrap(g, Component.translatable("guide.magick." + key + ".text"), x, y + 22, PAGE_W, INK);
             }
 
             @Override
             public void right(GuiGraphics g, int x, int y, int mx, int my)
             {
                 header(g, Component.translatable("guide.magick." + key + ".title2"), x, y);
-                g.drawWordWrap(font, Component.translatable("guide.magick." + key + ".text2"), x, y + 22, PAGE_W, INK);
+                wrap(g, Component.translatable("guide.magick." + key + ".text2"), x, y + 22, PAGE_W, INK);
             }
         };
     }
@@ -739,9 +829,8 @@ public class GuideScreen extends Screen
             public void left(GuiGraphics g, int x, int y, int mx, int my)
             {
                 drawItem(g, potion, x, y - 2, mx, my);
-                g.drawString(font, Component.translatable("guide.magick.mana_potion.title").withStyle(ChatFormatting.BOLD),
-                        x + 20, y + 3, INK, false);
-                g.drawWordWrap(font, Component.translatable("guide.magick.mana_potion.text", ManaPotionItem.RESTORE),
+                fit(g, Component.translatable("guide.magick.mana_potion.title").withStyle(ChatFormatting.BOLD), x + 20, y + 3, PAGE_W - 20, INK, false);
+                wrap(g, Component.translatable("guide.magick.mana_potion.text", ManaPotionItem.RESTORE),
                         x, y + 22, PAGE_W, INK);
             }
 
@@ -770,7 +859,7 @@ public class GuideScreen extends Screen
             @Override
             public void left(GuiGraphics g, int x, int y, int mx, int my)
             {
-                g.drawString(font, result.getHoverName().copy().withStyle(ChatFormatting.BOLD), x, y, darken(page.getElement().glowColor()), false);
+                fit(g, result.getHoverName().copy().withStyle(ChatFormatting.BOLD), x, y, PAGE_W, darken(page.getElement().glowColor()), false);
                 g.drawString(font, Component.translatable("tooltip.magick.element", page.getElement().displayName()), x, y + 11, INK_SOFT, false);
 
                 // A arte da página, sobre o papel da cor do elemento.
@@ -788,16 +877,16 @@ public class GuideScreen extends Screen
                 int tx = ax + 56;
                 if (spell != null)
                 {
-                    g.drawWordWrap(font, Component.translatable("guide.magick.mana", spell.manaCost()), tx, ty, PAGE_W - 58, 0xFF2F55C8);
-                    g.drawWordWrap(font, Component.translatable("guide.magick.cooldown",
+                    wrap(g, Component.translatable("guide.magick.mana", spell.manaCost()), tx, ty, PAGE_W - 58, 0xFF2F55C8);
+                    wrap(g, Component.translatable("guide.magick.cooldown",
                             String.format(Locale.ROOT, "%.1f", spell.cooldownTicks() / 20f)), tx, ty + 20, PAGE_W - 58, INK_SOFT);
                     if (spell.isChanneled())
-                        g.drawWordWrap(font, Component.translatable("guide.magick.channeled"), tx, ty + 30, PAGE_W - 58,
+                        wrap(g, Component.translatable("guide.magick.channeled"), tx, ty + 30, PAGE_W - 58,
                                 darken(page.getElement().glowColor()));
                 }
                 String key = "guide.magick." + id;
                 if (Language.getInstance().has(key))
-                    g.drawWordWrap(font, Component.translatable(key), x, ay + 56, PAGE_W, INK);
+                    wrap(g, Component.translatable(key), x, ay + 56, PAGE_W, INK);
             }
 
             @Override
@@ -817,7 +906,7 @@ public class GuideScreen extends Screen
                 int ry = cy + 46;
                 g.drawCenteredString(font, "\u2193", x + PAGE_W / 2, ry - 6, INK);
                 drawSlot(g, result, cx, ry + 4, mx, my);
-                g.drawWordWrap(font, Component.translatable("guide.magick.ritual_hint"), x, ry + 28, PAGE_W, INK_SOFT);
+                wrap(g, Component.translatable("guide.magick.ritual_hint"), x, ry + 28, PAGE_W, INK_SOFT);
             }
         };
     }
@@ -842,6 +931,7 @@ public class GuideScreen extends Screen
         g.fill(left + W / 2 - 1, top - 3, left + W / 2 + 1, top + H + 3, 0xFF000000 | view.color());
         drawTabs(g, mx, my);
 
+        bottom = top + H - 24;
         Spread s = view.spreads().get(spread);
         s.left(g, left + 12, top + 12, mx, my);
         s.right(g, left + W / 2 + 8, top + 12, mx, my);
@@ -945,8 +1035,41 @@ public class GuideScreen extends Screen
 
     private void header(GuiGraphics g, Component text, int x, int y)
     {
-        g.drawCenteredString(font, text.copy().withStyle(ChatFormatting.BOLD), x + PAGE_W / 2, y + 2, INK);
+        Component bold = text.copy().withStyle(ChatFormatting.BOLD);
+        int w = Math.min(PAGE_W - 4, font.width(bold));
+        fit(g, bold, x + (PAGE_W - w) / 2, y + 2, PAGE_W - 4, INK, true);
         g.fill(x + 8, y + 13, x + PAGE_W - 8, y + 14, SLOT_EDGE);
+    }
+
+    /** Uma linha que encolhe para caber na largura (nunca invade a outra página). */
+    private void fit(GuiGraphics g, Component text, int x, int y, int width, int color, boolean shadow)
+    {
+        int w = font.width(text);
+        float s = w > width ? width / (float) w : 1f;
+        g.pose().pushPose();
+        g.pose().translate(x, y + (1 - s) * font.lineHeight / 2f, 0);
+        g.pose().scale(s, s, 1f);
+        g.drawString(font, text, 0, 0, color, shadow);
+        g.pose().popPose();
+    }
+
+    /** Texto com quebra de linha que encolhe até caber entre y e o fim da folha (acima das setas). */
+    private void wrap(GuiGraphics g, net.minecraft.network.chat.FormattedText text, int x, int y, int width, int color)
+    {
+        int room = bottom - y;
+        float s = 1f;
+        List<net.minecraft.util.FormattedCharSequence> lines = font.split(text, width);
+        while (s > 0.5f && lines.size() * font.lineHeight * s > room)
+        {
+            s -= 0.05f;
+            lines = font.split(text, (int) (width / s));
+        }
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(s, s, 1f);
+        for (int i = 0; i < lines.size(); i++)
+            g.drawString(font, lines.get(i), 0, i * font.lineHeight, color, false);
+        g.pose().popPose();
     }
 
     /** Grade 3x3 de uma receita da mesa de trabalho, lida do jogo (então sempre bate com a receita real). */

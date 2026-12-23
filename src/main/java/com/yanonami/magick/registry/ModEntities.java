@@ -591,6 +591,26 @@ public final class ModEntities
             () -> EntityType.Builder.<com.yanonami.magick.boss.VelmorathOmenEntity>of(com.yanonami.magick.boss.VelmorathOmenEntity::new, MobCategory.MISC)
                     .sized(0.8f, 0.8f).fireImmune().clientTrackingRange(10).updateInterval(1).build("velmorath_omen"));
 
+
+    /** O Teatro de Tessaloth: a marionete Pompom (o chefe que luta) e o titereiro gigante. */
+    public static final RegistryObject<EntityType<com.yanonami.magick.theater.PompomEntity>> POMPOM = ENTITIES.register("pompom",
+            () -> EntityType.Builder.of(com.yanonami.magick.theater.PompomEntity::new, MobCategory.MONSTER)
+                    .sized(2.2f, 2.6f).fireImmune().clientTrackingRange(10).build("pompom"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.theater.TessalothEntity>> TESSALOTH = ENTITIES.register("tessaloth",
+            () -> EntityType.Builder.<com.yanonami.magick.theater.TessalothEntity>of(com.yanonami.magick.theater.TessalothEntity::new, MobCategory.MISC)
+                    .sized(4f, 14f).fireImmune().clientTrackingRange(12).updateInterval(2).build("tessaloth"));
+
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.theater.TheaterPropEntity>> THEATER_PROP = ENTITIES.register("theater_prop",
+            () -> EntityType.Builder.<com.yanonami.magick.theater.TheaterPropEntity>of(com.yanonami.magick.theater.TheaterPropEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 0.6f).fireImmune().clientTrackingRange(10).updateInterval(1).build("theater_prop"));
+
+    /** Quorvath, o Devorador: a cerimônia do pacto, o bichinho no ombro e o grimório no chão. */
+    public static final RegistryObject<EntityType<com.yanonami.magick.devourer.QuorvathEntity>> QUORVATH = ENTITIES.register("quorvath",
+            () -> EntityType.Builder.<com.yanonami.magick.devourer.QuorvathEntity>of(com.yanonami.magick.devourer.QuorvathEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).fireImmune().clientTrackingRange(10).updateInterval(1).build("quorvath"));
+
     private ModEntities() {}
 
     public static void register(IEventBus modBus)

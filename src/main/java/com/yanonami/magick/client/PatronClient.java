@@ -73,6 +73,10 @@ public final class PatronClient
     {
         if (state != PatronData.State.NONE || patron.attemptsLeft() <= 0)
             return;
+        // Quem tem Quorvath não pode ter patrono: o dono é visto pelo bichinho dele, que anda sempre junto.
+        var me = Minecraft.getInstance().player;
+        if (me == null || !me.level().getEntitiesOfClass(com.yanonami.magick.devourer.QuorvathEntity.class, me.getBoundingBox().inflate(64), q -> q.owner() == me).isEmpty())
+            return;
         Minecraft.getInstance().setScreen(new ConquestScreen(patron));
     }
 

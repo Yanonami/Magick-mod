@@ -33,7 +33,7 @@ public class ConquestResultPacket
     public void handle(Supplier<NetworkEvent.Context> ctx)
     {
         ServerPlayer player = ctx.get().getSender();
-        if (player != null && player.level().getEntity(entityId) instanceof PatronEntity patron)
+        if (player != null && !com.yanonami.magick.devourer.QuorvathData.has(player) && player.level().getEntity(entityId) instanceof PatronEntity patron)
             patron.conquestResult(player, success);
     }
 }

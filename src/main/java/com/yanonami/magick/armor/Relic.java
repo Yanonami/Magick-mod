@@ -14,7 +14,8 @@ public enum Relic implements ArmorMaterial
 {
     VOID_MASK("void_mask", SpellElement.GRAVITY, ArmorItem.Type.HELMET, 3, 363),
     CRIMSON_VESTIGE("crimson_vestige", SpellElement.DEATH, ArmorItem.Type.CHESTPLATE, 7, 450),
-    CRYSTAL_WINGS("crystal_wings", SpellElement.GRAVITY, ArmorItem.Type.CHESTPLATE, 5, 520);
+    CRYSTAL_WINGS("crystal_wings", SpellElement.GRAVITY, ArmorItem.Type.CHESTPLATE, 5, 520),
+    VELMORATH_MASK("velmorath_mask", SpellElement.GRAVITY, ArmorItem.Type.HELMET, 4, 600);
 
     public final String id;
     public final SpellElement element;

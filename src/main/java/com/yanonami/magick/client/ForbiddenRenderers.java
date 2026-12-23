@@ -818,7 +818,7 @@ public final class ForbiddenRenderers
     }
 
     /** Feixe de luz de a até b (duas faixas cruzadas). */
-    static void beam(PoseStack pose, MultiBufferSource buffers, Vec3 a, Vec3 b, float w, float[] c0, float[] c1, float alpha)
+    public static void beam(PoseStack pose, MultiBufferSource buffers, Vec3 a, Vec3 b, float w, float[] c0, float[] c1, float alpha)
     {
         Vec3 d = b.subtract(a);
         float len = (float) d.length();

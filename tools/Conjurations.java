@@ -34,7 +34,52 @@ public class Conjurations extends Weapons
         relic("crimson_vestige", "ArmorCrimsonVestige", Conjurations::vestige);
         icon("void_mask", MASK_ICON);
         icon("crimson_vestige", VESTIGE_ICON);
+        relic("velmorath_mask", "ArmorVelmorathMask", Conjurations::velmorathMask);
+        icon("velmorath_mask", JESTER_ICON);
     }
+
+    // ---------- Relíquia: Máscara de Velmorath (a máscara de teatro e o chapéu de bobo do chefe) ----------
+
+
+    /** Losangos de arlequim (roxo, preto e um fio de ouro), para o capuz e o chapéu. */
+    static Painter harlequin(int a, int b)
+    {
+        return (f, x, y, w, h) -> {
+            int u = Math.floorMod(x + y, 4), v = Math.floorMod(x - y, 4);
+            if (u == 0 && v == 0 && Math.floorMod(x, 8) == 0) return noise(0xC99A44, 8);
+            return noise(Math.floorMod((x + y) / 4 + (x - y + 400) / 4, 2) == 0 ? a : b, 4);
+        };
+    }
+
+    static void velmorathMask(Model model)
+    {
+        Part head = model.get("head");
+        Painter hood = harlequin(0x2A1F3C, 0x120E18);
+        head.box(-4, -8, -4, 8, 8, 8, 0.6f, (f, x, y, w, h) -> f == Face.FRONT ? CLEAR : hood.paint(f, x, y, w, h));
+        // Chapéu de bobo: faixa de ouro com losangos e três pontas compridas que caem curvando, cada uma com guizo.
+        head.box(-5, -10, -5, 10, 3, 10, 0.1f, (f, x, y, w, h) -> f == Face.TOP ? noise(0x2A1F3C, 4)
+                : Math.floorMod(x, 3) == 1 && y == 1 ? glow(Math.floorMod(x / 3, 2) == 0 ? 0x9A5AF0 : 0xE04A5A) : noise(y == 0 ? 0xF0D080 : 0xC99A44, 7));
+        Painter bell = (f, x, y, w, h) -> y == h / 2 ? noise(0x7A5418, 5) : f == Face.FRONT && x == 0 && y == 0 ? glow(0xFFF0B0) : noise(y == 0 ? 0xF0D080 : 0xC99A44, 8);
+        double[][] horns = {{-3, 0, -50, 0}, {3, 0, 50, 0}, {0, 3, 0, -50}};
+        int[][] colors = {{0x5A2A8A, 0x120E18}, {0xE8E2EE, 0x120E18}, {0x8A1A2A, 0x120E18}};
+        for (int i = 0; i < horns.length; i++)
+        {
+            double[] n = horns[i];
+            Painter felt = harlequin(colors[i][0], colors[i][1]);
+            Part p = named("horn" + i + "_0", head, n[0], -9.5, n[1], n[3], 0, n[2]);
+            up(p, 4, 4, 4, 0f, felt);
+            p = named("horn" + i + "_1", p, 0, -3.6, 0, n[3] * 0.6, 0, n[2] * 0.6);
+            up(p, 3, 4, 3, 0f, felt);
+            p = named("horn" + i + "_2", p, 0, -3.6, 0, n[3] * 0.7, 0, n[2] * 0.7);
+            up(p, 2, 4, 2, 0f, felt);
+            named("bell" + i, p, 0, -4, 0, 0, 0, 0).box(-1.5f, -3, -1.5f, 3, 3, 3, 0f, bell);
+        }
+    }
+
+    static final String[] JESTER_ICON = {
+            "................", ".g............g.", ".vp..........WW.", "..pp...gg...WW..", "...pp.mmmm.WW...", "...ppmmmmmmWW...",
+            "....pmmmmmmW....", "...gggggggggg...", "...gpgrgpgrgpg..", "...gggggggggg...", "...kk......kk...", "...kd......dk...",
+            "...kd......dk...", "...kk......kk...", "................", "................"};
 
     static void conjure(String id, String cls, Forge forge) throws Exception
     {
@@ -311,27 +356,67 @@ public class Conjurations extends Weapons
 
     // ---------- Relíquia: Máscara do Vazio ----------
 
+    /** O rosto da máscara (9x9): obsidiana, olhos fundos com pupilas acesas, a rachadura violeta e a boca em fenda. */
+    static final String[] VOID_FACE = {
+            "kkkkkkkkk",
+            "kbbbkbbbk",
+            "koEokoEok",
+            "koookooqk",
+            "kkkknkkqk",
+            "kckknkqck",
+            "kkkkkkqkk",
+            "kkmmmmmkk",
+            ".kkkkkkk."};
+
     static void voidMask(Model model)
     {
         Part head = model.get("head");
-        Painter shadow = (f, x, y, w, h) -> {
-            if (f == Face.FRONT)
+        // Capuz de pano escuro com pontos violeta; a frente fica por conta da máscara.
+        head.box(-4, -8, -4, 8, 8, 8, 0.6f, (f, x, y, w, h) -> f == Face.FRONT ? CLEAR
+                : f == Face.TOP && x == w / 2 ? noise(0x2A1F3C, 3) : noise(y == 0 ? 0x1C1826 : Math.floorMod(x, 3) == 0 ? 0x14101C : 0x0C0A12, 3));
+        Painter obsidian = (f, x, y, w, h) -> noise(f == Face.TOP ? 0x3A3250 : y == 0 ? 0x2E2840 : 0x1A1624, 4);
+        Part mask = named("mask", head, 0, -4, -5.2, 0, 0, 0);
+        mask.box(-4.5f, -4.5f, 0, 9, 9, 1, 0f, (f, x, y, w, h) -> {
+            if (f != Face.FRONT) return obsidian.paint(f, x, y, w, h);
+            return switch (VOID_FACE[y].charAt(x))
             {
-                // Um redemoinho no lugar do rosto.
-                double dx = x - 3.5, dy = y - 4, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx) + d * 1.1;
-                if (d < 0.8) return glow(0xE6CCFF);
-                if (d < 3.6 && Math.sin(a * 2) > 0.55) return glow(d < 2 ? 0x9A5AF0 : 0x4A2090);
-                return 0x020204;
-            }
-            return noise(Math.floorMod(x * 5 + y * 3, 7) == 0 ? 0x1A1624 : 0x08070C, 2);
-        };
-        head.box(-4, -8, -4, 8, 8, 8, 0.8f, shadow);
-        // Farrapos de sombra que se soltam para trás e para cima.
-        Painter shred = (f, x, y, w, h) -> y == 0 ? glow(0x5A24A8) : noise(0x0A080E, 3);
-        double[][] at = {{-3, -8, 1, -20, -15, 5}, {0, -8.6, 0, -30, 0, 7}, {3, -8, 1, -20, 15, 5}, {-4.6, -5, 2, -60, -25, 6}, {4.6, -5, 2, -60, 25, 6},
-                {-3, -6, 4.6, -75, -10, 8}, {0, -7, 4.6, -68, 0, 9}, {3, -6, 4.6, -75, 10, 8}, {-2, -2, 4.6, -100, -12, 6}, {2, -2, 4.6, -100, 12, 6}};
+                case 'b' -> noise(0x3A3250, 4);
+                case 'o' -> 0x020204;
+                case 'E' -> glow(0xF0DCFF);
+                case 'q' -> glow(0x9A5AF0);
+                case 'n' -> noise(0x2A2438, 4);
+                case 'c' -> noise(0x262034, 4);
+                case 'm' -> glow(0x2A0E4A);
+                case '.' -> CLEAR;
+                default -> noise(0x1A1624, 4);
+            };
+        });
+        // Relevo: testa saltada, nariz e maçãs do rosto.
+        mask.box(-4, -3.2f, -0.8f, 8, 1, 1, 0f, obsidian);
+        mask.box(-0.5f, -1.5f, -0.9f, 1, 3, 1, 0f, obsidian);
+        for (int s : new int[] {-1, 1})
+            at(mask, s * 2.8, 1.2, -0.5, 0, s * 20, 0).box(-1, -0.5f, -0.5f, 2, 1, 1, 0f, obsidian);
+        // Coroa de espinhos de obsidiana, o do meio mais alto, cada um com a ponta acesa.
+        for (int i = -2; i <= 2; i++)
+        {
+            Part spike = at(head, i * 1.7, -8.4, -4.2, -12, 0, i * 14);
+            up(spike, 2, 2 + (2 - Math.abs(i)), 2, 0f, obsidian);
+            Part tip = at(spike, 0, -(2 + (2 - Math.abs(i))) + 0.2, 0, -8, 0, 0);
+            up(tip, 1, 2 + (2 - Math.abs(i)), 1, 0f, (f, x, y, w, h) -> y == 0 ? glow(0xC890FF) : noise(0x2E2840, 4));
+        }
+        // Mechas de sombra soltas do capuz, afinando até a ponta violeta.
+        Painter smoke = (f, x, y, w, h) -> noise(Math.floorMod(y, 3) == 0 ? 0x1A1428 : 0x0A080E, 3);
+        double[][] at = {{-3, -8, 1, -20, -15, 5}, {0, -8.6, 1.5, -30, 0, 6}, {3, -8, 1, -20, 15, 5}, {-4.6, -5, 2, -60, -25, 6}, {4.6, -5, 2, -60, 25, 6},
+                {-3, -6, 4.6, -75, -10, 7}, {0, -7, 4.6, -68, 0, 8}, {3, -6, 4.6, -75, 10, 7}, {-2, -2, 4.6, -100, -12, 6}, {2, -2, 4.6, -100, 12, 6}};
         for (int i = 0; i < at.length; i++)
-            up(named("flame" + i, head, at[i][0], at[i][1], at[i][2], at[i][3], 0, at[i][4]), 2 + i % 2, (int) at[i][5], 1, -0.05f, shred);
+        {
+            int len = (int) at[i][5];
+            Part flame = named("flame" + i, head, at[i][0], at[i][1], at[i][2], at[i][3], 0, at[i][4]);
+            up(flame, 3, len, 2, -0.05f, smoke);
+            Part mid = at(flame, 0, -len + 0.3, 0, 14, 0, i % 2 == 0 ? 12 : -12);
+            up(mid, 2, len - 1, 1, 0f, smoke);
+            up(at(mid, 0, -len + 1.3, 0, 16, 0, i % 2 == 0 ? 14 : -14), 1, 3, 1, 0f, (f, x, y, w, h) -> glow(y == 0 ? 0xC890FF : 0x5A24A8));
+        }
     }
 
     // ---------- Relíquia: Vestígio Carmesim (sangue vivo agarrado ao corpo) ----------
@@ -339,40 +424,77 @@ public class Conjurations extends Weapons
     static void vestige(Model model)
     {
         Part body = model.get("body");
-        // Veias que deixam ver a roupa por baixo; o coração no peito.
+        // Carne viva: veias acesas serpenteando, mais clara no alto.
         Painter flesh = (f, x, y, w, h) -> {
-            if (f == Face.FRONT && Math.abs(2 * x - (w - 1)) + 2 * Math.abs(y - 3) <= 4)
-                return glow(Math.abs(2 * x - (w - 1)) <= 1 && y == 3 ? 0xFFB0A0 : 0xFF2A4A);
-            int k = Math.floorMod(x * x + y * 3 + x * y, 7);
-            if (k < 2 && y > 4) return CLEAR;
-            return k == 3 ? glow(0xE0183A) : noise(y < 4 ? 0x7A0A20 : 0x4A0616, 7);
+            int vein = Math.floorMod(x + (int) Math.round(Math.sin(y * 0.9 + x * 0.5) * 1.5), 4);
+            if (vein == 0) return glow(y % 5 == 0 ? 0xFF5A6A : 0xC0142E);
+            return noise(y == 0 ? 0x8A1426 : vein == 2 ? 0x4A0616 : 0x5E0A1C, 6);
         };
-        body.box(-4, 0, -2, 8, 12, 4, 0.9f, flesh);
-        body.box(-5, -1, -3, 10, 3, 6, 0.1f, (f, x, y, w, h) -> y == h - 1 && x % 3 == 1 ? CLEAR : x % 4 == 1 ? glow(0xE0183A) : noise(0x5A0818, 7));
-        Painter lash = (f, x, y, w, h) -> x == w / 2 && y % 3 != 0 ? glow(0xFF2A4A) : noise(0x6A0A1C, 7);
-        // Seis tentáculos nas costas, cada um em quatro gomos encadeados (tendril<i> a tendril<i+18>).
+        Painter bone = (f, x, y, w, h) -> noise(y == 0 || f == Face.TOP ? 0xF0E6D0 : 0xC8BC9A, 5);
+        body.box(-4, 0, -2, 8, 12, 4, 0.6f, flesh);
+        // Costelas de osso abraçando o peito.
+        for (int i = 0; i < 4; i++)
+            for (int s : new int[] {-1, 1})
+                at(body, s * 2.4, 2.6 + i * 1.9, -2.8, 0, 0, s * (-12 - i * 6)).box(-1.5f, -0.5f, -0.5f, 3, 1, 1, 0f, bone);
+        body.box(-0.5f, 2, -3.1f, 1, 8, 1, 0f, bone);
+        // O coração no peito, com veias acesas saindo dele.
+        Part heart = named("heart", body, 0, 4, -3.4, 0, 0, 0);
+        heart.box(-1.5f, -1.5f, -0.8f, 3, 3, 2, 0f, (f, x, y, w, h) -> glow(x == 1 && y == 1 ? 0xFFD0C8 : y == 0 ? 0xFF6A7A : 0xE0183A));
+        for (int s : new int[] {-1, 1})
+        {
+            at(heart, s * 1.6, -1.2, 0, 0, 0, s * 40).box(-0.5f, -2, -0.5f, 1, 2, 1, 0f, (f, x, y, w, h) -> glow(0xC0142E));
+            at(heart, s * 1.2, 1.6, 0, 0, 0, s * -35).box(-0.5f, 0, -0.5f, 1, 3, 1, 0f, (f, x, y, w, h) -> glow(0xA0122A));
+        }
+        // Gola carnuda em volta do pescoço, com dobras.
+        body.box(-5, -1.2f, -3.2f, 10, 3, 6, 0.2f, (f, x, y, w, h) -> x % 3 == 1 && y == 0 ? glow(0xE0183A) : noise(y == 0 ? 0x8A1426 : 0x5A0818, 6));
+        // Ombreiras com três espinhos de osso cada.
+        for (int s : new int[] {-1, 1})
+        {
+            Part sh = at(body, s * 5.2, 0.6, 0, 0, 0, s * -18);
+            sh.box(-2.5f, -1.5f, -3, 5, 3, 6, 0.1f, flesh);
+            sh.box(-2, -2.3f, -2.5f, 4, 1, 5, 0f, (f, x, y, w, h) -> noise(0x8A1426, 6));
+            for (int k = 0; k < 3; k++)
+            {
+                Part thorn = at(sh, s * 0.8, -2, -2 + k * 2, -10 + k * 10, 0, s * 35);
+                up(thorn, 1, 3, 1, 0.1f, bone);
+                up(at(thorn, 0, -2.8, 0, 0, 0, s * 25), 1, 2, 1, -0.1f, bone);
+            }
+        }
+        // Capa rasgada nas costas.
+        named("cape", body, 0, 0.5, 2.8, 4, 0, 0).box(-4.5f, 0, 0, 9, 15, 1, 0f, (f, x, y, w, h) -> {
+            if (y >= h - 1 - Math.floorMod(x * 7 + 3, 4)) return CLEAR;
+            return flesh.paint(f, x, y, w, h);
+        });
+        // Seis tentáculos nas costas, cada um em quatro gomos que afinam (tendril<i> a tendril<i+18>), com ventosas e uma garra de osso na ponta.
+        Painter lash = (f, x, y, w, h) -> {
+            if ((f == Face.SIDE_A || f == Face.SIDE_B) && y % 2 == 1) return noise(0xF07A8A, 5);
+            if (f == Face.FRONT && x == w / 2 && y % 3 != 0) return glow(0xFF2A4A);
+            return noise(y == 0 ? 0x8A1426 : 0x6A0A1C, 7);
+        };
         double[][] roots = {{-3, 2, -120, -45}, {3, 2, -120, 45}, {-3, 5, -100, -70}, {3, 5, -100, 70}, {-2.5, 9, -75, -35}, {2.5, 9, -75, 35}};
         for (int i = 0; i < 6; i++)
         {
             double side = Math.signum(roots[i][0]);
-            Part t = named("tendril" + i, body, roots[i][0], roots[i][1], 2.6, 0, 0, 0);
+            Part t = named("tendril" + i, body, roots[i][0], roots[i][1], 3.4, 0, 0, 0);
             t = at(t, 0, 0, 0, roots[i][2] + 60, 0, roots[i][3]);
             up(t, 3, 5, 3, 0f, lash);
             t = named("tendril" + (i + 6), t, 0, -4.6, 0, 25, 0, side * 18);
-            up(t, 2, 5, 2, 0.2f, lash);
+            up(t, 3, 5, 2, -0.1f, lash);
             t = named("tendril" + (i + 12), t, 0, -4.8, 0, 28, 0, side * -28);
             up(t, 2, 5, 2, -0.1f, lash);
             t = named("tendril" + (i + 18), t, 0, -4.7, 0, 30, 0, side * -30);
-            up(t, 1, 5, 1, 0f, glowing(0xFFB0A0, 0xFF2A4A, 0xA0122A));
+            up(t, 1, 5, 1, 0.1f, glowing(0xFFB0A0, 0xFF2A4A, 0xA0122A));
+            up(at(t, 0, -4.6, 0, 40, 0, side * 20), 1, 2, 1, 0f, bone);
         }
+        // Mangas de carne com esporões de osso.
         for (boolean left : new boolean[] {false, true})
         {
             Part arm = model.get(left ? "left_arm" : "right_arm");
             int s = left ? 1 : -1;
-            arm.box(left ? -1 : -3, -2, -2, 4, 7, 4, 0.7f, (f, x, y, w, h) -> y >= h - 1 - (x * 5 % 3) ? CLEAR
-                    : Math.floorMod(x * 3 + y * 2, 6) == 0 ? glow(0xE0183A) : noise(0x5A0818, 7));
+            arm.box(left ? -1 : -3, -2, -2, 4, 8, 4, 0.6f, (f, x, y, w, h) -> y >= h - 1 - Math.floorMod(x * 5, 3) ? CLEAR : flesh.paint(f, x, y, w, h));
+            arm.box(left ? -1.5f : -3.5f, 5, -2.5f, 5, 1, 5, 0f, (f, x, y, w, h) -> glow(0xC0142E));
             for (int i = 0; i < 3; i++)
-                up(at(arm, s * 1.5, -2.4 + i, 1 - i, -20 + i * 15, 0, s * (25 + i * 25)), 2, 4 - i, 1, 0f, lash);
+                up(at(arm, s * 2.6, 0.5 + i * 2, 0, 0, 0, s * (60 + i * 10)), 1, 3 - i / 2, 1, 0f, bone);
         }
     }
 
@@ -397,7 +519,7 @@ public class Conjurations extends Weapons
                 int c = switch (rows[y].charAt(x))
                 {
                     case 'k' -> 0x050409; case 'd' -> id.equals("void_mask") ? 0x1E1828 : 0x3A0612; case 'p' -> 0x8A4AE0; case 'w' -> 0xFFE0F0;
-                    case 'c' -> 0xE070F0; case 'v' -> 0x6A34C0; case 'm' -> 0x86102A; case 'r' -> 0xF02A4A; default -> -1;
+                    case 'c' -> 0xE070F0; case 'v' -> 0x6A34C0; case 'm' -> 0x86102A; case 'r' -> 0xF02A4A; case 'g' -> 0xE0B050; case 'W' -> 0xEEE8F4; default -> -1;
                 };
                 if (c >= 0)
                     img.setRGB(x, y, 0xFF000000 | c);

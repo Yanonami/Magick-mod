@@ -15,7 +15,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "magick:void_mask"
+          "name": "magick:velmorath_mask"
         }
       ]
     },
@@ -54,6 +54,15 @@
               }
             }
           ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "magick:velmorath_pillars_page"
         }
       ]
     },

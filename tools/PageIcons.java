@@ -477,6 +477,19 @@ public class PageIcons
                 "X.XX..XX.X",
                 "XX.XXXX.XX",
                 "...XXXX..."});
+        icons.put("velmorath_pillars_page", new String[]{
+                "X...XX...X",
+                "X...XX...X",
+                "X...XX...X",
+                "X...XX...X",
+                "X...XX...X",
+                "X...XX...X",
+                "X...XX...X",
+                "X...XX...X",
+                ".X.XXXX.X.",
+                "X.XX..XX.X",
+                ".X.XXXX.X.",
+                ".........."});
         icons.put("aurael_tears_page", new String[]{
                 "..XXXXXX..",
                 "..........",

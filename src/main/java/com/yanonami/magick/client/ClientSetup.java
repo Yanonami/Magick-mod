@@ -93,6 +93,10 @@ public final class ClientSetup
         event.registerEntityRenderer(ModEntities.MOSS_COLOSSUS.get(), c -> new MagickMobRenderer<>(c, new MossColossusModel(c.bakeLayer(MossColossusModel.LAYER)), "moss_colossus", 1.6f, 1.5f, true));
         event.registerEntityRenderer(ModEntities.VELMORATH.get(), com.yanonami.magick.client.boss.VelmorathRenderer::new);
         event.registerEntityRenderer(ModEntities.VELMORATH_OMEN.get(), com.yanonami.magick.client.boss.VelmorathOmenRenderer::new);
+        event.registerEntityRenderer(ModEntities.POMPOM.get(), com.yanonami.magick.client.theater.PompomRenderer::new);
+        event.registerEntityRenderer(ModEntities.TESSALOTH.get(), com.yanonami.magick.client.theater.TessalothRenderer::new);
+        event.registerEntityRenderer(ModEntities.THEATER_PROP.get(), com.yanonami.magick.client.theater.TheaterPropRenderer::new);
+        event.registerEntityRenderer(ModEntities.QUORVATH.get(), com.yanonami.magick.client.devourer.QuorvathRenderer::new);
         event.registerEntityRenderer(ModEntities.ARCANA_DEMON.get(), com.yanonami.magick.client.arcana.ArcanaDemonRenderer::new);
         event.registerEntityRenderer(ModEntities.COLOSSUS_ROCK.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 3.0f, false));
         event.registerEntityRenderer(ModEntities.INK_GLOB.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
@@ -201,6 +205,10 @@ public final class ClientSetup
         event.registerLayerDefinition(com.yanonami.magick.client.arcana.LightDemonModel.LAYER, com.yanonami.magick.client.mesh.LightDemonMesh::create);
         event.registerLayerDefinition(com.yanonami.magick.client.arcana.AirDemonModel.LAYER, com.yanonami.magick.client.mesh.AirDemonMesh::create);
         event.registerLayerDefinition(com.yanonami.magick.client.boss.VelmorathModel.LAYER, com.yanonami.magick.client.mesh.VelmorathMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.theater.PompomModel.LAYER, com.yanonami.magick.client.mesh.PompomMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.devourer.QuorvathModel.LAYER, com.yanonami.magick.client.mesh.QuorvathMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.devourer.QuorvathBookModel.LAYER, com.yanonami.magick.client.mesh.QuorvathBookMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.theater.TessalothModel.LAYER, com.yanonami.magick.client.mesh.TessalothMesh::create);
         event.registerLayerDefinition(com.yanonami.magick.client.boss.VelmorathOmenRenderer.LAYER, com.yanonami.magick.client.mesh.VelmorathRiftMesh::create);
         event.registerLayerDefinition(WindHawkModel.LAYER, com.yanonami.magick.client.mesh.WindHawkMesh::create);
         event.registerLayerDefinition(VoidSkullModel.LAYER, com.yanonami.magick.client.mesh.VoidSkullMesh::create);
@@ -281,7 +289,7 @@ public final class ClientSetup
                 ModItems.GLACIAL_CLAW_PAGE.get(), ModItems.FROST_TREE_PAGE.get(), ModItems.WINTER_DRAGON_PAGE.get(),
                 ModItems.THORN_WHIP_PAGE.get(), ModItems.VERDANT_STONES_PAGE.get(), ModItems.VERDANT_WYRM_PAGE.get(),
                 ModItems.FEATHER_VOLLEY_PAGE.get(), ModItems.JUDGMENT_BLADE_PAGE.get(), ModItems.RISING_SUN_PAGE.get(),
-                ModItems.SEISMIC_RIFT_PAGE.get(), ModItems.TITAN_FIST_PAGE.get(), ModItems.VULKHAR_HAND_PAGE.get(), ModItems.NHALGOR_MAW_PAGE.get(), ModItems.GORRUMAK_EYE_PAGE.get(), ModItems.ZHAERAK_HUNT_PAGE.get(), ModItems.HRIMVALD_ANTLERS_PAGE.get(), ModItems.OUBLIATH_EYE_PAGE.get(), ModItems.MORVESSA_CHAINS_PAGE.get(), ModItems.SYLMORROW_MAIDEN_PAGE.get(), ModItems.AURAEL_TEARS_PAGE.get(), ModItems.KAWTHRUUN_FLOCK_PAGE.get(), ModItems.EARTH_COLOSSUS_PAGE.get(),
+                ModItems.SEISMIC_RIFT_PAGE.get(), ModItems.TITAN_FIST_PAGE.get(), ModItems.VULKHAR_HAND_PAGE.get(), ModItems.NHALGOR_MAW_PAGE.get(), ModItems.GORRUMAK_EYE_PAGE.get(), ModItems.ZHAERAK_HUNT_PAGE.get(), ModItems.HRIMVALD_ANTLERS_PAGE.get(), ModItems.OUBLIATH_EYE_PAGE.get(), ModItems.MORVESSA_CHAINS_PAGE.get(), ModItems.SYLMORROW_MAIDEN_PAGE.get(), ModItems.AURAEL_TEARS_PAGE.get(), ModItems.VELMORATH_PILLARS_PAGE.get(), ModItems.KAWTHRUUN_FLOCK_PAGE.get(), ModItems.EARTH_COLOSSUS_PAGE.get(),
                 ModItems.VOLT_CHAIN_PAGE.get(), ModItems.THUNDER_JAVELIN_PAGE.get(), ModItems.STORM_EYE_PAGE.get(),
                 ModItems.GALE_BLADE_PAGE.get(), ModItems.WIND_HAWK_PAGE.get(), ModItems.SKY_VORTEX_PAGE.get(),
                 ModItems.VOID_SKULL_PAGE.get(), ModItems.GRAVITY_WRAITH_PAGE.get(), ModItems.SOUL_SINGULARITY_PAGE.get(),

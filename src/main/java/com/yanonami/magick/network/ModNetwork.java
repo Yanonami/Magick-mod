@@ -94,5 +94,9 @@ public final class ModNetwork
                 .encoder(OpenPactPacket::encode).decoder(OpenPactPacket::new).consumerMainThread(OpenPactPacket::handle).add();
         CHANNEL.messageBuilder(PactPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(PactPacket::encode).decoder(PactPacket::new).consumerMainThread(PactPacket::handle).add();
+        CHANNEL.messageBuilder(GrimoireOpenPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(GrimoireOpenPacket::encode).decoder(GrimoireOpenPacket::new).consumerMainThread(GrimoireOpenPacket::handle).add();
+        CHANNEL.messageBuilder(GrimoireSummonPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(GrimoireSummonPacket::encode).decoder(GrimoireSummonPacket::new).consumerMainThread(GrimoireSummonPacket::handle).add();
     }
 }

@@ -129,7 +129,7 @@ public final class SkillEvents
                 || direct instanceof com.yanonami.magick.entity.ZhaerakHoundEntity)
             return SpellElement.LIGHTNING;
         if (direct instanceof LightBladeEntity || direct instanceof LightChainsEntity || direct instanceof RadiantFeatherEntity
-                || direct instanceof JudgmentBladeEntity || direct instanceof RisingSunEntity || direct instanceof com.yanonami.magick.entity.AuraelTearsEntity)
+                || direct instanceof JudgmentBladeEntity || direct instanceof RisingSunEntity || direct instanceof com.yanonami.magick.entity.AuraelTearsEntity || direct instanceof com.yanonami.magick.boss.VelmorathOmenEntity)
             return SpellElement.LIGHT;
         if (direct instanceof WindWingsEntity || direct instanceof GaleBladeEntity || direct instanceof WindHawkEntity || direct instanceof SkyVortexEntity || direct instanceof com.yanonami.magick.entity.KawthruunFlockEntity)
             return SpellElement.AIR;

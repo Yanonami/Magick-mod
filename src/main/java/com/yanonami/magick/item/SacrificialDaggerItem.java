@@ -105,6 +105,12 @@ public class SacrificialDaggerItem extends SwordItem
         ItemStack stack = player.getItemInHand(hand);
         if (!(player instanceof ServerPlayer sp))
             return InteractionResultHolder.pass(stack);
+        // Quem tem Quorvath: três punhaladas perto do ritual de sacrifício o matam.
+        if (com.yanonami.magick.devourer.QuorvathRitual.stab(sp))
+        {
+            sp.swing(hand, true);
+            return InteractionResultHolder.consume(stack);
+        }
         SpellElement element = PatronData.element(sp);
         switch (PatronData.state(sp))
         {

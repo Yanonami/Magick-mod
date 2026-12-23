@@ -137,6 +137,7 @@ public final class ModItems
     public static final RegistryObject<Item> MORVESSA_CHAINS_PAGE = page("morvessa_chains_page", new com.yanonami.magick.spell.MorvessaChainsSpell(), SpellElement.DEATH);
     public static final RegistryObject<Item> SYLMORROW_MAIDEN_PAGE = page("sylmorrow_maiden_page", new com.yanonami.magick.spell.SylmorrowMaidenSpell(), SpellElement.NATURE);
     public static final RegistryObject<Item> AURAEL_TEARS_PAGE = page("aurael_tears_page", new com.yanonami.magick.spell.AuraelTearsSpell(), SpellElement.LIGHT);
+    public static final RegistryObject<Item> VELMORATH_PILLARS_PAGE = page("velmorath_pillars_page", new com.yanonami.magick.spell.VelmorathPillarsSpell(), SpellElement.LIGHT);
     public static final RegistryObject<Item> KAWTHRUUN_FLOCK_PAGE = page("kawthruun_flock_page", new com.yanonami.magick.spell.KawthruunFlockSpell(), SpellElement.AIR);
 
     public static final RegistryObject<Item> TITAN_FIST_PAGE = page("titan_fist_page", new com.yanonami.magick.spell.TitanFistSpell(), SpellElement.EARTH);
@@ -249,6 +250,9 @@ public final class ModItems
             () -> new ForgeSpawnEggItem(ModEntities.MOSS_COLOSSUS, 0x4A4E58, 0x40E0C0, new Item.Properties()));
     public static final RegistryObject<Item> VELMORATH_SPAWN_EGG = ITEMS.register("velmorath_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.VELMORATH, 0x1A1722, 0xFF9A20, new Item.Properties()));
+    public static final RegistryObject<Item> POMPOM_SPAWN_EGG = ITEMS.register("pompom_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.POMPOM, 0xF4F0EC, 0xB01022, new Item.Properties()));
+    public static final RegistryObject<Item> THEATER_TICKET = ITEMS.register("theater_ticket", com.yanonami.magick.theater.TheaterTicketItem::new);
     public static final RegistryObject<Item> FIRE_PATRON_SPAWN_EGG = ITEMS.register("fire_patron_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.FIRE_PATRON, 0xC2481E, 0xFFC830, new Item.Properties()));
     public static final RegistryObject<Item> WATER_PATRON_SPAWN_EGG = ITEMS.register("water_patron_spawn_egg",

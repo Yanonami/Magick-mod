@@ -944,7 +944,9 @@ public abstract class PatronEntity extends PathfinderMob implements net.minecraf
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.yanonami.magick.client.PatronClient.tryOpenConquest(this));
             return InteractionResult.SUCCESS;
         }
-        if (PatronData.state(player) != PatronData.State.NONE)
+        if (com.yanonami.magick.devourer.QuorvathData.has(player))
+            player.displayClientMessage(Component.translatable("message.magick.quorvath.no_patron"), true);
+        else if (PatronData.state(player) != PatronData.State.NONE)
             player.displayClientMessage(Component.translatable("message.magick.patron.already_has"), true);
         return InteractionResult.CONSUME;
     }

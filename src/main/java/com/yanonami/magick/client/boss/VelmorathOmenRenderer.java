@@ -68,7 +68,10 @@ public class VelmorathOmenRenderer extends EntityRenderer<VelmorathOmenEntity>
                 else
                     rift(o, age, partial, pose, buffers);
             }
-            case PILLAR -> pillar(o, age, pose, buffers);
+            case PILLAR -> {
+                if (age >= 0)
+                    pillar(o, age, pose, buffers);
+            }
             case RING -> ring(age, pose, buffers);
             case ORB -> orb(pose, buffers, age, 1);
             case FEATHER -> {

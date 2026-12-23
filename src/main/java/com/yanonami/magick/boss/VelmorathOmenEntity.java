@@ -31,6 +31,9 @@ import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
+import com.yanonami.magick.entity.ForbiddenEffectEntity;
+import net.minecraft.world.phys.AABB;
+import java.util.List;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -60,6 +63,8 @@ public class VelmorathOmenEntity extends Entity
 
     private int age;
     private @Nullable VelmorathEntity boss;
+    /** Quem lançou as Colunas de Velmorath (a magia); sem chefe, é quem fere. */
+    private @Nullable LivingEntity caster;
     private final Set<Integer> hit = new HashSet<>();
 
     public VelmorathOmenEntity(EntityType<? extends VelmorathOmenEntity> type, Level level)
@@ -103,6 +108,36 @@ public class VelmorathOmenEntity extends Entity
         if (ground.getType() == HitResult.Type.MISS)
             return;
         level.addFreshEntity(make(level, Kind.PILLAR, ground.getLocation(), boss));
+    }
+
+    /** Uma coluna da magia: o olho abre depois de "delay" ticks e quem fere é o "caster". */
+    public static void pillar(ServerLevel level, LivingEntity caster, Vec3 near, int delay)
+    {
+        HitResult ground = level.clip(new ClipContext(near.add(0, 3, 0), near.add(0, -12, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+        if (ground.getType() == HitResult.Type.MISS)
+            return;
+        VelmorathOmenEntity o = make(level, Kind.PILLAR, ground.getLocation(), null);
+        o.caster = caster;
+        o.age = -delay;
+        o.entityData.set(AGE, -delay);
+        level.addFreshEntity(o);
+    }
+
+    private List<LivingEntity> victims(ServerLevel server, Vec3 at, double radius)
+    {
+        if (boss != null)
+            return boss.victims(server, at, radius);
+        LivingEntity owner = caster;
+        return server.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius),
+                e -> owner != null && e != owner && e.isAlive() && ForbiddenEffectEntity.hostile(e, owner));
+    }
+
+    private void wound(LivingEntity e, float damage)
+    {
+        if (boss != null)
+            boss.wound(e, damage);
+        else
+            e.hurt(damageSources().indirectMagic(this, caster), damage);
     }
 
     static void ring(ServerLevel level, VelmorathEntity boss, Vec3 at)
@@ -177,14 +212,14 @@ public class VelmorathOmenEntity extends Entity
         if (level().isClientSide)
         {
             // O relógio do servidor chega de tempos em tempos (quem chega no meio vê a cena certa).
-            if (Math.abs(entityData.get(AGE) - age) > 12)
+            if (tickCount <= 1 || Math.abs(entityData.get(AGE) - age) > 12)
                 age = entityData.get(AGE);
             return;
         }
         if (age % 5 == 0)
             entityData.set(AGE, age);
         ServerLevel server = (ServerLevel) level();
-        if (kind() != Kind.RIFT && (boss == null || !boss.isAlive()))
+        if (kind() != Kind.RIFT && (boss == null ? caster == null || !caster.isAlive() : !boss.isAlive()))
         {
             discard();
             return;
@@ -254,9 +289,9 @@ public class VelmorathOmenEntity extends Entity
     {
         if (age == PILLAR_HIT)
         {
-            for (LivingEntity e : boss.victims(server, position(), 14))
+            for (LivingEntity e : victims(server, position(), 14))
                 if (e.position().subtract(position()).multiply(1, 0, 1).length() < PILLAR_RADIUS + e.getBbWidth() / 2 && e.getY() < getY() + 12 && e.getY() > getY() - 2)
-                    boss.wound(e, 11f);
+                    wound(e, boss == null ? 10f : 11f);
             sound(SoundEvents.TRIDENT_THUNDER, 1.2f, 1.3f);
             server.sendParticles(SpellFx.spark(SpellElement.FIRE, true, 1.4f), getX(), getY() + 0.3, getZ(), 24, 0.6, 0.2, 0.6, 0.3);
         }

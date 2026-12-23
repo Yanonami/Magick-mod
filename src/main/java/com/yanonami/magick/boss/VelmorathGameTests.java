@@ -202,6 +202,10 @@ public final class VelmorathGameTests
             var drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(boss.blockPosition()).inflate(40), i -> i.getItem().is(Items.DRAGON_EGG));
             helper.assertTrue(drops.size() == 1, "ovos devolvidos: " + drops.size());
             drops.forEach(net.minecraft.world.entity.Entity::discard);
+            for (String id : new String[] {"velmorath_mask", "velmorath_pillars_page"})
+                helper.assertTrue(!helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(boss.blockPosition()).inflate(40),
+                        i -> net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(i.getItem().getItem()).getPath().equals(id)).isEmpty(), "não deixou " + id);
+            helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(boss.blockPosition()).inflate(40)).forEach(net.minecraft.world.entity.Entity::discard);
             golem.discard();
             helper.succeed();
         });

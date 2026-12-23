@@ -23,6 +23,7 @@ final class ArmorMeshes
             case VOID_MASK -> new Entry(ArmorVoidMaskMesh::create, ArmorVoidMaskMesh::get);
             case CRIMSON_VESTIGE -> new Entry(ArmorCrimsonVestigeMesh::create, ArmorCrimsonVestigeMesh::get);
             case CRYSTAL_WINGS -> new Entry(ArmorCrystalWingsMesh::create, ArmorCrystalWingsMesh::get);
+            case VELMORATH_MASK -> new Entry(ArmorVelmorathMaskMesh::create, ArmorVelmorathMaskMesh::get);
         };
     }
 
