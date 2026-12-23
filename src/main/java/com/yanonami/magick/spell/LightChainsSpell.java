@@ -34,7 +34,7 @@ public class LightChainsSpell implements Spell
     @Override
     public int cooldownTicks()
     {
-        return 500;
+        return 400;
     }
 
     /** A criatura na mira, sem atravessar paredes. */

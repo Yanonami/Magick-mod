@@ -19,12 +19,12 @@ public enum ArmorSet implements ArmorMaterial
     // proteção: botas, calças, peitoral, capacete
     EMBER_FIEND("ember_fiend", SpellElement.FIRE, new int[] {3, 6, 8, 3}, 2f, 0f, 30, 14, SoundEvents.ARMOR_EQUIP_NETHERITE),
     BLOOD_WRAITH("blood_wraith", SpellElement.DEATH, new int[] {3, 6, 7, 3}, 1.5f, 0f, 28, 18, SoundEvents.ARMOR_EQUIP_LEATHER),
-    VOID_KNIGHT("void_knight", SpellElement.GRAVITY, new int[] {3, 7, 8, 3}, 3f, 0.1f, 33, 10, SoundEvents.ARMOR_EQUIP_NETHERITE),
+    VOID_KNIGHT("void_knight", SpellElement.GRAVITY, new int[] {3, 6, 8, 3}, 2.5f, 0.05f, 33, 10, SoundEvents.ARMOR_EQUIP_NETHERITE),
     SUN_PALADIN("sun_paladin", SpellElement.LIGHT, new int[] {3, 6, 8, 3}, 2f, 0f, 30, 22, SoundEvents.ARMOR_EQUIP_GOLD),
     STORM_WANDERER("storm_wanderer", SpellElement.LIGHTNING, new int[] {2, 5, 7, 2}, 1f, 0f, 26, 16, SoundEvents.ARMOR_EQUIP_LEATHER),
     RAVEN_MANTLE("raven_mantle", SpellElement.AIR, new int[] {2, 5, 6, 2}, 1f, 0f, 25, 18, SoundEvents.ARMOR_EQUIP_ELYTRA),
     FROSTFUR("frostfur", SpellElement.ICE, new int[] {3, 6, 8, 3}, 2f, 0.05f, 30, 12, SoundEvents.ARMOR_EQUIP_IRON),
-    ROCKBONE("rockbone", SpellElement.EARTH, new int[] {3, 7, 8, 3}, 3f, 0.15f, 34, 9, SoundEvents.ARMOR_EQUIP_NETHERITE),
+    ROCKBONE("rockbone", SpellElement.EARTH, new int[] {3, 6, 8, 3}, 2f, 0.1f, 34, 9, SoundEvents.ARMOR_EQUIP_NETHERITE),
     TIDECREST("tidecrest", SpellElement.WATER, new int[] {3, 6, 7, 3}, 1.5f, 0f, 28, 16, SoundEvents.ARMOR_EQUIP_TURTLE),
     THORNWARDEN("thornwarden", SpellElement.NATURE, new int[] {3, 6, 7, 3}, 1.5f, 0.05f, 28, 16, SoundEvents.ARMOR_EQUIP_LEATHER);
 

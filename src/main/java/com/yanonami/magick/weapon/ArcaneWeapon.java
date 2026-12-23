@@ -14,10 +14,10 @@ public enum ArcaneWeapon implements Tier
 {
     //                                                   dano velocidade alcance  mana recarga vida do poder
     STAR_SHATTERER("star_shatterer", SpellElement.FIRE, 11, 0.9f, 0.5, 45, 160, 40),
-    TIDE_CRESCENT("tide_crescent", SpellElement.WATER, 8, 1.2f, 0.5, 25, 60, 80),
+    TIDE_CRESCENT("tide_crescent", SpellElement.WATER, 8, 1.4f, 0.5, 25, 60, 80),
     TWIN_FANGS("twin_fangs", SpellElement.EARTH, 7, 1.7f, 0, 20, 70, 50),
     STORM_STINGER("storm_stinger", SpellElement.LIGHTNING, 7, 1.8f, 0, 30, 80, 20),
-    FROZEN_BRAMBLES("frozen_brambles", SpellElement.ICE, 6, 2.2f, 0, 35, 120, 50),
+    FROZEN_BRAMBLES("frozen_brambles", SpellElement.ICE, 6, 2.0f, 0, 35, 120, 50),
     RIFT_PRISM("rift_prism", SpellElement.GRAVITY, 8, 1.6f, 0, 45, 180, 48),
     HALO_LANCE("halo_lance", SpellElement.DEATH, 8, 1.2f, 1.5, 30, 90, 18),
     UMBRA_ROSE("umbra_rose", SpellElement.NATURE, 6, 1.6f, 0, 35, 140, 62),

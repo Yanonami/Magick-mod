@@ -18,7 +18,7 @@ public class TideSpearSpell implements Spell
     @Override
     public int cooldownTicks()
     {
-        return 25;
+        return 35;
     }
 
     @Override

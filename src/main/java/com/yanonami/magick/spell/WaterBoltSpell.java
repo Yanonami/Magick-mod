@@ -18,7 +18,7 @@ public class WaterBoltSpell implements Spell
     @Override
     public int cooldownTicks()
     {
-        return 50;
+        return 35;
     }
 
     @Override

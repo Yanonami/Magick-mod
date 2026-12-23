@@ -31,7 +31,7 @@ public class LightningCrescentEntity extends ThrowableProjectile
 {
     /** Raio do arco da meia-lua, em blocos. */
     public static final float ARC_RADIUS = 0.95f;
-    private static final float DAMAGE = 5f;
+    private static final float DAMAGE = 7f;
     private static final int SHOCK_TICKS = 100;
     private static final int LIFE = 28;
 

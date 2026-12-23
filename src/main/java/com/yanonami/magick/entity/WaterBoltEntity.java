@@ -30,7 +30,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class WaterBoltEntity extends ThrowableProjectile
 {
-    private static final float DAMAGE = 4f, SMALL_DAMAGE = 2.5f;
+    private static final float DAMAGE = 5f, SMALL_DAMAGE = 3f;
     private static final double MAX_TURN = 0.05;
     private static final int HOMING_TICKS = 35;
 

@@ -31,7 +31,7 @@ public class GaleBladeEntity extends Entity
 {
     public static final int LIFE = 22;
     public static final double SPEED = 1.35;
-    private static final float DAMAGE = 5f;
+    private static final float DAMAGE = 6f;
     private static final EntityDataAccessor<Float> ROLL = SynchedEntityData.defineId(GaleBladeEntity.class, EntityDataSerializers.FLOAT);
 
     private @Nullable UUID ownerId;

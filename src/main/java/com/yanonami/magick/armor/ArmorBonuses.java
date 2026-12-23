@@ -191,7 +191,7 @@ public final class ArmorBonuses
         {
             ArmorSet set = fullSet(attacker);
             if (set != null && set.element == SpellElement.DEATH)
-                attacker.heal(event.getAmount() * 0.15f);
+                attacker.heal(event.getAmount() * 0.1f);
             else if (set != null && set.element == SpellElement.LIGHT && victim.getMobType() == MobType.UNDEAD)
                 event.setAmount(event.getAmount() * 1.25f);
         }

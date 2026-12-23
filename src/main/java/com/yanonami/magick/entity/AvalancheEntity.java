@@ -43,7 +43,7 @@ public class AvalancheEntity extends Entity
     public static final float HALF_WIDTH = 2.5f;
     public static final int LIFE = 44;
     private static final double SPEED = 0.45;
-    private static final float DAMAGE = 6f;
+    private static final float DAMAGE = 12f;
     private static final DustParticleOptions DUST = new DustParticleOptions(new Vector3f(0.55f, 0.45f, 0.33f), 2.5f);
 
     private static final EntityDataAccessor<BlockState> MATERIAL = SynchedEntityData.defineId(AvalancheEntity.class, EntityDataSerializers.BLOCK_STATE);
