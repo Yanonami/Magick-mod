@@ -99,6 +99,9 @@ public final class Showcase
             return;
         for (Entity e : event.level.getEntities((Entity) null, new AABB(studio).inflate(70), Entity::isOnFire))
             e.clearFire();
+        // Flores e mudas que saltam quando o terreno é aplainado ficariam no chão da foto.
+        for (Entity e : event.level.getEntities((Entity) null, new AABB(studio).inflate(70), e -> e instanceof net.minecraft.world.entity.item.ItemEntity))
+            e.discard();
     }
 
     private static void begin(Minecraft mc, MinecraftServer server)

@@ -23,7 +23,7 @@ public class PromoArt
         ImageIO.write(icon(book, 512), "png", new File(out, "icone.png"));
     }
 
-    /** A foto cortada no tamanho pedido, escurecida embaixo, com "ARCANA" e o subtítulo. */
+    /** A foto cortada no tamanho pedido, escurecida embaixo, com "DECIMANCY" e o subtítulo. */
     static BufferedImage cover(BufferedImage shot, int w, int h, int title, int sub)
     {
         BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
@@ -35,7 +35,7 @@ public class PromoArt
         g.setPaint(new GradientPaint(0, h * 0.35f, new Color(10, 6, 30, 0), 0, h, new Color(10, 6, 30, 215)));
         g.fillRect(0, 0, w, h);
         int base = (int) (h - sub * 2.6);
-        text(g, "ARCANA", new Font(Font.SERIF, Font.BOLD, title), w / 2, base - sub, new Color(0xFFE7A8), new Color(0xC9852E), title / 14f);
+        text(g, "DECIMANCY", new Font(Font.SERIF, Font.BOLD, title), w / 2, base - sub, new Color(0xFFE7A8), new Color(0xC9852E), title / 14f);
         text(g, "Magias, patronos, rituais e criaturas em dez elementos", new Font(Font.SANS_SERIF, Font.BOLD, sub), w / 2, base + (int) (sub * 0.9),
                 new Color(0xF2EEFF), new Color(0xF2EEFF), sub / 9f);
         g.dispose();

@@ -1,4 +1,4 @@
-# Arcana: imagens para divulgação
+# Decimancy: imagens para divulgação
 
 Tudo aqui foi tirado dentro do jogo, com o mod rodando.
 
@@ -33,7 +33,7 @@ Tudo aqui foi tirado dentro do jogo, com o mod rodando.
 
 ## Texto sugerido para a página
 
-**Arcana** transforma o Minecraft num mundo de magia em dez elementos: Fogo, Água, Terra, Raio, Gelo, Gravidade, Morte, Natureza, Luz e Ar.
+**Decimancy** transforma o Minecraft num mundo de magia em dez elementos: Fogo, Água, Terra, Raio, Gelo, Gravidade, Morte, Natureza, Luz e Ar.
 
 - Escreva páginas de magia na Mesa Arcana e solte-as com o Livro de Magias.
 - Conquiste um dos dez patronos, uma criatura que luta ao seu lado e pode virar montaria.

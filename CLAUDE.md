@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-A Minecraft Forge mod for **Minecraft 1.20.1 / Forge 47.4.28**, built with ForgeGradle 6 and targeting **Java 17**. Its display name is **Arcana** (`mod_name`, jar `arcana-<version>.jar`, logo `arcana_logo.png`); the mod id, package and namespaces stay `magick` so existing worlds keep working. It is a magic mod (spellbook, spell pages, mana, Sorcery and Arcane tables, creatures), started from the Forge MDK (its example block, item and tab were removed) (mod id `magick`, package `com.yanonami.magick`, main class `Magick`, author Yanonami). It uses Mojang's `official` mappings, so Minecraft classes and methods have their Mojang names (e.g. `BlockBehaviour.Properties`, `MapColor`).
+A Minecraft Forge mod for **Minecraft 1.20.1 / Forge 47.4.28**, built with ForgeGradle 6 and targeting **Java 17**. Its display name is **Decimancy** (`mod_name`, jar `decimancy-<version>.jar`, logo `decimancy_logo.png`); the mod id, package and namespaces stay `magick` so existing worlds keep working. It is a magic mod (spellbook, spell pages, mana, Sorcery and Arcane tables, creatures), started from the Forge MDK (its example block, item and tab were removed) (mod id `magick`, package `com.yanonami.magick`, main class `Magick`, author Yanonami). It uses Mojang's `official` mappings, so Minecraft classes and methods have their Mojang names (e.g. `BlockBehaviour.Properties`, `MapColor`).
 
 ## Commands
 
