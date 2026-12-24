@@ -3,8 +3,8 @@
   "biomes": "#minecraft:is_overworld",
   "spawners": {
     "type": "magick:shadow_maw",
-    "weight": 12,
+    "weight": 24,
     "minCount": 2,
-    "maxCount": 4
+    "maxCount": 5
   }
 }

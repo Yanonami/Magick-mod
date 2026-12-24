@@ -64,7 +64,8 @@ public class SpellWheelScreen extends Screen
 
     private float outer()
     {
-        return pages.size() > 12 ? 112f : pages.size() > 8 ? 100f : 90f;
+        // Em telas baixas a roda encolhe para os textos de cima e de baixo caberem sem se sobrepor.
+        return Math.min(pages.size() > 12 ? 112f : pages.size() > 8 ? 100f : 90f, height / 2f - 44);
     }
 
     /** A tecla da roda de novo (teclado): escolhe a magia apontada (ou só fecha). */
@@ -181,25 +182,30 @@ public class SpellWheelScreen extends Screen
 
         // Texto: a apontada (ou a selecionada agora).
         int show = hovered >= 0 ? hovered : slots.indexOf(current);
-        g.drawCenteredString(font, title, cx, (int) (cy - outer - 26), 0xFFE8C872);
+        g.drawCenteredString(font, title, cx, (int) Math.max(4, cy - outer - 16), 0xFFE8C872);
         if (n == 0)
             g.drawCenteredString(font, Component.translatable("message.magick.no_pages"), cx, cy - 4, 0xFFE0D0B0);
         else if (show >= 0)
         {
             ItemStack page = pages.get(show);
-            g.drawCenteredString(font, page.getHoverName(), cx, (int) (cy + outer + 14), 0xFFFFE6A0);
+            g.drawCenteredString(font, page.getHoverName(), cx, (int) (cy + outer + 8), 0xFFFFE6A0);
             if (page.getItem() instanceof SpellPageItem item)
             {
-                g.drawCenteredString(font, item.getElement().displayName(), cx, (int) (cy + outer + 26), 0xFF000000 | item.getElement().glowColor());
+                g.drawCenteredString(font, item.getElement().displayName(), cx, (int) (cy + outer + 19), 0xFF000000 | item.getElement().glowColor());
                 Spell spell = item.getSpell();
                 if (spell != null)
                 {
-                    g.drawCenteredString(font, Component.translatable("gui.magick.wheel.mana", spell.manaCost()).withStyle(ChatFormatting.AQUA), cx, cy - 9, 0xFF66CCFF);
-                    g.drawCenteredString(font, Component.translatable("gui.magick.wheel.cooldown", String.format("%.1f", spell.cooldownTicks() / 20f)), cx, cy + 3, 0xFFD8C8A8);
+                    // Menores, para caber dentro do círculo do meio.
+                    g.pose().pushPose();
+                    g.pose().translate(cx, cy, 0);
+                    g.pose().scale(0.7f, 0.7f, 1f);
+                    g.drawCenteredString(font, Component.translatable("gui.magick.wheel.mana", spell.manaCost()).withStyle(ChatFormatting.AQUA), 0, -11, 0xFF66CCFF);
+                    g.drawCenteredString(font, Component.translatable("gui.magick.wheel.cooldown", String.format("%.1f", spell.cooldownTicks() / 20f)), 0, 2, 0xFFD8C8A8);
+                    g.pose().popPose();
                 }
             }
         }
-        g.drawCenteredString(font, Component.translatable("gui.magick.wheel.hint", SpellWheelInput.KEY.getTranslatedKeyMessage()), cx, height - 40, 0xFFB8A88A);
+        g.drawCenteredString(font, Component.translatable("gui.magick.wheel.hint", SpellWheelInput.KEY.getTranslatedKeyMessage()), cx, height - 12, 0xFFB8A88A);
     }
 
     /** Setor de anel (de r0 a r1, entre os ângulos a0 e a1), em pedaços de ~4°. */

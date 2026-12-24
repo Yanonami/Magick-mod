@@ -24,7 +24,17 @@ public enum ArcaneWeapon implements Tier
     PRISM_AXE("prism_axe", SpellElement.LIGHT, 10, 1.0f, 0, 40, 130, 32),
     WIND_HARP("wind_harp", SpellElement.AIR, 7, 1.7f, 0, 28, 90, 34),
     AZURE_BOW("azure_bow", SpellElement.WATER, 5, 1.8f, 0, 14, 20, 48),
-    SPINE_LASH("spine_lash", SpellElement.DEATH, 7, 1.4f, 1.5, 38, 160, 150);
+    SPINE_LASH("spine_lash", SpellElement.DEATH, 7, 1.4f, 1.5, 38, 160, 150),
+    CINDER_PIKE("cinder_pike", SpellElement.FIRE, 9, 1.2f, 1.5, 32, 110, 90),
+    KRAKEN_TRIDENT("kraken_trident", SpellElement.WATER, 8, 1.3f, 1.0, 38, 160, 100),
+    BEASTFANG("beastfang", SpellElement.EARTH, 10, 1.4f, 0, 34, 120, 24),
+    TWIN_VOLTS("twin_volts", SpellElement.LIGHTNING, 6, 2.2f, 0, 30, 100, 60),
+    GLACIER_GREATSWORD("glacier_greatsword", SpellElement.ICE, 12, 0.9f, 0.5, 30, 120, 40),
+    VOID_GLAIVE("void_glaive", SpellElement.GRAVITY, 9, 1.3f, 1.0, 38, 140, 50),
+    GRAVE_SCYTHE("grave_scythe", SpellElement.DEATH, 10, 1.1f, 1.5, 40, 160, 70),
+    THORN_SABRE("thorn_sabre", SpellElement.NATURE, 8, 1.7f, 0, 32, 120, 60),
+    RUNE_RIFLE("rune_rifle", SpellElement.LIGHT, 6, 1.2f, 0, 38, 160, 80),
+    FOLIO_AXE("folio_axe", SpellElement.AIR, 9, 1.1f, 0, 36, 160, 80);
 
     public final String id;
     public final SpellElement element;

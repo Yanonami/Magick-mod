@@ -1,0 +1,10 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": ["minecraft:savanna", "minecraft:savanna_plateau", "minecraft:badlands", "minecraft:windswept_savanna", "minecraft:stony_peaks"],
+  "spawners": {
+    "type": "magick:boulder_armadillo",
+    "weight": 10,
+    "minCount": 1,
+    "maxCount": 3
+  }
+}

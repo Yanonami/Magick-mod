@@ -1,0 +1,10 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": ["minecraft:beach", "minecraft:stony_shore", "minecraft:mangrove_swamp", "minecraft:warm_ocean", "minecraft:lukewarm_ocean"],
+  "spawners": {
+    "type": "magick:reef_crab",
+    "weight": 12,
+    "minCount": 1,
+    "maxCount": 3
+  }
+}

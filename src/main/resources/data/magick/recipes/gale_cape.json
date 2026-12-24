@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["IEI", "WFW", "WWW"],
+  "key": {"I": {"item": "magick:zephyrite_ingot"}, "E": {"item": "magick:wind_feather"}, "W": {"item": "minecraft:white_wool"}, "F": {"item": "minecraft:feather"}},
+  "result": {"item": "magick:gale_cape"}
+}

@@ -3,8 +3,8 @@
   "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:flower_forest", "minecraft:cherry_grove"],
   "spawners": {
     "type": "magick:canine_sister",
-    "weight": 5,
+    "weight": 10,
     "minCount": 1,
-    "maxCount": 2
+    "maxCount": 3
   }
 }

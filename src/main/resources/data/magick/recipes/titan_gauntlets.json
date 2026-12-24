@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["I I", "IEI", "S S"],
+  "key": {"I": {"item": "magick:terranite_ingot"}, "E": {"item": "magick:stone_heart"}, "S": {"item": "minecraft:obsidian"}},
+  "result": {"item": "magick:titan_gauntlets"}
+}

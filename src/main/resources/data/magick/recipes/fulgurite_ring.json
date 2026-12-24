@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [" I ", "IEI", " I "],
+  "key": { "I": { "item": "magick:fulgurite_ingot" }, "E": { "item": "magick:storm_crystal" } },
+  "result": { "item": "magick:fulgurite_ring" }
+}

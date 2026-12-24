@@ -38,12 +38,16 @@ public final class ClientSetup
     {
         event.register(SpellWheelInput.KEY);
         event.register(SkillTreeInput.KEY);
+        event.register(com.yanonami.magick.client.domain.DomainInput.KEY);
     }
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event)
     {
-        event.enqueueWork(() -> MenuScreens.register(ModMenus.SPELLBOOK.get(), SpellbookScreen::new));
+        event.enqueueWork(() -> {
+            MenuScreens.register(ModMenus.SPELLBOOK.get(), SpellbookScreen::new);
+            MenuScreens.register(ModMenus.JEWELS.get(), JewelScreen::new);
+        });
     }
 
     @SubscribeEvent
@@ -87,10 +91,35 @@ public final class ClientSetup
         event.registerEntityRenderer(ModEntities.ICE_PATRON.get(), c -> new PatronRenderer<>(c, new IcePatronModel(c.bakeLayer(IcePatronModel.LAYER)), "ice_patron", 0.5f, 0.85f));
         event.registerEntityRenderer(ModEntities.GRAVITY_PATRON.get(), c -> new PatronRenderer<>(c, new GravityPatronModel(c.bakeLayer(GravityPatronModel.LAYER)), "gravity_patron", 0.6f, 0.8f));
         event.registerEntityRenderer(ModEntities.DEATH_PATRON.get(), c -> new PatronRenderer<>(c, new DeathPatronModel(c.bakeLayer(DeathPatronModel.LAYER)), "death_patron", 0.5f, 0.8f));
+        event.registerEntityRenderer(ModEntities.NATURE_PATRON.get(), c -> new PatronRenderer<>(c, new NaturePatronModel(c.bakeLayer(NaturePatronModel.LAYER)), "nature_patron", 0.5f, 1.0f));
+        event.registerEntityRenderer(ModEntities.LIGHT_PATRON.get(), c -> new PatronRenderer<>(c, new LightPatronModel(c.bakeLayer(LightPatronModel.LAYER)), "light_patron", 0.5f, 1.0f));
+        event.registerEntityRenderer(ModEntities.AIR_PATRON.get(), c -> new PatronRenderer<>(c, new AirPatronModel(c.bakeLayer(AirPatronModel.LAYER)), "air_patron", 0.5f, 1.0f));
+        event.registerEntityRenderer(ModEntities.DOMAIN.get(), com.yanonami.magick.client.domain.DomainRenderer::new);
         event.registerEntityRenderer(ModEntities.PATRON_BUBBLE.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 1.2f, true));
         event.registerEntityRenderer(ModEntities.PATRON_SHOT.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 1.4f, true));
         event.registerEntityRenderer(ModEntities.PATRON_FIREBALL.get(), c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 1.5f, true));
         event.registerEntityRenderer(ModEntities.MOSS_COLOSSUS.get(), c -> new MagickMobRenderer<>(c, new MossColossusModel(c.bakeLayer(MossColossusModel.LAYER)), "moss_colossus", 1.6f, 1.5f, true));
+        event.registerEntityRenderer(ModEntities.GEODE_TORTOISE.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.GeodeTortoiseModel(c.bakeLayer(com.yanonami.magick.client.beast.GeodeTortoiseModel.LAYER)), "geode_tortoise", 0.7f, 1f, true));
+        event.registerEntityRenderer(ModEntities.MOLE_SAPPER.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.MoleSapperModel(c.bakeLayer(com.yanonami.magick.client.beast.MoleSapperModel.LAYER)), "mole_sapper", 0.5f, 1f, true));
+        event.registerEntityRenderer(ModEntities.SPARK_FERRET.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.SparkFerretModel(c.bakeLayer(com.yanonami.magick.client.beast.SparkFerretModel.LAYER)), "spark_ferret", 0.35f, 1f, true));
+        event.registerEntityRenderer(ModEntities.STORM_JELLY.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.StormJellyModel(c.bakeLayer(com.yanonami.magick.client.beast.StormJellyModel.LAYER)), "storm_jelly", 0.5f, 1f, true));
+        event.registerEntityRenderer(ModEntities.RIME_WRAITH.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.RimeWraithModel(c.bakeLayer(com.yanonami.magick.client.beast.RimeWraithModel.LAYER)), "rime_wraith", 0.4f, 1f, true));
+        event.registerEntityRenderer(ModEntities.GLACIER_RAM.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.GlacierRamModel(c.bakeLayer(com.yanonami.magick.client.beast.GlacierRamModel.LAYER)), "glacier_ram", 0.7f, 1f, true));
+        event.registerEntityRenderer(ModEntities.REEF_CRAB.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.ReefCrabModel(c.bakeLayer(com.yanonami.magick.client.beast.ReefCrabModel.LAYER)), "reef_crab", 0.5f, 1f, true));
+        event.registerEntityRenderer(ModEntities.ORBIT_MOTH.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.OrbitMothModel(c.bakeLayer(com.yanonami.magick.client.beast.OrbitMothModel.LAYER)), "orbit_moth", 0.3f, 1f, true));
+        event.registerEntityRenderer(ModEntities.EMBER_SALAMANDER.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.EmberSalamanderModel(c.bakeLayer(com.yanonami.magick.client.beast.EmberSalamanderModel.LAYER)), "ember_salamander", 0.5f, 1f, true));
+        event.registerEntityRenderer(ModEntities.ABYSS_ANGLER.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.AbyssAnglerModel(c.bakeLayer(com.yanonami.magick.client.beast.AbyssAnglerModel.LAYER)), "abyss_angler", 0.5f, 1f, true));
+        event.registerEntityRenderer(ModEntities.BOULDER_ARMADILLO.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.BoulderArmadilloModel(c.bakeLayer(com.yanonami.magick.client.beast.BoulderArmadilloModel.LAYER)), "boulder_armadillo", 0.5f, 1f, true));
+        event.registerEntityRenderer(ModEntities.THUNDER_CROW.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.ThunderCrowModel(c.bakeLayer(com.yanonami.magick.client.beast.ThunderCrowModel.LAYER)), "thunder_crow", 0.5f, 1f, true));
+        event.registerEntityRenderer(ModEntities.FROST_BEETLE.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.FrostBeetleModel(c.bakeLayer(com.yanonami.magick.client.beast.FrostBeetleModel.LAYER)), "frost_beetle", 0.5f, 1f, true));
+        event.registerEntityRenderer(ModEntities.VOID_SNAIL.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.VoidSnailModel(c.bakeLayer(com.yanonami.magick.client.beast.VoidSnailModel.LAYER)), "void_snail", 0.5f, 1f, true));
+        event.registerEntityRenderer(ModEntities.GRAVE_VULTURE.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.GraveVultureModel(c.bakeLayer(com.yanonami.magick.client.beast.GraveVultureModel.LAYER)), "grave_vulture", 0.5f, 1f, true));
+        event.registerEntityRenderer(ModEntities.MOSS_BOAR.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.MossBoarModel(c.bakeLayer(com.yanonami.magick.client.beast.MossBoarModel.LAYER)), "moss_boar", 0.5f, 1f, true));
+        event.registerEntityRenderer(ModEntities.GLASS_SENTINEL.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.GlassSentinelModel(c.bakeLayer(com.yanonami.magick.client.beast.GlassSentinelModel.LAYER)), "glass_sentinel", 0.5f, 1f, true));
+        event.registerEntityRenderer(ModEntities.SKY_RAY.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.SkyRayModel(c.bakeLayer(com.yanonami.magick.client.beast.SkyRayModel.LAYER)), "sky_ray", 0.5f, 1f, true));
+        event.registerEntityRenderer(ModEntities.SPORE_SHAMBLER.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.SporeShamblerModel(c.bakeLayer(com.yanonami.magick.client.beast.SporeShamblerModel.LAYER)), "spore_shambler", 0.6f, 1f, true));
+        event.registerEntityRenderer(ModEntities.SUN_STAG.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.SunStagModel(c.bakeLayer(com.yanonami.magick.client.beast.SunStagModel.LAYER)), "sun_stag", 0.6f, 1f, true));
+        event.registerEntityRenderer(ModEntities.KITE_SERPENT.get(), c -> new MagickMobRenderer<>(c, new com.yanonami.magick.client.beast.KiteSerpentModel(c.bakeLayer(com.yanonami.magick.client.beast.KiteSerpentModel.LAYER)), "kite_serpent", 0.4f, 1.6f, true));
         event.registerEntityRenderer(ModEntities.VELMORATH.get(), com.yanonami.magick.client.boss.VelmorathRenderer::new);
         event.registerEntityRenderer(ModEntities.VELMORATH_OMEN.get(), com.yanonami.magick.client.boss.VelmorathOmenRenderer::new);
         event.registerEntityRenderer(ModEntities.POMPOM.get(), com.yanonami.magick.client.theater.PompomRenderer::new);
@@ -177,9 +206,33 @@ public final class ClientSetup
         event.registerLayerDefinition(IcePatronModel.LAYER, com.yanonami.magick.client.mesh.IcePatronMesh::create);
         event.registerLayerDefinition(GravityPatronModel.LAYER, com.yanonami.magick.client.mesh.GravityPatronMesh::create);
         event.registerLayerDefinition(DeathPatronModel.LAYER, com.yanonami.magick.client.mesh.DeathPatronMesh::create);
+        event.registerLayerDefinition(NaturePatronModel.LAYER, com.yanonami.magick.client.mesh.NaturePatronMesh::create);
+        event.registerLayerDefinition(LightPatronModel.LAYER, com.yanonami.magick.client.mesh.LightPatronMesh::create);
+        event.registerLayerDefinition(AirPatronModel.LAYER, com.yanonami.magick.client.mesh.AirPatronMesh::create);
         event.registerLayerDefinition(StiltReaperModel.LAYER, com.yanonami.magick.client.mesh.StiltReaperMesh::create);
         event.registerLayerDefinition(AppleJesterModel.LAYER, com.yanonami.magick.client.mesh.AppleJesterMesh::create);
         event.registerLayerDefinition(FrostCatModel.LAYER, com.yanonami.magick.client.mesh.FrostCatMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.GeodeTortoiseModel.LAYER, com.yanonami.magick.client.mesh.GeodeTortoiseMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.MoleSapperModel.LAYER, com.yanonami.magick.client.mesh.MoleSapperMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.SparkFerretModel.LAYER, com.yanonami.magick.client.mesh.SparkFerretMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.EmberSalamanderModel.LAYER, com.yanonami.magick.client.mesh.EmberSalamanderMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.AbyssAnglerModel.LAYER, com.yanonami.magick.client.mesh.AbyssAnglerMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.BoulderArmadilloModel.LAYER, com.yanonami.magick.client.mesh.BoulderArmadilloMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.ThunderCrowModel.LAYER, com.yanonami.magick.client.mesh.ThunderCrowMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.FrostBeetleModel.LAYER, com.yanonami.magick.client.mesh.FrostBeetleMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.VoidSnailModel.LAYER, com.yanonami.magick.client.mesh.VoidSnailMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.GraveVultureModel.LAYER, com.yanonami.magick.client.mesh.GraveVultureMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.MossBoarModel.LAYER, com.yanonami.magick.client.mesh.MossBoarMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.GlassSentinelModel.LAYER, com.yanonami.magick.client.mesh.GlassSentinelMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.SkyRayModel.LAYER, com.yanonami.magick.client.mesh.SkyRayMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.StormJellyModel.LAYER, com.yanonami.magick.client.mesh.StormJellyMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.RimeWraithModel.LAYER, com.yanonami.magick.client.mesh.RimeWraithMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.GlacierRamModel.LAYER, com.yanonami.magick.client.mesh.GlacierRamMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.ReefCrabModel.LAYER, com.yanonami.magick.client.mesh.ReefCrabMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.OrbitMothModel.LAYER, com.yanonami.magick.client.mesh.OrbitMothMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.SporeShamblerModel.LAYER, com.yanonami.magick.client.mesh.SporeShamblerMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.SunStagModel.LAYER, com.yanonami.magick.client.mesh.SunStagMesh::create);
+        event.registerLayerDefinition(com.yanonami.magick.client.beast.KiteSerpentModel.LAYER, com.yanonami.magick.client.mesh.KiteSerpentMesh::create);
         event.registerLayerDefinition(EmberTigerModel.LAYER, com.yanonami.magick.client.mesh.EmberTigerMesh::create);
         event.registerLayerDefinition(PhoenixModel.LAYER, com.yanonami.magick.client.mesh.PhoenixMesh::create);
         event.registerLayerDefinition(WinterDragonModel.LAYER, com.yanonami.magick.client.mesh.WinterDragonMesh::create);
@@ -289,13 +342,16 @@ public final class ClientSetup
                 ModItems.GLACIAL_CLAW_PAGE.get(), ModItems.FROST_TREE_PAGE.get(), ModItems.WINTER_DRAGON_PAGE.get(),
                 ModItems.THORN_WHIP_PAGE.get(), ModItems.VERDANT_STONES_PAGE.get(), ModItems.VERDANT_WYRM_PAGE.get(),
                 ModItems.FEATHER_VOLLEY_PAGE.get(), ModItems.JUDGMENT_BLADE_PAGE.get(), ModItems.RISING_SUN_PAGE.get(),
-                ModItems.SEISMIC_RIFT_PAGE.get(), ModItems.TITAN_FIST_PAGE.get(), ModItems.VULKHAR_HAND_PAGE.get(), ModItems.NHALGOR_MAW_PAGE.get(), ModItems.GORRUMAK_EYE_PAGE.get(), ModItems.ZHAERAK_HUNT_PAGE.get(), ModItems.HRIMVALD_ANTLERS_PAGE.get(), ModItems.OUBLIATH_EYE_PAGE.get(), ModItems.MORVESSA_CHAINS_PAGE.get(), ModItems.SYLMORROW_MAIDEN_PAGE.get(), ModItems.AURAEL_TEARS_PAGE.get(), ModItems.VELMORATH_PILLARS_PAGE.get(), ModItems.KAWTHRUUN_FLOCK_PAGE.get(), ModItems.EARTH_COLOSSUS_PAGE.get(),
+                ModItems.SEISMIC_RIFT_PAGE.get(), ModItems.TITAN_FIST_PAGE.get(), ModItems.VULKHAR_HAND_PAGE.get(), ModItems.NHALGOR_MAW_PAGE.get(), ModItems.GORRUMAK_EYE_PAGE.get(), ModItems.ZHAERAK_HUNT_PAGE.get(), ModItems.HRIMVALD_ANTLERS_PAGE.get(), ModItems.OUBLIATH_EYE_PAGE.get(), ModItems.MORVESSA_CHAINS_PAGE.get(), ModItems.SYLMORROW_MAIDEN_PAGE.get(), ModItems.AURAEL_TEARS_PAGE.get(), ModItems.VELMORATH_PILLARS_PAGE.get(), ModItems.PATRON_ECHO_PAGE.get(), ModItems.KAWTHRUUN_FLOCK_PAGE.get(), ModItems.EARTH_COLOSSUS_PAGE.get(),
                 ModItems.VOLT_CHAIN_PAGE.get(), ModItems.THUNDER_JAVELIN_PAGE.get(), ModItems.STORM_EYE_PAGE.get(),
                 ModItems.GALE_BLADE_PAGE.get(), ModItems.WIND_HAWK_PAGE.get(), ModItems.SKY_VORTEX_PAGE.get(),
                 ModItems.VOID_SKULL_PAGE.get(), ModItems.GRAVITY_WRAITH_PAGE.get(), ModItems.SOUL_SINGULARITY_PAGE.get(),
                 ModItems.CRIMSON_LASH_PAGE.get(), ModItems.BLOOD_BIND_PAGE.get(), ModItems.SCARLET_GARDEN_PAGE.get(),
                 ModItems.THRONE_PAGE.get(), ModItems.DECK_PAGE.get(), ModItems.SOUL_BEAST_PAGE.get(), ModItems.GEODE_PAGE.get(),
-                ModItems.DRAGON_ROAR_PAGE.get(), ModItems.INK_EMBRACE_PAGE.get());
+                ModItems.DRAGON_ROAR_PAGE.get(), ModItems.INK_EMBRACE_PAGE.get(),
+                ModItems.EMBER_ANVIL_PAGE.get(), ModItems.GEYSER_TRAIL_PAGE.get(), ModItems.GRANITE_PENDULUM_PAGE.get(), ModItems.COIL_CAGE_PAGE.get(),
+                ModItems.ROLLING_AVALANCHE_PAGE.get(), ModItems.HEAVY_MOON_PAGE.get(), ModItems.FUNERAL_BELL_PAGE.get(), ModItems.HUNGRY_GARDEN_PAGE.get(),
+                ModItems.SUN_PRISM_PAGE.get(), ModItems.GALE_DISC_PAGE.get());
     }
 
     /** Partículas das magias: faíscas, ondas de choque e a partícula de cada elemento (mesma classe, comportamentos diferentes). */

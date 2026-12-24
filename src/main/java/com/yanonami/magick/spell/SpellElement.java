@@ -49,6 +49,11 @@ public enum SpellElement
         this.coreColor = coreColor;
     }
 
+    public String id()
+    {
+        return id;
+    }
+
     public int paperColor()
     {
         return paperColor;

@@ -226,7 +226,7 @@ public class SkillTreeScreen extends Screen
                 if (l.compareTo(n.id()) < 0)
                     continue;
                 SkillTree.Node o = SkillTree.get(l);
-                if (o == null)
+                if (o == null || hidden(n) || hidden(o))
                     continue;
                 boolean a = owned(n.id()), b = owned(o.id());
                 int c = a && b ? (n.element() != null ? colorOf(n) : o.element() != null ? colorOf(o) : GOLD)
@@ -239,6 +239,8 @@ public class SkillTreeScreen extends Screen
         float pulse = pulse();
         for (SkillTree.Node n : web)
         {
+            if (hidden(n))
+                continue;
             drawNode(g, n, n.x(), n.y(), pulse);
             double r = n.size() == 0 ? 7 : n.size() == 1 ? 11 : 14;
             if (mouseIn && Math.hypot(wx - n.x(), wy - n.y()) <= r + 1)
@@ -249,6 +251,8 @@ public class SkillTreeScreen extends Screen
         for (int i = 0; i < SkillTree.RING.length; i++)
         {
             SpellElement e = SkillTree.RING[i];
+            if (ownDomain(e))
+                continue; // a Expansão de Domínio da linhagem ocupa o lugar do ícone
             double a = Math.toRadians(-90 + 36 * i), ix = Math.cos(a) * ICON_R, iy = Math.sin(a) * ICON_R;
             g.pose().pushPose();
             g.pose().translate(ix, iy, 0);
@@ -309,6 +313,18 @@ public class SkillTreeScreen extends Screen
     }
 
     /** Uma bolinha: halo (se dá para liberar), disco na cor do estado, símbolo e anel dourado. */
+    /** O domínio é um só por linhagem: os dos outros elementos não aparecem. */
+    private static boolean ownDomain(SpellElement e)
+    {
+        var arcana = com.yanonami.magick.client.arcana.ClientArcana.arcana();
+        return arcana != null && arcana.element == e;
+    }
+
+    private static boolean hidden(SkillTree.Node n)
+    {
+        return n.kind().equals("domain") && !ownDomain(n.element());
+    }
+
     private void drawNode(GuiGraphics g, SkillTree.Node n, double x, double y, float pulse)
     {
         State s = state(n);
@@ -364,6 +380,14 @@ public class SkillTreeScreen extends Screen
         g.setColor(bright, bright, bright, 1f);
         g.blit(WEB, -ring / 2, -ring / 2, ringU, ringV, ring, ring, 512, 512);
         g.setColor(1f, 1f, 1f, 1f);
+        if (n.kind().equals("domain") && n.element() != null)
+        {
+            // A Expansão de Domínio mostra a essência do elemento, no lugar do ícone do ramo.
+            g.pose().pushPose();
+            g.pose().scale(1.2f, 1.2f, 1f);
+            g.renderItem(new ItemStack(ModItems.essence(n.element())), -8, -8);
+            g.pose().popPose();
+        }
         if (n.type().startsWith("ab"))
         {
             String numeral = "I".repeat(Integer.parseInt(n.type().substring(2)));
@@ -535,6 +559,8 @@ public class SkillTreeScreen extends Screen
                 double wx = worldX(mx), wy = worldY(my);
                 for (SkillTree.Node n : SkillTree.web())
                 {
+                    if (hidden(n))
+                        continue;
                     double r = n.size() == 0 ? 7 : n.size() == 1 ? 11 : 14;
                     if (Math.hypot(wx - n.x(), wy - n.y()) <= r + 1)
                     {

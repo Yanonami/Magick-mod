@@ -229,6 +229,72 @@ public final class ModEntities
                     .clientTrackingRange(12)
                     .build("moss_colossus"));
 
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.GeodeTortoiseEntity>> GEODE_TORTOISE = ENTITIES.register("geode_tortoise",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.GeodeTortoiseEntity::new, MobCategory.CREATURE)
+                    .sized(1.1f, 0.9f)
+                    .clientTrackingRange(10)
+                    .build("geode_tortoise"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.MoleSapperEntity>> MOLE_SAPPER = ENTITIES.register("mole_sapper",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.MoleSapperEntity::new, MobCategory.MONSTER)
+                    .sized(0.7f, 1.4f)
+                    .clientTrackingRange(10)
+                    .build("mole_sapper"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.SparkFerretEntity>> SPARK_FERRET = ENTITIES.register("spark_ferret",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.SparkFerretEntity::new, MobCategory.CREATURE)
+                    .sized(0.6f, 0.6f)
+                    .clientTrackingRange(10)
+                    .build("spark_ferret"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.StormJellyEntity>> STORM_JELLY = ENTITIES.register("storm_jelly",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.StormJellyEntity::new, MobCategory.MONSTER)
+                    .sized(1.0f, 1.4f)
+                    .clientTrackingRange(10)
+                    .build("storm_jelly"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.RimeWraithEntity>> RIME_WRAITH = ENTITIES.register("rime_wraith",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.RimeWraithEntity::new, MobCategory.MONSTER)
+                    .sized(0.7f, 1.9f)
+                    .clientTrackingRange(10)
+                    .build("rime_wraith"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.GlacierRamEntity>> GLACIER_RAM = ENTITIES.register("glacier_ram",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.GlacierRamEntity::new, MobCategory.CREATURE)
+                    .sized(1.0f, 1.4f)
+                    .clientTrackingRange(10)
+                    .build("glacier_ram"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.ReefCrabEntity>> REEF_CRAB = ENTITIES.register("reef_crab",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.ReefCrabEntity::new, MobCategory.CREATURE)
+                    .sized(0.9f, 0.7f)
+                    .clientTrackingRange(10)
+                    .build("reef_crab"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.OrbitMothEntity>> ORBIT_MOTH = ENTITIES.register("orbit_moth",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.OrbitMothEntity::new, MobCategory.MONSTER)
+                    .sized(0.9f, 0.8f)
+                    .clientTrackingRange(10)
+                    .build("orbit_moth"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.SporeShamblerEntity>> SPORE_SHAMBLER = ENTITIES.register("spore_shambler",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.SporeShamblerEntity::new, MobCategory.MONSTER)
+                    .sized(0.9f, 2.1f)
+                    .clientTrackingRange(10)
+                    .build("spore_shambler"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.SunStagEntity>> SUN_STAG = ENTITIES.register("sun_stag",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.SunStagEntity::new, MobCategory.CREATURE)
+                    .sized(0.9f, 1.9f)
+                    .clientTrackingRange(10)
+                    .build("sun_stag"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.KiteSerpentEntity>> KITE_SERPENT = ENTITIES.register("kite_serpent",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.KiteSerpentEntity::new, MobCategory.MONSTER)
+                    .sized(1.0f, 0.8f)
+                    .clientTrackingRange(10)
+                    .build("kite_serpent"));
+
     public static final RegistryObject<EntityType<com.yanonami.magick.entity.ColossusRockEntity>> COLOSSUS_ROCK = ENTITIES.register("colossus_rock",
             () -> EntityType.Builder.<com.yanonami.magick.entity.ColossusRockEntity>of(com.yanonami.magick.entity.ColossusRockEntity::new, MobCategory.MISC)
                     .sized(0.8f, 0.8f)
@@ -285,6 +351,24 @@ public final class ModEntities
                     .sized(0.7f, 1.7f)
                     .clientTrackingRange(10)
                     .build("death_patron"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.NaturePatronEntity>> NATURE_PATRON = ENTITIES.register("nature_patron",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.NaturePatronEntity::new, MobCategory.MONSTER)
+                    .sized(0.8f, 1.6f)
+                    .clientTrackingRange(10)
+                    .build("nature_patron"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.LightPatronEntity>> LIGHT_PATRON = ENTITIES.register("light_patron",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.LightPatronEntity::new, MobCategory.MONSTER)
+                    .sized(0.8f, 1.5f)
+                    .clientTrackingRange(10)
+                    .build("light_patron"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.AirPatronEntity>> AIR_PATRON = ENTITIES.register("air_patron",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.AirPatronEntity::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.5f)
+                    .clientTrackingRange(10)
+                    .build("air_patron"));
 
     public static final RegistryObject<EntityType<com.yanonami.magick.entity.PatronBubbleEntity>> PATRON_BUBBLE = ENTITIES.register("patron_bubble",
             () -> EntityType.Builder.<com.yanonami.magick.entity.PatronBubbleEntity>of(com.yanonami.magick.entity.PatronBubbleEntity::new, MobCategory.MISC)
@@ -577,6 +661,72 @@ public final class ModEntities
             () -> EntityType.Builder.<com.yanonami.magick.weapon.WeaponStrikeEntity>of(com.yanonami.magick.weapon.WeaponStrikeEntity::new, MobCategory.MISC)
                     .sized(0.8f, 0.8f).clientTrackingRange(10).updateInterval(1).build("weapon_strike"));
 
+    // Terceira leva de criaturas (uma por elemento)
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.EmberSalamanderEntity>> EMBER_SALAMANDER = ENTITIES.register("ember_salamander",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.EmberSalamanderEntity::new, MobCategory.MONSTER)
+                    .sized(0.7f, 0.6f).fireImmune()
+                    .clientTrackingRange(10)
+                    .build("ember_salamander"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.AbyssAnglerEntity>> ABYSS_ANGLER = ENTITIES.register("abyss_angler",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.AbyssAnglerEntity::new, MobCategory.MONSTER)
+                    .sized(0.9f, 1.4f)
+                    .clientTrackingRange(10)
+                    .build("abyss_angler"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.BoulderArmadilloEntity>> BOULDER_ARMADILLO = ENTITIES.register("boulder_armadillo",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.BoulderArmadilloEntity::new, MobCategory.CREATURE)
+                    .sized(0.9f, 0.8f)
+                    .clientTrackingRange(10)
+                    .build("boulder_armadillo"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.ThunderCrowEntity>> THUNDER_CROW = ENTITIES.register("thunder_crow",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.ThunderCrowEntity::new, MobCategory.MONSTER)
+                    .sized(0.7f, 0.8f)
+                    .clientTrackingRange(10)
+                    .build("thunder_crow"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.FrostBeetleEntity>> FROST_BEETLE = ENTITIES.register("frost_beetle",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.FrostBeetleEntity::new, MobCategory.MONSTER)
+                    .sized(0.9f, 0.6f)
+                    .clientTrackingRange(10)
+                    .build("frost_beetle"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.VoidSnailEntity>> VOID_SNAIL = ENTITIES.register("void_snail",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.VoidSnailEntity::new, MobCategory.MONSTER)
+                    .sized(1.0f, 1.2f)
+                    .clientTrackingRange(10)
+                    .build("void_snail"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.GraveVultureEntity>> GRAVE_VULTURE = ENTITIES.register("grave_vulture",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.GraveVultureEntity::new, MobCategory.MONSTER)
+                    .sized(0.8f, 0.9f)
+                    .clientTrackingRange(10)
+                    .build("grave_vulture"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.MossBoarEntity>> MOSS_BOAR = ENTITIES.register("moss_boar",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.MossBoarEntity::new, MobCategory.CREATURE)
+                    .sized(1.0f, 1.0f)
+                    .clientTrackingRange(10)
+                    .build("moss_boar"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.GlassSentinelEntity>> GLASS_SENTINEL = ENTITIES.register("glass_sentinel",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.GlassSentinelEntity::new, MobCategory.MONSTER)
+                    .sized(0.9f, 2.2f)
+                    .clientTrackingRange(10)
+                    .build("glass_sentinel"));
+
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.SkyRayEntity>> SKY_RAY = ENTITIES.register("sky_ray",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.SkyRayEntity::new, MobCategory.MONSTER)
+                    .sized(1.6f, 0.5f)
+                    .clientTrackingRange(10)
+                    .build("sky_ray"));
+
+    /** A quarta leva de magias (qual delas vem nos dados sincronizados). */
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.SpellworkEntity>> SPELLWORK = ENTITIES.register("spellwork",
+            () -> EntityType.Builder.<com.yanonami.magick.entity.SpellworkEntity>of(com.yanonami.magick.entity.SpellworkEntity::new, MobCategory.MISC)
+                    .sized(0.8f, 0.8f).fireImmune().clientTrackingRange(10).updateInterval(1).build("spellwork"));
+
     /** As conjurações (qual delas vem nos dados sincronizados). */
     public static final RegistryObject<EntityType<com.yanonami.magick.entity.ConjurationEntity>> CONJURATION = ENTITIES.register("conjuration",
             () -> EntityType.Builder.<com.yanonami.magick.entity.ConjurationEntity>of(com.yanonami.magick.entity.ConjurationEntity::new, MobCategory.MISC)
@@ -590,6 +740,11 @@ public final class ModEntities
     public static final RegistryObject<EntityType<com.yanonami.magick.boss.VelmorathOmenEntity>> VELMORATH_OMEN = ENTITIES.register("velmorath_omen",
             () -> EntityType.Builder.<com.yanonami.magick.boss.VelmorathOmenEntity>of(com.yanonami.magick.boss.VelmorathOmenEntity::new, MobCategory.MISC)
                     .sized(0.8f, 0.8f).fireImmune().clientTrackingRange(10).updateInterval(1).build("velmorath_omen"));
+
+    /** A Expansão de Domínio (uma por jogador, nunca salva). */
+    public static final RegistryObject<EntityType<com.yanonami.magick.domain.DomainEntity>> DOMAIN = ENTITIES.register("domain",
+            () -> EntityType.Builder.<com.yanonami.magick.domain.DomainEntity>of(com.yanonami.magick.domain.DomainEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).fireImmune().clientTrackingRange(10).updateInterval(2).build("domain"));
 
 
     /** O Teatro de Tessaloth: a marionete Pompom (o chefe que luta) e o titereiro gigante. */

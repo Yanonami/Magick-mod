@@ -126,6 +126,7 @@ public class MorePages
         write(auraelTears(), new File(root, "page/aurael_tears_page.png"));
         write(kawthruunFlock(), new File(root, "page/kawthruun_flock_page.png"));
         write(velmorathPillars(), new File(root, "page/velmorath_pillars_page.png"));
+        write(patronEcho(), new File(root, "page/patron_echo_page.png"));
         write(throne(), new File(root, "page/throne_page.png"));
         write(deck(), new File(root, "page/deck_page.png"));
         write(soulBeast(), new File(root, "page/soul_beast_page.png"));
@@ -1403,6 +1404,26 @@ public class MorePages
             for (int k = 0; k < 3; k++)
                 inkLine(g, x, y - r * 0.7 - k * 7, x, y - r * 0.7 - k * 7 - 3, 0.7);
         }
+        g.dispose();
+        return downsample(big);
+    }
+
+    /** Eco dos Patronos: um olho no centro e ondas de luz que se abrem, com uma seta apontando para fora. */
+    static BufferedImage patronEcho()
+    {
+        BufferedImage big = canvas();
+        Graphics2D g = sunCircle(big);
+        inkShape(g, new java.awt.geom.Ellipse2D.Double(26, 28, 12, 7), 1.1);
+        inkCircle(g, 32, 31.5, 1.8, 1.1);
+        for (int k = 0; k < 3; k++)
+        {
+            double r = 9 + k * 5;
+            inkShape(g, new java.awt.geom.Arc2D.Double(32 - r, 31.5 - r, r * 2, r * 2, 20, 140, java.awt.geom.Arc2D.OPEN), 0.9);
+            inkShape(g, new java.awt.geom.Arc2D.Double(32 - r, 31.5 - r, r * 2, r * 2, 200, 140, java.awt.geom.Arc2D.OPEN), 0.9);
+        }
+        inkLine(g, 32, 42, 32, 52, 1.0);
+        inkLine(g, 29, 49, 32, 53, 1.0);
+        inkLine(g, 35, 49, 32, 53, 1.0);
         g.dispose();
         return downsample(big);
     }

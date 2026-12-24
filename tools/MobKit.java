@@ -87,6 +87,17 @@ public class MobKit
             return box(-1, -1, x, y, z, w, h, d, 0f, p);
         }
 
+        /**
+         * Tamanhos fracionados: arredonda cada lado para pixels inteiros (no mínimo 1) mantendo o centro; se todos os
+         * lados forem menores que 1, encolhe a caixa de 1 pixel com inflate negativo.
+         */
+        public Part box(float x, float y, float z, float w, float h, float d, Painter p)
+        {
+            int iw = Math.max(1, Math.round(w)), ih = Math.max(1, Math.round(h)), id = Math.max(1, Math.round(d));
+            float shrink = w < 1 && h < 1 && d < 1 ? (Math.max(w, Math.max(h, d)) - 1) / 2f : 0f;
+            return box(-1, -1, x + (w - iw) / 2f, y + (h - ih) / 2f, z + (d - id) / 2f, iw, ih, id, shrink, p);
+        }
+
         public Part box(float x, float y, float z, int w, int h, int d, float inflate, Painter p)
         {
             return box(-1, -1, x, y, z, w, h, d, inflate, p);

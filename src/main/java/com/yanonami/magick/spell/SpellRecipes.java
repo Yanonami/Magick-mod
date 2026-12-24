@@ -114,6 +114,7 @@ public final class SpellRecipes
                     page(ModItems.VERDANT_WYRM_PAGE.get(), Items.DARK_OAK_LOG, Items.FLOWERING_AZALEA, Items.EMERALD),
                     // Luz (terceira leva)
                     page(ModItems.FEATHER_VOLLEY_PAGE.get(), Items.FEATHER, Items.GOLD_NUGGET, Items.GLOW_INK_SAC),
+                    page(ModItems.PATRON_ECHO_PAGE.get(), Items.COMPASS, Items.ECHO_SHARD, Items.GLOWSTONE_DUST),
                     page(ModItems.JUDGMENT_BLADE_PAGE.get(), Items.GOLDEN_SWORD, Items.BELL, Items.GLOWSTONE),
                     page(ModItems.RISING_SUN_PAGE.get(), Items.SUNFLOWER, Items.GOLD_BLOCK, Items.GLOWSTONE_DUST),
                     // Terra (terceira leva)
@@ -142,7 +143,18 @@ public final class SpellRecipes
                     page(ModItems.SOUL_BEAST_PAGE.get(), Items.SOUL_SAND, Items.BONE, Items.SOUL_LANTERN),
                     page(ModItems.GEODE_PAGE.get(), Items.AMETHYST_SHARD, Items.CALCITE, Items.IRON_PICKAXE),
                     page(ModItems.DRAGON_ROAR_PAGE.get(), Items.DRAGON_BREATH, Items.BLAZE_ROD, Items.GOAT_HORN),
-                    page(ModItems.INK_EMBRACE_PAGE.get(), Items.BLACK_DYE, Items.SLIME_BALL, Items.NAUTILUS_SHELL))
+                    page(ModItems.INK_EMBRACE_PAGE.get(), Items.BLACK_DYE, Items.SLIME_BALL, Items.NAUTILUS_SHELL),
+                    // Quarta leva
+                    page(ModItems.EMBER_ANVIL_PAGE.get(), Items.ANVIL, Items.MAGMA_BLOCK, Items.BLAZE_POWDER),
+                    page(ModItems.GEYSER_TRAIL_PAGE.get(), Items.MAGMA_CREAM, Items.SOUL_SAND, Items.WATER_BUCKET),
+                    page(ModItems.GRANITE_PENDULUM_PAGE.get(), Items.GRANITE, Items.CHAIN, Items.CLOCK),
+                    page(ModItems.COIL_CAGE_PAGE.get(), Items.COPPER_BLOCK, Items.LIGHTNING_ROD, Items.IRON_BARS),
+                    page(ModItems.ROLLING_AVALANCHE_PAGE.get(), Items.SNOW_BLOCK, Items.POWDER_SNOW_BUCKET, Items.PACKED_ICE),
+                    page(ModItems.HEAVY_MOON_PAGE.get(), Items.OBSIDIAN, Items.ENDER_PEARL, Items.CRYING_OBSIDIAN),
+                    page(ModItems.FUNERAL_BELL_PAGE.get(), Items.BELL, Items.BONE_BLOCK, Items.WITHER_ROSE),
+                    page(ModItems.HUNGRY_GARDEN_PAGE.get(), Items.PITCHER_POD, Items.SPIDER_EYE, Items.BONE_MEAL),
+                    page(ModItems.SUN_PRISM_PAGE.get(), Items.AMETHYST_CLUSTER, Items.GLASS, Items.SUNFLOWER),
+                    page(ModItems.GALE_DISC_PAGE.get(), Items.PHANTOM_MEMBRANE, Items.FEATHER, Items.STRING))
                     // Toda magia pede também o item do seu elemento (Carapaça Aquática, Brasa Eterna...).
                     .stream().map(SpellRecipes::withEssence).toList();
         }

@@ -41,7 +41,11 @@ public class WeaponItemRenderer extends BlockEntityWithoutLevelRenderer
         if (item.weapon() == ArcaneWeapon.FROZEN_BRAMBLES
                 && (context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND))
             pose.scale(-1f, 1f, 1f);
+        // Gêmeas Voltaicas: na mão fica uma de cada lado (a azul é desenhada por TwinHands).
+        boolean hand = context.firstPerson() || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
+        WeaponModels.twin = !hand ? 0 : TwinHands.drawingBlue ? 2 : 1;
         WeaponModels.render(item.weapon(), pose, buffers, light, overlay, time, open, stack.hasFoil());
+        WeaponModels.twin = 0;
         pose.popPose();
     }
 }

@@ -15,7 +15,13 @@ public enum Relic implements ArmorMaterial
     VOID_MASK("void_mask", SpellElement.GRAVITY, ArmorItem.Type.HELMET, 3, 363),
     CRIMSON_VESTIGE("crimson_vestige", SpellElement.DEATH, ArmorItem.Type.CHESTPLATE, 7, 450),
     CRYSTAL_WINGS("crystal_wings", SpellElement.GRAVITY, ArmorItem.Type.CHESTPLATE, 5, 520),
-    VELMORATH_MASK("velmorath_mask", SpellElement.GRAVITY, ArmorItem.Type.HELMET, 4, 600);
+    VELMORATH_MASK("velmorath_mask", SpellElement.GRAVITY, ArmorItem.Type.HELMET, 4, 600),
+    EMBER_WINGS("ember_wings", SpellElement.FIRE, ArmorItem.Type.CHESTPLATE, 5, 520),
+    STORM_WINGS("storm_wings", SpellElement.LIGHTNING, ArmorItem.Type.CHESTPLATE, 5, 520),
+    TITAN_GAUNTLETS("titan_gauntlets", SpellElement.EARTH, ArmorItem.Type.CHESTPLATE, 6, 480),
+    FROST_GAUNTLETS("frost_gauntlets", SpellElement.ICE, ArmorItem.Type.CHESTPLATE, 6, 480),
+    SHADOW_CAPE("shadow_cape", SpellElement.DEATH, ArmorItem.Type.CHESTPLATE, 4, 400),
+    GALE_CAPE("gale_cape", SpellElement.AIR, ArmorItem.Type.CHESTPLATE, 4, 400);
 
     public final String id;
     public final SpellElement element;

@@ -42,7 +42,7 @@ import java.util.UUID;
 
 /**
  * Quorvath, o Devorador. Uma só entidade em três formas ({@link #mode()}):
- * RITE: a cerimônia do pacto sobre o altar. Os sete fragmentos sobem e viram os patronos, ele sai da poça de tinta,
+ * RITE: a cerimônia do pacto sobre o altar. Os dez fragmentos sobem e viram os patronos, ele sai da poça de tinta,
  * devora um por um e encolhe até o ombro do dono.
  * SHOULDER: minúsculo no ombro do dono (o renderizador o desenha lá; o servidor só o mantém junto do dono).
  * BOOK: o grimório escuro pousado no chão. O dono clica para abrir a lista dos mortos, ou clica agachado para
@@ -52,13 +52,13 @@ import java.util.UUID;
 public class QuorvathEntity extends Entity
 {
     public static final int RITE = 0, SHOULDER = 1, BOOK = 2;
-    /** Os sete patronos que ele devora, na ordem. */
+    /** Os dez patronos que ele devora, na ordem. */
     public static final SpellElement[] FED = {SpellElement.FIRE, SpellElement.WATER, SpellElement.EARTH, SpellElement.LIGHTNING,
-            SpellElement.ICE, SpellElement.GRAVITY, SpellElement.DEATH};
+            SpellElement.ICE, SpellElement.GRAVITY, SpellElement.DEATH, SpellElement.NATURE, SpellElement.LIGHT, SpellElement.AIR};
     /** A cerimônia: os fragmentos sobem (até BIRTH), cada patrono nasce (BIRTH + i * BIRTH_STEP, crescendo por GROW). */
-    public static final int BIRTH = 40, BIRTH_STEP = 10, GROW = 20;
+    public static final int BIRTH = 40, BIRTH_STEP = 7, GROW = 20;
     /** Ele sobe da poça (EMERGE..EMERGE_END) e devora: o patrono i é puxado de EAT + i * EAT_STEP por DRAG ticks. */
-    public static final int EMERGE = 110, EMERGE_END = 150, EAT = 160, EAT_STEP = 26, DRAG = 20;
+    public static final int EMERGE = 110, EMERGE_END = 150, EAT = 160, EAT_STEP = 18, DRAG = 15;
     /** Encolhe e voa até o ombro do dono (SHRINK..RITE_TICKS). */
     public static final int SHRINK = 345, RITE_TICKS = 390;
     public static final double RING = 4.5;

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["I I", "IEI", "S S"],
+  "key": {"I": {"item": "magick:glacium_ingot"}, "E": {"item": "magick:glacial_crystal"}, "S": {"item": "minecraft:blue_ice"}},
+  "result": {"item": "magick:frost_gauntlets"}
+}

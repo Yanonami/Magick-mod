@@ -3,8 +3,8 @@
   "biomes": ["minecraft:swamp", "minecraft:mangrove_swamp"],
   "spawners": {
     "type": "magick:frog_wanderer",
-    "weight": 6,
+    "weight": 12,
     "minCount": 1,
-    "maxCount": 2
+    "maxCount": 3
   }
 }

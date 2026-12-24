@@ -45,6 +45,14 @@ public class RelicItem extends ArmorItem
     @Override
     public void onArmorTick(ItemStack stack, Level level, Player player)
     {
+        switch (relic)
+        {
+            case EMBER_WINGS -> { emberWings(level, player); return; }
+            case STORM_WINGS -> { stormWings(level, player); return; }
+            case SHADOW_CAPE -> { shadowCape(level, player); return; }
+            case GALE_CAPE -> { galeCape(level, player); return; }
+            default -> {}
+        }
         if (relic == Relic.VELMORATH_MASK)
         {
             mask(level, player);
@@ -67,6 +75,58 @@ public class RelicItem extends ArmorItem
                 });
     }
 
+    /** Asas de Brasa: planando, a cada meio segundo uma chuva de brasas queima os inimigos logo abaixo. */
+    private static void emberWings(Level level, Player player)
+    {
+        if (!(level instanceof ServerLevel server) || !player.isFallFlying() || player.tickCount % 10 != 0)
+            return;
+        net.minecraft.world.phys.AABB below = player.getBoundingBox().inflate(3, 0, 3).expandTowards(0, -7, 0);
+        server.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, player.getX(), player.getY(), player.getZ(), 12, 1, 0.3, 1, 0.02);
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, below, e -> e != player && e.isAlive() && ForbiddenEffectEntity.hostile(e, player)))
+        {
+            e.hurt(player.damageSources().indirectMagic(player, player), 3f);
+            e.setSecondsOnFire(4);
+        }
+    }
+
+    /** Asas da Tempestade: planando, agachar dá um impulso de raio para a frente (uma vez a cada 3 segundos). */
+    private static void stormWings(Level level, Player player)
+    {
+        if (!player.isFallFlying() || !player.isShiftKeyDown())
+            return;
+        // Os dois lados contam o tempo igual (o movimento do jogador é do cliente, o efeito é do servidor).
+        long now = level.getGameTime();
+        net.minecraft.nbt.CompoundTag tag = player.getPersistentData();
+        if (now < tag.getLong("magick_storm_boost"))
+            return;
+        tag.putLong("magick_storm_boost", now + 60);
+        player.setDeltaMovement(player.getDeltaMovement().add(player.getLookAngle().scale(1.6)));
+        if (level instanceof ServerLevel server)
+        {
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY() + 1, player.getZ(), 30, 0.6, 0.6, 0.6, 0.3);
+            level.playSound(null, player.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.5f, 1.8f);
+        }
+    }
+
+    /** Capa das Sombras: agachado, você some nas sombras. */
+    private static void shadowCape(Level level, Player player)
+    {
+        if (level.isClientSide || !player.isShiftKeyDown())
+            return;
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.INVISIBILITY, 30, 0, false, false, true));
+        if (player.tickCount % 5 == 0)
+            ((ServerLevel) level).sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, player.getX(), player.getY() + 0.5, player.getZ(), 3, 0.3, 0.4, 0.3, 0.01);
+    }
+
+    /** Capa do Vendaval: caindo, a capa abre e você desce devagar, sem dano de queda. */
+    private static void galeCape(Level level, Player player)
+    {
+        if (level.isClientSide || player.onGround() || player.isFallFlying() || player.fallDistance < 2.5f)
+            return;
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 10, 0, false, false, true));
+        player.fallDistance = 0;
+    }
+
     /** As duas faces: a cada dois segundos, os inimigos perto ficam marcados (brilho) e fracos diante de quem a usa. */
     private static void mask(Level level, Player player)
     {
@@ -84,7 +144,7 @@ public class RelicItem extends ArmorItem
     @Override
     public boolean canElytraFly(ItemStack stack, LivingEntity entity)
     {
-        return relic == Relic.CRYSTAL_WINGS && stack.getDamageValue() < stack.getMaxDamage() - 1;
+        return (relic == Relic.CRYSTAL_WINGS || relic == Relic.EMBER_WINGS || relic == Relic.STORM_WINGS) && stack.getDamageValue() < stack.getMaxDamage() - 1;
     }
 
     /** Planar gasta as asas como o élitro (um ponto por segundo), e elas param antes de quebrar. */

@@ -45,6 +45,13 @@ public final class SpellCooldowns
         return end == null ? 0 : Math.max(0, end - player.server.getTickCount());
     }
 
+    /** Zera a recarga de todas as magias do jogador (item de teste). */
+    public static void clear(ServerPlayer player)
+    {
+        ENDS.remove(player.getUUID());
+        player.getCooldowns().removeCooldown(book());
+    }
+
     /** Começa a recarga da magia (depois de lançar, ou de soltar o botão nas contínuas). */
     public static void start(ServerPlayer player, Spell spell)
     {

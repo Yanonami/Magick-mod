@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["EIE", "IXI", " S "],
+  "key": {
+    "I": {"item": "magick:fulgurite_ingot"},
+    "E": {"item": "magick:storm_crystal"},
+    "X": {"item": "minecraft:lightning_rod"},
+    "S": {"item": "minecraft:stick"}
+  },
+  "result": {"item": "magick:twin_volts"}
+}

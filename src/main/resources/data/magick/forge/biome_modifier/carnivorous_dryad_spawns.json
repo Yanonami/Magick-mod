@@ -3,8 +3,8 @@
   "biomes": ["minecraft:jungle", "minecraft:sparse_jungle", "minecraft:bamboo_jungle", "minecraft:flower_forest", "minecraft:dark_forest"],
   "spawners": {
     "type": "magick:carnivorous_dryad",
-    "weight": 10,
+    "weight": 20,
     "minCount": 1,
-    "maxCount": 1
+    "maxCount": 2
   }
 }

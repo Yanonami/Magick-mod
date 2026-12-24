@@ -16,6 +16,9 @@
     "lightning": {"trigger": "magick:patron_bond", "conditions": {"element": "lightning"}},
     "ice": {"trigger": "magick:patron_bond", "conditions": {"element": "ice"}},
     "gravity": {"trigger": "magick:patron_bond", "conditions": {"element": "gravity"}},
-    "death": {"trigger": "magick:patron_bond", "conditions": {"element": "death"}}
+    "death": {"trigger": "magick:patron_bond", "conditions": {"element": "death"}},
+    "nature": {"trigger": "magick:patron_bond", "conditions": {"element": "nature"}},
+    "light": {"trigger": "magick:patron_bond", "conditions": {"element": "light"}},
+    "air": {"trigger": "magick:patron_bond", "conditions": {"element": "air"}}
   }
 }

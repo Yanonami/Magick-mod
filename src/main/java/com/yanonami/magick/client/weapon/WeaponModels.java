@@ -65,6 +65,16 @@ public final class WeaponModels
             case WIND_HARP -> new Mesh(WindHarpMesh::create, WindHarpMesh::get);
             case AZURE_BOW -> new Mesh(AzureBowMesh::create, AzureBowMesh::get);
             case SPINE_LASH -> new Mesh(SpineLashMesh::create, SpineLashMesh::get);
+            case CINDER_PIKE -> new Mesh(CinderPikeMesh::create, CinderPikeMesh::get);
+            case KRAKEN_TRIDENT -> new Mesh(KrakenTridentMesh::create, KrakenTridentMesh::get);
+            case BEASTFANG -> new Mesh(BeastfangMesh::create, BeastfangMesh::get);
+            case TWIN_VOLTS -> new Mesh(TwinVoltsMesh::create, TwinVoltsMesh::get);
+            case GLACIER_GREATSWORD -> new Mesh(GlacierGreatswordMesh::create, GlacierGreatswordMesh::get);
+            case VOID_GLAIVE -> new Mesh(VoidGlaiveMesh::create, VoidGlaiveMesh::get);
+            case GRAVE_SCYTHE -> new Mesh(GraveScytheMesh::create, GraveScytheMesh::get);
+            case THORN_SABRE -> new Mesh(ThornSabreMesh::create, ThornSabreMesh::get);
+            case RUNE_RIFLE -> new Mesh(RuneRifleMesh::create, RuneRifleMesh::get);
+            case FOLIO_AXE -> new Mesh(FolioAxeMesh::create, FolioAxeMesh::get);
         };
     }
 
@@ -119,6 +129,9 @@ public final class WeaponModels
      * Desenha a arma com o cabo na origem e a ponta para +Y (1 bloco = 16 pixels do modelo).
      * "time" em ticks move as partes soltas; "open" (0 a 1) abre a rosa e a harpa, fecha a garra e atiça o resto.
      */
+    /** Gêmeas Voltaicas: 0 = as duas (inventário, chão), 1 = só a vermelha (mão principal), 2 = só a azul (a outra mão). */
+    public static int twin;
+
     public static void render(ArcaneWeapon weapon, PoseStack pose, MultiBufferSource buffers, int light, int overlay, float time, float open, boolean foil)
     {
         Baked model = BAKED.get(weapon);
@@ -131,10 +144,23 @@ public final class WeaponModels
         pose.pushPose();
         pose.scale(1f, -1f, -1f);
         String path = "textures/entity/weapon_" + weapon.id;
+        ModelPart drawn = model.root();
+        if (weapon == ArcaneWeapon.TWIN_VOLTS)
+        {
+            ModelPart sister = model.parts().get("orbit0");
+            sister.visible = twin != 1;
+            if (twin == 2)
+            {
+                // Só a azul, em pé no cabo, como se fosse a arma inteira.
+                sister.x = sister.y = sister.z = 0;
+                sister.xRot = sister.yRot = sister.zRot = 0;
+                drawn = sister;
+            }
+        }
         RenderType solid = RenderType.entityCutoutNoCull(ResourceLocation.fromNamespaceAndPath(Magick.MODID, path + ".png"));
-        model.root().render(pose, ItemRenderer.getFoilBufferDirect(buffers, solid, true, foil), light, overlay);
+        drawn.render(pose, ItemRenderer.getFoilBufferDirect(buffers, solid, true, foil), light, overlay);
         RenderType glow = RenderType.eyes(ResourceLocation.fromNamespaceAndPath(Magick.MODID, path + "_glow.png"));
-        model.root().render(pose, buffers.getBuffer(glow), 0xF000F0, OverlayTexture.NO_OVERLAY, GLOW, GLOW, GLOW, 1f);
+        drawn.render(pose, buffers.getBuffer(glow), 0xF000F0, OverlayTexture.NO_OVERLAY, GLOW, GLOW, GLOW, 1f);
         pose.popPose();
     }
 

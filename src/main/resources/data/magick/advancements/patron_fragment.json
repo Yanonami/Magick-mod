@@ -10,6 +10,6 @@
     "hidden": false
   },
   "criteria": {
-    "fragment": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:fire_patron_fragment", "magick:water_patron_fragment", "magick:earth_patron_fragment", "magick:lightning_patron_fragment", "magick:ice_patron_fragment", "magick:gravity_patron_fragment", "magick:death_patron_fragment"]}]}}
+    "fragment": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:fire_patron_fragment", "magick:water_patron_fragment", "magick:earth_patron_fragment", "magick:lightning_patron_fragment", "magick:ice_patron_fragment", "magick:gravity_patron_fragment", "magick:death_patron_fragment", "magick:nature_patron_fragment", "magick:light_patron_fragment", "magick:air_patron_fragment"]}]}}
   }
 }

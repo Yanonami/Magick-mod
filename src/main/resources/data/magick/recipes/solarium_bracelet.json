@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["III", "IEI"],
+  "key": { "I": { "item": "magick:solarium_ingot" }, "E": { "item": "magick:sun_shard" } },
+  "result": { "item": "magick:solarium_bracelet" }
+}

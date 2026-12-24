@@ -22,7 +22,7 @@ import java.util.List;
 /**
  * O pacto de Quorvath: o ritual de sacrifício completo ({@link SacrificeRitual}) com mais quatro colunas a 5 blocos
  * do altar nas direções retas (duas Pedras de Sangue e um Braseiro de Almas aceso em cima). De noite, com um
- * fragmento de cada um dos sete patronos no inventário, a Estrela do Nether usada no altar começa a cerimônia.
+ * fragmento de cada um dos dez patronos no inventário, a Estrela do Nether usada no altar começa a cerimônia.
  */
 public final class QuorvathRitual
 {

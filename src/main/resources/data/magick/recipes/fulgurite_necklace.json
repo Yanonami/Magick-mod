@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["SIS", "S S", " E "],
+  "key": { "S": { "item": "minecraft:string" }, "I": { "item": "magick:fulgurite_ingot" }, "E": { "item": "magick:storm_crystal" } },
+  "result": { "item": "magick:fulgurite_necklace" }
+}

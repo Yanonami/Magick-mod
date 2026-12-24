@@ -1,0 +1,10 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": ["minecraft:snowy_slopes", "minecraft:frozen_peaks", "minecraft:grove", "minecraft:snowy_plains", "minecraft:jagged_peaks"],
+  "spawners": {
+    "type": "magick:glacier_ram",
+    "weight": 12,
+    "minCount": 2,
+    "maxCount": 4
+  }
+}

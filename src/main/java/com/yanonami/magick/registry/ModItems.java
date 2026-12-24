@@ -138,6 +138,7 @@ public final class ModItems
     public static final RegistryObject<Item> SYLMORROW_MAIDEN_PAGE = page("sylmorrow_maiden_page", new com.yanonami.magick.spell.SylmorrowMaidenSpell(), SpellElement.NATURE);
     public static final RegistryObject<Item> AURAEL_TEARS_PAGE = page("aurael_tears_page", new com.yanonami.magick.spell.AuraelTearsSpell(), SpellElement.LIGHT);
     public static final RegistryObject<Item> VELMORATH_PILLARS_PAGE = page("velmorath_pillars_page", new com.yanonami.magick.spell.VelmorathPillarsSpell(), SpellElement.LIGHT);
+    public static final RegistryObject<Item> PATRON_ECHO_PAGE = page("patron_echo_page", new com.yanonami.magick.spell.PatronEchoSpell(), SpellElement.LIGHT);
     public static final RegistryObject<Item> KAWTHRUUN_FLOCK_PAGE = page("kawthruun_flock_page", new com.yanonami.magick.spell.KawthruunFlockSpell(), SpellElement.AIR);
 
     public static final RegistryObject<Item> TITAN_FIST_PAGE = page("titan_fist_page", new com.yanonami.magick.spell.TitanFistSpell(), SpellElement.EARTH);
@@ -179,6 +180,22 @@ public final class ModItems
             com.yanonami.magick.entity.ConjurationEntity.Kind.DRAGON, 60, 440), SpellElement.FIRE);
     public static final RegistryObject<Item> INK_EMBRACE_PAGE = page("ink_embrace_page", new com.yanonami.magick.spell.ConjurationSpell(
             com.yanonami.magick.entity.ConjurationEntity.Kind.INK, 54, 320), SpellElement.WATER);
+    // Quarta leva (uma por elemento, todas na SpellworkEntity)
+    public static final RegistryObject<Item> EMBER_ANVIL_PAGE = work("ember_anvil_page", com.yanonami.magick.entity.SpellworkEntity.Kind.ANVIL, 48, 260);
+    public static final RegistryObject<Item> GEYSER_TRAIL_PAGE = work("geyser_trail_page", com.yanonami.magick.entity.SpellworkEntity.Kind.GEYSERS, 40, 200);
+    public static final RegistryObject<Item> GRANITE_PENDULUM_PAGE = work("granite_pendulum_page", com.yanonami.magick.entity.SpellworkEntity.Kind.PENDULUM, 50, 240);
+    public static final RegistryObject<Item> COIL_CAGE_PAGE = work("coil_cage_page", com.yanonami.magick.entity.SpellworkEntity.Kind.COILS, 56, 300);
+    public static final RegistryObject<Item> ROLLING_AVALANCHE_PAGE = work("rolling_avalanche_page", com.yanonami.magick.entity.SpellworkEntity.Kind.AVALANCHE, 38, 180);
+    public static final RegistryObject<Item> HEAVY_MOON_PAGE = work("heavy_moon_page", com.yanonami.magick.entity.SpellworkEntity.Kind.MOON, 52, 280);
+    public static final RegistryObject<Item> FUNERAL_BELL_PAGE = work("funeral_bell_page", com.yanonami.magick.entity.SpellworkEntity.Kind.BELL, 58, 320);
+    public static final RegistryObject<Item> HUNGRY_GARDEN_PAGE = work("hungry_garden_page", com.yanonami.magick.entity.SpellworkEntity.Kind.FLYTRAPS, 44, 260);
+    public static final RegistryObject<Item> SUN_PRISM_PAGE = work("sun_prism_page", com.yanonami.magick.entity.SpellworkEntity.Kind.PRISM, 50, 240);
+    public static final RegistryObject<Item> GALE_DISC_PAGE = work("gale_disc_page", com.yanonami.magick.entity.SpellworkEntity.Kind.DISC, 30, 120);
+
+    private static RegistryObject<Item> work(String id, com.yanonami.magick.entity.SpellworkEntity.Kind kind, int mana, int cooldown)
+    {
+        return page(id, new com.yanonami.magick.spell.SpellworkSpell(kind, mana, cooldown), kind.element);
+    }
 
     // ---------- Itens de elemento (um por elemento, pedido no ritual de toda magia dele) ----------
 
@@ -194,6 +211,28 @@ public final class ModItems
     public static final RegistryObject<Item> STORM_CRYSTAL = essence("storm_crystal", SpellElement.LIGHTNING);
     public static final RegistryObject<Item> WIND_FEATHER = essence("wind_feather", SpellElement.AIR);
     public static final RegistryObject<Item> SUN_SHARD = essence("sun_shard", SpellElement.LIGHT);
+
+    // ---------- Joias: anel, colar e bracelete de cada elemento ("<metal>_ring", ...) ----------
+
+    private static final java.util.Map<com.yanonami.magick.jewel.JewelKind, java.util.Map<SpellElement, RegistryObject<Item>>> JEWELS =
+            new java.util.EnumMap<>(com.yanonami.magick.jewel.JewelKind.class);
+
+    static
+    {
+        for (com.yanonami.magick.jewel.JewelKind kind : com.yanonami.magick.jewel.JewelKind.values())
+        {
+            java.util.Map<SpellElement, RegistryObject<Item>> byElement = new java.util.EnumMap<>(SpellElement.class);
+            for (SpellElement e : SpellElement.values())
+                byElement.put(e, ITEMS.register(com.yanonami.magick.armor.Metal.of(e).id + "_" + kind.id,
+                        () -> new com.yanonami.magick.jewel.JewelItem(kind, e)));
+            JEWELS.put(kind, byElement);
+        }
+    }
+
+    public static Item jewel(com.yanonami.magick.jewel.JewelKind kind, SpellElement element)
+    {
+        return JEWELS.get(kind).get(element).get();
+    }
 
     private static RegistryObject<Item> essence(String id, SpellElement element)
     {
@@ -248,6 +287,48 @@ public final class ModItems
             () -> new ForgeSpawnEggItem(ModEntities.THUNDER_BARD, 0x6A2A8A, 0xFFE040, new Item.Properties()));
     public static final RegistryObject<Item> MOSS_COLOSSUS_SPAWN_EGG = ITEMS.register("moss_colossus_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.MOSS_COLOSSUS, 0x4A4E58, 0x40E0C0, new Item.Properties()));
+    public static final RegistryObject<Item> GEODE_TORTOISE_SPAWN_EGG = ITEMS.register("geode_tortoise_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.GEODE_TORTOISE, 0x6E6660, 0xB070FF, new Item.Properties()));
+    public static final RegistryObject<Item> MOLE_SAPPER_SPAWN_EGG = ITEMS.register("mole_sapper_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.MOLE_SAPPER, 0x3A2E34, 0xD8A830, new Item.Properties()));
+    public static final RegistryObject<Item> SPARK_FERRET_SPAWN_EGG = ITEMS.register("spark_ferret_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.SPARK_FERRET, 0xE08A34, 0x6AD8FF, new Item.Properties()));
+    public static final RegistryObject<Item> STORM_JELLY_SPAWN_EGG = ITEMS.register("storm_jelly_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.STORM_JELLY, 0xC4CCD8, 0xFFE84A, new Item.Properties()));
+    public static final RegistryObject<Item> RIME_WRAITH_SPAWN_EGG = ITEMS.register("rime_wraith_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.RIME_WRAITH, 0x6A8AB4, 0x6AE8FF, new Item.Properties()));
+    public static final RegistryObject<Item> GLACIER_RAM_SPAWN_EGG = ITEMS.register("glacier_ram_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.GLACIER_RAM, 0xF6FAFE, 0x8AD4F4, new Item.Properties()));
+    public static final RegistryObject<Item> REEF_CRAB_SPAWN_EGG = ITEMS.register("reef_crab_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.REEF_CRAB, 0xD0582E, 0x4AD8C8, new Item.Properties()));
+    public static final RegistryObject<Item> ORBIT_MOTH_SPAWN_EGG = ITEMS.register("orbit_moth_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.ORBIT_MOTH, 0x3A2A66, 0xF070E0, new Item.Properties()));
+    public static final RegistryObject<Item> EMBER_SALAMANDER_SPAWN_EGG = ITEMS.register("ember_salamander_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.EMBER_SALAMANDER, 0x3A2420, 0xFF8A20, new Item.Properties()));
+    public static final RegistryObject<Item> ABYSS_ANGLER_SPAWN_EGG = ITEMS.register("abyss_angler_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.ABYSS_ANGLER, 0x1E2A3A, 0x4AE0FF, new Item.Properties()));
+    public static final RegistryObject<Item> BOULDER_ARMADILLO_SPAWN_EGG = ITEMS.register("boulder_armadillo_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.BOULDER_ARMADILLO, 0x8A7A66, 0xE0A04A, new Item.Properties()));
+    public static final RegistryObject<Item> THUNDER_CROW_SPAWN_EGG = ITEMS.register("thunder_crow_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.THUNDER_CROW, 0x1A1E2E, 0x7AD8FF, new Item.Properties()));
+    public static final RegistryObject<Item> FROST_BEETLE_SPAWN_EGG = ITEMS.register("frost_beetle_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.FROST_BEETLE, 0x1E2A40, 0xB8F0FF, new Item.Properties()));
+    public static final RegistryObject<Item> VOID_SNAIL_SPAWN_EGG = ITEMS.register("void_snail_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.VOID_SNAIL, 0x14101E, 0xE070FF, new Item.Properties()));
+    public static final RegistryObject<Item> GRAVE_VULTURE_SPAWN_EGG = ITEMS.register("grave_vulture_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.GRAVE_VULTURE, 0x2E2622, 0x6AFFB0, new Item.Properties()));
+    public static final RegistryObject<Item> MOSS_BOAR_SPAWN_EGG = ITEMS.register("moss_boar_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.MOSS_BOAR, 0x4A8A30, 0xE06AA0, new Item.Properties()));
+    public static final RegistryObject<Item> GLASS_SENTINEL_SPAWN_EGG = ITEMS.register("glass_sentinel_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.GLASS_SENTINEL, 0xC8A040, 0xFFF8C0, new Item.Properties()));
+    public static final RegistryObject<Item> SKY_RAY_SPAWN_EGG = ITEMS.register("sky_ray_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.SKY_RAY, 0x6A9AC8, 0xC8F8FF, new Item.Properties()));
+    public static final RegistryObject<Item> SPORE_SHAMBLER_SPAWN_EGG = ITEMS.register("spore_shambler_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.SPORE_SHAMBLER, 0x9A3A28, 0x7AF0C0, new Item.Properties()));
+    public static final RegistryObject<Item> SUN_STAG_SPAWN_EGG = ITEMS.register("sun_stag_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.SUN_STAG, 0xFAF6EE, 0xF0C040, new Item.Properties()));
+    public static final RegistryObject<Item> KITE_SERPENT_SPAWN_EGG = ITEMS.register("kite_serpent_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.KITE_SERPENT, 0xD83A2A, 0x2AA8A0, new Item.Properties()));
     public static final RegistryObject<Item> VELMORATH_SPAWN_EGG = ITEMS.register("velmorath_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.VELMORATH, 0x1A1722, 0xFF9A20, new Item.Properties()));
     public static final RegistryObject<Item> POMPOM_SPAWN_EGG = ITEMS.register("pompom_spawn_egg",
@@ -267,6 +348,12 @@ public final class ModItems
             () -> new ForgeSpawnEggItem(ModEntities.GRAVITY_PATRON, 0x4A3A66, 0x9A6AD8, new Item.Properties()));
     public static final RegistryObject<Item> DEATH_PATRON_SPAWN_EGG = ITEMS.register("death_patron_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.DEATH_PATRON, 0xF2F0F2, 0xC02A2E, new Item.Properties()));
+    public static final RegistryObject<Item> NATURE_PATRON_SPAWN_EGG = ITEMS.register("nature_patron_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.NATURE_PATRON, 0x8A5A30, 0x4AA83A, new Item.Properties()));
+    public static final RegistryObject<Item> LIGHT_PATRON_SPAWN_EGG = ITEMS.register("light_patron_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.LIGHT_PATRON, 0xF4EEDC, 0xE0B050, new Item.Properties()));
+    public static final RegistryObject<Item> AIR_PATRON_SPAWN_EGG = ITEMS.register("air_patron_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.AIR_PATRON, 0xF0E6D2, 0x3AA8C8, new Item.Properties()));
 
     /** Página "Fogo": projétil que estoura em velas que derretem e explodem. */
     public static final RegistryObject<Item> FIRE_PAGE = ITEMS.register("fire_page",
@@ -338,8 +425,24 @@ public final class ModItems
     public static final RegistryObject<Item> DEATH_PATRON_FRAGMENT = ITEMS.register("death_patron_fragment",
             () -> new com.yanonami.magick.item.PatronFragmentItem(new Item.Properties().stacksTo(64).rarity(net.minecraft.world.item.Rarity.EPIC), SpellElement.DEATH));
 
+    public static final RegistryObject<Item> NATURE_PATRON_FRAGMENT = ITEMS.register("nature_patron_fragment",
+            () -> new com.yanonami.magick.item.PatronFragmentItem(new Item.Properties().stacksTo(64).rarity(net.minecraft.world.item.Rarity.EPIC), SpellElement.NATURE));
+
+    public static final RegistryObject<Item> LIGHT_PATRON_FRAGMENT = ITEMS.register("light_patron_fragment",
+            () -> new com.yanonami.magick.item.PatronFragmentItem(new Item.Properties().stacksTo(64).rarity(net.minecraft.world.item.Rarity.EPIC), SpellElement.LIGHT));
+
+    public static final RegistryObject<Item> AIR_PATRON_FRAGMENT = ITEMS.register("air_patron_fragment",
+            () -> new com.yanonami.magick.item.PatronFragmentItem(new Item.Properties().stacksTo(64).rarity(net.minecraft.world.item.Rarity.EPIC), SpellElement.AIR));
+
     public static final RegistryObject<Item> SACRIFICIAL_DAGGER = ITEMS.register("sacrificial_dagger",
             () -> new com.yanonami.magick.item.SacrificialDaggerItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final RegistryObject<Item> PATRON_COMPASS = ITEMS.register("patron_compass",
+            () -> new com.yanonami.magick.item.PatronCompassItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    /** Itens de teste (só no criativo). */
+    public static final RegistryObject<Item> TEST_HOURGLASS = ITEMS.register("test_hourglass",
+            () -> new com.yanonami.magick.item.TestItem(true, new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final RegistryObject<Item> TEST_CHALICE = ITEMS.register("test_chalice",
+            () -> new com.yanonami.magick.item.TestItem(false, new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
 
     public static final RegistryObject<CreativeModeTab> MAGICK_TAB = TABS.register("magick", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.magick"))
@@ -363,6 +466,7 @@ public final class ModItems
                         : item instanceof com.yanonami.magick.armor.MagickArmorItem armor ? armor.set().element.ordinal()
                         : item instanceof com.yanonami.magick.armor.RelicItem relic ? relic.relic.element.ordinal()
                         : item instanceof com.yanonami.magick.weapon.WeaponItem weapon ? weapon.weapon().element.ordinal()
+                        : item instanceof com.yanonami.magick.jewel.JewelItem jewel ? jewel.element.ordinal()
                         : item instanceof EssenceItem essence ? essence.getElement().ordinal() : 0)
                 .thenComparingInt(item -> item instanceof EssenceItem ? 0 : 1)
                 .thenComparingInt(order::get));
@@ -376,7 +480,8 @@ public final class ModItems
             return 0;
         if (item instanceof SpellbookItem || item instanceof net.minecraft.world.item.SwordItem
                 || item instanceof net.minecraft.world.item.ProjectileWeaponItem
-                || item instanceof net.minecraft.world.item.ArmorItem)
+                || item instanceof net.minecraft.world.item.ArmorItem
+                || item instanceof com.yanonami.magick.jewel.JewelItem)
             return 1;
         if (item instanceof net.minecraft.world.item.SpawnEggItem)
             return 3;

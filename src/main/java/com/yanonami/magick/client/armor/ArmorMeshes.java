@@ -24,6 +24,12 @@ final class ArmorMeshes
             case CRIMSON_VESTIGE -> new Entry(ArmorCrimsonVestigeMesh::create, ArmorCrimsonVestigeMesh::get);
             case CRYSTAL_WINGS -> new Entry(ArmorCrystalWingsMesh::create, ArmorCrystalWingsMesh::get);
             case VELMORATH_MASK -> new Entry(ArmorVelmorathMaskMesh::create, ArmorVelmorathMaskMesh::get);
+            case EMBER_WINGS -> new Entry(ArmorEmberWingsMesh::create, ArmorEmberWingsMesh::get);
+            case STORM_WINGS -> new Entry(ArmorStormWingsMesh::create, ArmorStormWingsMesh::get);
+            case TITAN_GAUNTLETS -> new Entry(ArmorTitanGauntletsMesh::create, ArmorTitanGauntletsMesh::get);
+            case FROST_GAUNTLETS -> new Entry(ArmorFrostGauntletsMesh::create, ArmorFrostGauntletsMesh::get);
+            case SHADOW_CAPE -> new Entry(ArmorShadowCapeMesh::create, ArmorShadowCapeMesh::get);
+            case GALE_CAPE -> new Entry(ArmorGaleCapeMesh::create, ArmorGaleCapeMesh::get);
         };
     }
 

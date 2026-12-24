@@ -24,6 +24,9 @@ public final class Patrons
             case ICE -> ModEntities.ICE_PATRON.get();
             case GRAVITY -> ModEntities.GRAVITY_PATRON.get();
             case DEATH -> ModEntities.DEATH_PATRON.get();
+            case NATURE -> ModEntities.NATURE_PATRON.get();
+            case LIGHT -> ModEntities.LIGHT_PATRON.get();
+            case AIR -> ModEntities.AIR_PATRON.get();
             default -> null;
         };
     }
@@ -39,6 +42,9 @@ public final class Patrons
             case ICE -> new int[] {0xF4F6FA, 0xC8D0EC};
             case GRAVITY -> new int[] {0x4A3A66, 0x9A6AD8};
             case DEATH -> new int[] {0x1E1A24, 0xC02A2E};
+            case NATURE -> new int[] {0x8A5A30, 0x4AA83A};
+            case LIGHT -> new int[] {0xF4EEDC, 0xE0B050};
+            case AIR -> new int[] {0xF0E6D2, 0x3AA8C8};
             default -> new int[] {0xC2481E, 0xF2A03A};
         };
     }
@@ -54,6 +60,9 @@ public final class Patrons
             case ICE -> ModItems.ICE_PATRON_FRAGMENT.get();
             case GRAVITY -> ModItems.GRAVITY_PATRON_FRAGMENT.get();
             case DEATH -> ModItems.DEATH_PATRON_FRAGMENT.get();
+            case NATURE -> ModItems.NATURE_PATRON_FRAGMENT.get();
+            case LIGHT -> ModItems.LIGHT_PATRON_FRAGMENT.get();
+            case AIR -> ModItems.AIR_PATRON_FRAGMENT.get();
             default -> null;
         };
     }

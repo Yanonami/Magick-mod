@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.phys.Vec3;
 
@@ -217,19 +218,216 @@ public class WeaponStrikeRenderer extends EntityRenderer<WeaponStrikeEntity>
                 Bolts.strip(bolt, pose.last().pose(), List.of(tail.scale(0.5), aim.scale(0.7)), 0.09f, core, 1f);
             }
             case SPINE_LASH -> spine(strike, age, partial, pose, buffers);
-            case WIND_HARP -> {
-                along(pose, aim);
-                VertexConsumer vc = buffers.getBuffer(MagickRenderTypes.ENERGY);
-                for (int i = 0; i < 9; i++)
+            case CINDER_PIKE -> {
+                if (strike.state() == 0)
                 {
-                    // Três ondas por acorde, abrindo em cone.
-                    float t = (age - 2 - (i / 3) * 8 - (i % 3) * 1.6f) / 11f;
-                    if (t <= 0 || t >= 1)
-                        continue;
-                    pose.pushPose();
-                    pose.translate(0, t * 9, 0);
+                    // Embaixo do dono no salto, de ponta para baixo, com a cauda de fogo.
+                    VertexConsumer vc = buffers.getBuffer(MagickRenderTypes.ENERGY);
+                    Bolts.strip(vc, pose.last().pose(), List.of(new Vec3(0, -0.4, 0), new Vec3(0, 1.6, 0)), 0.5f, glow, 0.5f);
+                    pose.translate(0, 1.2, 0);
+                    pose.mulPose(Axis.ZP.rotationDegrees(180));
+                    copy(weapon, pose, buffers, age, 1f, 1.3f);
+                }
+                else
+                {
+                    float since = age - strike.state();
+                    floorRing(pose, buffers, 3.2f, 0.5f + 0.2f * Mth.sin(age * 0.4f), glow, 0.6f * out);
+                    floorRing(pose, buffers, 1.2f + since * 0.5f, 0.6f, core, 0.8f * Math.max(0, 1 - since / 8));
+                    floorRing(pose, buffers, 2.2f, 0.25f, core, 0.4f * out);
+                    // Cravado no chão, tremendo.
+                    pose.translate(0, 2.4, 0);
+                    pose.mulPose(Axis.ZP.rotationDegrees(180 + Mth.sin(since * 1.3f) * 4 * Math.max(0, 1 - since / 10)));
+                    copy(weapon, pose, buffers, age, 1f, 1.4f * Math.max(0.01f, out));
+                }
+            }
+            case KRAKEN_TRIDENT -> {
+                Vec3 self = strike.getPosition(partial);
+                for (int i = 0; i < 3; i++)
+                {
+                    LivingEntity t = strike.target(i);
+                    double a = i * Math.PI * 2 / 3 + age * 0.05;
+                    Vec3 root = new Vec3(Math.cos(a) * 0.5, 1.2, Math.sin(a) * 0.5);
+                    Vec3 end = t != null ? t.getPosition(partial).add(0, t.getBbHeight() * 0.5, 0).subtract(self)
+                            : new Vec3(Math.cos(a) * 2.2, 2.4 + Mth.sin(age * 0.2f + i) * 0.4, Math.sin(a) * 2.2);
+                    List<Vec3> pts = new java.util.ArrayList<>();
+                    for (int k = 0; k <= 8; k++)
+                    {
+                        double s = k / 8.0;
+                        pts.add(root.lerp(end, s).add(0, Math.sin(s * Math.PI) * 1.2, 0).add(Math.sin(age * 0.3 + k + i) * 0.15 * s, 0, 0));
+                    }
+                    VertexConsumer vc = buffers.getBuffer(MagickRenderTypes.ENERGY);
+                    Bolts.strip(vc, pose.last().pose(), pts, 0.32f * out, glow, 0.7f);
+                    Bolts.strip(vc, pose.last().pose(), pts, 0.1f * out, core, 0.9f);
+                }
+                pose.translate(0, 1.6, -0.4);
+                pose.mulPose(Axis.ZP.rotationDegrees(180));
+                pose.mulPose(Axis.YP.rotationDegrees(age * 6));
+                copy(weapon, pose, buffers, age, 1f, 0.9f * Math.max(0.01f, out));
+            }
+            case BEASTFANG -> {
+                floorRing(pose, buffers, 3f, 0.25f, glow, 0.5f * out);
+                float open = Math.min(Math.abs(age - WeaponStrikeEntity.JAW_BITE1), Math.abs(age - WeaponStrikeEntity.JAW_BITE2)) / 6f;
+                open = Mth.clamp(open, 0f, 1f);
+                pose.translate(0, 1.1, 0);
+                pose.mulPose(Axis.YP.rotation((float) Math.atan2(aim.x, aim.z)));
+                for (int s : new int[] {1, -1})
+                    for (int k = -1; k <= 1; k++)
+                    {
+                        // Cada maxilar são três presas lado a lado, abrindo e fechando.
+                        pose.pushPose();
+                        pose.translate(k * 0.9, 0, -1.4);
+                        pose.mulPose(Axis.XP.rotationDegrees(90 - s * (8 + open * 40)));
+                        pose.mulPose(Axis.ZP.rotationDegrees(s > 0 ? 180 : 0));
+                        pose.translate(0, -0.6, 0);
+                        copy(weapon, pose, buffers, age, 1f, (k == 0 ? 1.6f : 1.2f) * Math.max(0.01f, out));
+                        pose.popPose();
+                    }
+            }
+            case TWIN_VOLTS -> {
+                Entity owner = strike.wielder();
+                if (owner != null)
+                {
+                    Vec3 self = strike.getPosition(partial), hand = owner.getPosition(partial).add(0, owner.getBbHeight() * 0.6, 0).subtract(self);
+                    for (int i = 0; i < 2; i++)
+                        Bolts.bolt(buffers.getBuffer(MagickRenderTypes.ENERGY), pose.last().pose(), Vec3.ZERO, hand, strike.getId() * 13L + i * 7L + (int) age / 2,
+                                0.05f, i == 0 ? EnergyShapes.rgb(0xFF4A5A) : EnergyShapes.rgb(0x4AA0FF), out, 2);
+                }
+                along(pose, aim);
+                pose.mulPose(Axis.YP.rotationDegrees(age * 30));
+                pose.translate(0, -0.4, 0);
+                copy(weapon, pose, buffers, age, 1f, 1.2f);
+            }
+            case GLACIER_GREATSWORD -> {
+                if (strike.state() == 0)
+                {
+                    floorRing(pose, buffers, 1.6f, 0.2f, glow, 0.6f);
+                    // Seis cristais (cópias pequenas) girando em volta do dono.
+                    for (int i = 0; i < 6; i++)
+                    {
+                        pose.pushPose();
+                        pose.mulPose(Axis.YP.rotationDegrees(i * 60 + age * 5));
+                        pose.translate(0, 0.3 + Mth.sin(age * 0.2f + i) * 0.1, 1.3);
+                        copy(weapon, pose, buffers, age, 1f, 0.45f);
+                        pose.popPose();
+                    }
+                }
+                else
+                {
+                    // O contra-ataque: um corte gigante na horizontal.
+                    float t = Mth.clamp((age - strike.state()) / 8f, 0f, 1f);
+                    pose.translate(0, 1.2, 0);
+                    pose.mulPose(Axis.YP.rotationDegrees(-strike.getYRot() + 120 - t * 240));
                     pose.mulPose(Axis.XP.rotationDegrees(90));
-                    EnergyShapes.ring(vc, pose.last().pose(), 0.4f + t * 4.2f, 0.28f * (1 - t) + 0.05f, i % 3 == 0 ? core : glow, 0.9f * (1 - t));
+                    copy(weapon, pose, buffers, age, 1f, 2.6f * Math.max(0.01f, 1 - t * t));
+                }
+            }
+            case VOID_GLAIVE -> {
+                Vec3 self = strike.getPosition(partial);
+                for (int i = 0; i < WeaponStrikeEntity.targetSlots(); i++)
+                {
+                    LivingEntity t = strike.target(i);
+                    if (t == null)
+                        continue;
+                    Vec3 at = t.getPosition(partial).subtract(self);
+                    pose.pushPose();
+                    pose.translate(at.x, at.y - 0.1, at.z);
+                    floorRing(pose, buffers, 0.9f + Mth.sin(age * 0.4f + i) * 0.1f, 0.15f, glow, 0.8f * out);
+                    pose.popPose();
+                }
+                if (age > WeaponStrikeEntity.SLAM)
+                    floorRing(pose, buffers, 2 + (age - WeaponStrikeEntity.SLAM) * 0.6f, 0.6f, core, Math.max(0, 1 - (age - WeaponStrikeEntity.SLAM) / 10));
+                float rise = Mth.clamp(age / WeaponStrikeEntity.LIFT_END, 0f, 1f), down = age < WeaponStrikeEntity.SLAM ? 0 : 1;
+                pose.translate(0, 2.6 + rise * 2.5 - down * 3, 0);
+                pose.mulPose(Axis.XP.rotationDegrees(90));
+                pose.mulPose(Axis.ZP.rotationDegrees(age * 25));
+                copy(weapon, pose, buffers, age, 1f, 1.4f * Math.max(0.01f, out));
+            }
+            case GRAVE_SCYTHE -> {
+                Vec3 self = strike.getPosition(partial);
+                for (int i = 0; i < WeaponStrikeEntity.targetSlots(); i++)
+                {
+                    LivingEntity t = strike.target(i);
+                    if (t == null || age > WeaponStrikeEntity.MARK_BLOW + 4)
+                        continue;
+                    // A marca: um aro que aperta sobre a cabeça até a hora da foice.
+                    Vec3 at = t.getPosition(partial).add(0, t.getBbHeight() + 0.5, 0).subtract(self);
+                    pose.pushPose();
+                    pose.translate(at.x, at.y, at.z);
+                    pose.mulPose(entityRenderDispatcher.cameraOrientation());
+                    float k = Mth.clamp(age / WeaponStrikeEntity.MARK_BLOW, 0f, 1f);
+                    EnergyShapes.ring(buffers.getBuffer(MagickRenderTypes.ENERGY), pose.last().pose(), 0.6f - k * 0.3f, 0.12f, glow, 0.9f);
+                    EnergyShapes.disc(buffers.getBuffer(MagickRenderTypes.ENERGY), pose.last().pose(), 0.12f + k * 0.12f, core, 0.9f);
+                    pose.popPose();
+                }
+                // A foice gigante sobe atrás do dono e desce no fim.
+                float up = Mth.clamp(age / 15f, 0f, 1f), swing = Mth.clamp((age - WeaponStrikeEntity.MARK_BLOW + 6) / 6f, 0f, 1f);
+                pose.mulPose(Axis.YP.rotationDegrees(-strike.getYRot()));
+                pose.translate(0, -3 * (1 - up), -1.6);
+                pose.mulPose(Axis.XP.rotationDegrees(-swing * 120));
+                copy(weapon, pose, buffers, age, 1f, 3.2f * Math.max(0.01f, out));
+            }
+            case THORN_SABRE -> {
+                Entity owner = strike.wielder();
+                Vec3 self = strike.getPosition(partial), from = owner == null ? new Vec3(0, 1, 0) : owner.getPosition(partial).add(0, owner.getBbHeight() * 0.6, 0).subtract(self);
+                for (int i = 0; i < 3; i++)
+                {
+                    LivingEntity t = strike.target(i);
+                    if (t == null)
+                        continue;
+                    Vec3 to = t.getPosition(partial).add(0, t.getBbHeight() * 0.5, 0).subtract(self);
+                    List<Vec3> pts = new java.util.ArrayList<>();
+                    for (int k = 0; k <= 10; k++)
+                    {
+                        double s = k / 10.0;
+                        pts.add(from.lerp(to, s).add(0, Math.sin(s * Math.PI) * 0.6 + Math.sin(s * 14 + age * 0.3) * 0.12, Math.cos(s * 14 + age * 0.3) * 0.12));
+                    }
+                    VertexConsumer vc = buffers.getBuffer(MagickRenderTypes.ENERGY);
+                    Bolts.strip(vc, pose.last().pose(), pts, 0.14f * out, EnergyShapes.rgb(0x3AA040), 0.9f);
+                    // Gotas de vida voltando pela vinha.
+                    double flow = 1 - (age * 0.05 + i * 0.3) % 1;
+                    Vec3 drop = pts.get((int) (flow * 10));
+                    Bolts.strip(vc, pose.last().pose(), List.of(drop, drop.add(from.subtract(to).normalize().scale(0.4))), 0.2f * out, EnergyShapes.rgb(0xFF4A6A), 1f);
+                }
+            }
+            case RUNE_RIFLE -> {
+                float since = age - strike.state();
+                pose.translate(0, Mth.sin(age * 0.15f) * 0.1, 0);
+                if (strike.state() > 0 && since < 4)
+                {
+                    float f = 1 - since / 4;
+                    VertexConsumer vc = buffers.getBuffer(MagickRenderTypes.ENERGY);
+                    Bolts.strip(vc, pose.last().pose(), List.of(Vec3.ZERO, aim), 0.3f * f, glow, 0.7f * f);
+                    Bolts.strip(vc, pose.last().pose(), List.of(Vec3.ZERO, aim), 0.1f * f, core, f);
+                }
+                along(pose, aim);
+                pose.pushPose();
+                pose.mulPose(Axis.XP.rotationDegrees(90));
+                pose.mulPose(Axis.ZP.rotationDegrees(age * 12));
+                EnergyShapes.ring(buffers.getBuffer(MagickRenderTypes.ENERGY), pose.last().pose(), 1.1f, 0.12f, EnergyShapes.rgb(0xFF5A5A), 0.8f * out);
+                EnergyShapes.ring(buffers.getBuffer(MagickRenderTypes.ENERGY), pose.last().pose(), 0.8f, 0.08f, core, 0.8f * out);
+                pose.popPose();
+                pose.translate(0, -0.9 - (since < 3 ? (3 - since) * 0.1 : 0), 0);
+                copy(weapon, pose, buffers, age, 1f, 1.1f * Math.max(0.01f, out));
+            }
+            case FOLIO_AXE -> {
+                Entity owner = strike.wielder();
+                Vec3 self = strike.getPosition(partial);
+                LivingEntity t = strike.target(0);
+                if (t != null && owner != null && age % 6 < 3)
+                    Bolts.strip(buffers.getBuffer(MagickRenderTypes.ENERGY), pose.last().pose(),
+                            List.of(new Vec3(0, owner.getBbHeight() * 0.6, 0), t.getPosition(partial).add(0, t.getBbHeight() * 0.5, 0).subtract(self)), 0.18f, glow, 0.8f);
+                pose.pushPose();
+                pose.mulPose(Axis.XP.rotationDegrees(90));
+                EnergyShapes.ring(buffers.getBuffer(MagickRenderTypes.ENERGY), pose.last().pose(), 1.4f, 0.1f, glow, 0.5f * out);
+                pose.popPose();
+                // As páginas (cópias do machado) giram em volta do dono como asas.
+                for (int i = 0; i < 4; i++)
+                {
+                    pose.pushPose();
+                    pose.mulPose(Axis.YP.rotationDegrees(age * 12 + i * 90));
+                    pose.translate(0, 1 + Mth.sin(age * 0.2f + i) * 0.2, 1.1);
+                    pose.mulPose(Axis.ZP.rotationDegrees(30));
+                    copy(weapon, pose, buffers, age + i * 5, 1f, 0.6f * Math.max(0.01f, out));
                     pose.popPose();
                 }
             }

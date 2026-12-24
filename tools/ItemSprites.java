@@ -32,6 +32,8 @@ public class ItemSprites
         armor();
         elements();
         fragments();
+        testItems();
+        jewels();
         misc();
         pages();
     }
@@ -624,7 +626,8 @@ public class ItemSprites
     {
         Object[][] f = {{"fire", 0xE0601A, 0xFFE070}, {"water", 0x2A70C8, 0x9AE8FF}, {"earth", 0x8A6A3A, 0xF0C060},
                 {"lightning", 0xD8B820, 0xFFFFC0}, {"ice", 0x7AC8E8, 0xF0FFFF}, {"gravity", 0x6A3AB8, 0xE0C0FF},
-                {"death", 0x4A5A4A, 0x9AFF9A}};
+                {"death", 0x4A5A4A, 0x9AFF9A}, {"nature", 0x3A9A3A, 0xD8FF90}, {"light", 0xE0B050, 0xFFFFE0},
+                {"air", 0x8AC8DA, 0xF4FFFF}};
         for (Object[] e : f)
         {
             int c = (Integer) e[1];
@@ -643,6 +646,110 @@ public class ItemSprites
                     "....aaaabbb.....",
                     ".....aabb.......",
                     "......bb........",
+                    "................");
+        }
+    }
+
+    // ---------------------------------------------------------------- joias
+
+    /** Anel, colar e bracelete de cada elemento: o metal do elemento ("m") com a pedra do elemento ("g"). */
+    static void testItems() throws Exception
+    {
+        sprite("test_hourglass", pal('w', 0x8A5A30, 'g', 0xC8E8F0, 's', 0xF0C850),
+                "................",
+                "....wWWWWWw.....",
+                "....wwwwwww.....",
+                ".....gGGGg......",
+                ".....gsSsg......",
+                "......gsg.......",
+                ".......s........",
+                ".......s........",
+                "......gsg.......",
+                ".....gGsGg......",
+                ".....gsSsg......",
+                ".....gSSsg......",
+                "....wWWWWWw.....",
+                "....wwwwwww.....",
+                "................",
+                "................");
+        sprite("test_chalice", pal('c', 0xD8A038, 'm', 0x4A7AF0),
+                "................",
+                "................",
+                "...cCCCCCCc.....",
+                "...cmMMMmmc.....",
+                "...cmMmmmmc.....",
+                "....cmmmmc......",
+                ".....cmmc.......",
+                "......cc........",
+                "......Cc........",
+                "......Cc........",
+                ".....cCcc.......",
+                "....cCCccc......",
+                "....cccccc......",
+                "................",
+                "................",
+                "................");
+    }
+
+    static void jewels() throws Exception
+    {
+        Object[][] e = {{"ignium", 0xC8742A, 0xFF5A1A}, {"abyssium", 0x3A6AA8, 0x5AD8F0}, {"terranite", 0x9A7A4A, 0x6AC84A},
+                {"fulgurite", 0xC8B040, 0x7AE8FF}, {"glacium", 0xA8D0E8, 0x8AF0FF}, {"gravium", 0x5A4A7A, 0xC070FF},
+                {"sanguinite", 0x7A2A30, 0xFF3A4A}, {"verdium", 0x5A8A3A, 0xF070C0}, {"solarium", 0xE0B050, 0xFFF4A0},
+                {"zephyrite", 0xB8D8D0, 0x6AF0D0}};
+        for (Object[] m : e)
+        {
+            var p = pal('m', (Integer) m[1], 'g', (Integer) m[2]);
+            sprite(m[0] + "_ring", p,
+                    "................",
+                    "................",
+                    "......gGg.......",
+                    ".....gGGgg......",
+                    "......ggg.......",
+                    ".....mMMmm......",
+                    "....mm...mm.....",
+                    "...mM.....mm....",
+                    "...mM.....mm....",
+                    "...mm.....mm....",
+                    "....mm...mm.....",
+                    ".....mmmmm......",
+                    "................",
+                    "................",
+                    "................",
+                    "................");
+            sprite(m[0] + "_necklace", p,
+                    "................",
+                    "..m.........m...",
+                    "..m.........m...",
+                    "...m.......m....",
+                    "...m.......m....",
+                    "....m.....m.....",
+                    ".....m...m......",
+                    "......mMm.......",
+                    ".....mgGgm......",
+                    "....mgGGggm.....",
+                    "....mggggggm....",
+                    ".....mggggm.....",
+                    "......mggm......",
+                    ".......mm.......",
+                    "................",
+                    "................");
+            sprite(m[0] + "_bracelet", p,
+                    "................",
+                    "................",
+                    "................",
+                    "....mMMMMMmm....",
+                    "...mMm.gG.mmm...",
+                    "..mMm..gg..mmm..",
+                    "..mm........mm..",
+                    "..mm........mm..",
+                    "..mm........mm..",
+                    "..mmm..gg..mmm..",
+                    "...mmm.gg.mmm...",
+                    "....mmmmmmmm....",
+                    "................",
+                    "................",
+                    "................",
                     "................");
         }
     }
@@ -684,7 +791,25 @@ public class ItemSprites
                 ".......gg.......",
                 ".....gggggg.....",
                 "................");
-        sprite("sacrificial_dagger", pal('b', 0xC8C8D0, 'r', 0x8A1020, 'g', 0xE0B050, 'h', 0xD8CCAA, '1', 0xE0162A),
+        // Bússola de Patronos: caixa de ouro, mostrador de ametista com as quatro marcas e o ponteiro de luz.
+        sprite("patron_compass", pal('g', 0xE0B050, 'a', 0x7A4AC8, 'd', 0x3A2460, '1', 0xFFF0A0, '2', 0xF070E0),
+                "................",
+                ".......gg.......",
+                ".....gGggg......",
+                "....gaaaaag.....",
+                "...gaad1daag....",
+                "..gaaad1daaag...",
+                "..gaaa111aaag...",
+                "..g2aa121aa2g...",
+                "..gaaad1daaag...",
+                "..gaaadddaaag...",
+                "...gaaaaaaag....",
+                "....gaa2aag.....",
+                ".....ggggg......",
+                "................",
+                "................",
+                "................");
+        sprite("sacrificial_dagger",pal('b', 0xC8C8D0, 'r', 0x8A1020, 'g', 0xE0B050, 'h', 0xD8CCAA, '1', 0xE0162A),
                 "................",
                 "............bb..",
                 "...........bBb..",
@@ -731,6 +856,108 @@ public class ItemSprites
                 "...aaa....aaa...",
                 "...ab......ba...",
                 "....a......a....",
+                "................");
+        sprite("ember_wings", pal('a', 0xE04A10, 'b', 0x3A1A12, '1', 0xFFD060, '2', 0xFF8A20),
+                "................",
+                ".1............1.",
+                ".b2..........2b.",
+                ".bab........bab.",
+                "bAaab......baAab",
+                "baaaab....baaaab",
+                ".baaab.11.baaab.",
+                "..baab.11.baab..",
+                "..2bab....bab2..",
+                "...baa....aab...",
+                "...2b......b2...",
+                "....1......1....",
+                "................",
+                "................",
+                "................",
+                "................");
+        sprite("storm_wings", pal('a', 0x2A3A60, 'b', 0x7AD8FF, '1', 0xFFFFFF),
+                "................",
+                ".b............b.",
+                ".ab..........ba.",
+                ".aab........baa.",
+                "baAab......baAab",
+                "baaab......baaab",
+                ".bAab..11..baAb.",
+                "..baab.11.baab..",
+                "...bab....bab...",
+                "...1ab....ba1...",
+                "....b......b....",
+                "................",
+                "................",
+                "................",
+                "................",
+                "................");
+        sprite("titan_gauntlets", pal('a', 0x7A6C5A, 'b', 0x4A4038, '1', 0xF0B050),
+                "................",
+                "................",
+                "..bbb......bbb..",
+                "..aAa......aAa..",
+                "..a1a......a1a..",
+                "..aaa......aaa..",
+                ".aaaaa....aaaaa.",
+                ".aA1aa....aa1Aa.",
+                ".aaaaa....aaaaa.",
+                ".abab......baba.",
+                "................",
+                "................",
+                "................",
+                "................",
+                "................",
+                "................");
+        sprite("frost_gauntlets", pal('a', 0x5A9AC8, 'b', 0xC8F4FF, '1', 0xFFFFFF),
+                "................",
+                "..b..........b..",
+                ".b.aa......aa.b.",
+                "..aAa......aAa..",
+                ".baaa......aaab.",
+                "..a1a......a1a..",
+                ".baaa......aaab.",
+                ".aaaaa....aaaaa.",
+                ".aAaaa....aaaAa.",
+                ".b.b.b....b.b.b.",
+                "................",
+                "................",
+                "................",
+                "................",
+                "................",
+                "................");
+        sprite("shadow_cape", pal('a', 0x1A1424, 'b', 0x2A2238, '1', 0x9A5AF0, '2', 0xC890FF),
+                "................",
+                "....bbbbbbbb....",
+                "...bbb.22.bbb...",
+                "...aAa....aAa...",
+                "...aaaa..aaaa...",
+                "..aaa1aaaa1aaa..",
+                "..aaaaaaaaaaaa..",
+                "..aaAaaa1aaaaa..",
+                ".aaaaaaaaaaaaaa.",
+                ".aaa1aaaaaa1aaa.",
+                ".a.aaa.aa.aaa.a.",
+                ".1..a..1...a..1.",
+                "................",
+                "................",
+                "................",
+                "................");
+        sprite("gale_cape", pal('a', 0xD0E8F8, 'b', 0x4A8AC8, '1', 0xFFFFFF, 'c', 0x9ACAE8),
+                "................",
+                "....bbbbbbbb....",
+                "...bbb.11.bbbb..",
+                "...aAa....aAabb.",
+                "...aaaa..aaaa.b.",
+                "..aaacaaaacaaa..",
+                "..aAaaaaaaaaaa..",
+                "..aaacaaaacaaa..",
+                ".aaaaaaaaaaaaaa.",
+                ".aaacaaaaaacaaa.",
+                ".1a1a1a11a1a1a1.",
+                "................",
+                "................",
+                "................",
+                "................",
                 "................");
         sprite("velmorath_mask", pal('a', 0x5A2A8A, 'b', 0x8A1A2A, 'c', 0xE8E2EE, 'g', 0xE0B050, '1', 0xFFE08A, '2', 0x9A5AF0),
                 "................",

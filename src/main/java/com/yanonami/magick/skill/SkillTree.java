@@ -39,15 +39,15 @@ public final class SkillTree
     public static final SpellElement[] RING = {SpellElement.FIRE, SpellElement.NATURE, SpellElement.LIGHTNING, SpellElement.ICE,
             SpellElement.EARTH, SpellElement.GRAVITY, SpellElement.LIGHT, SpellElement.WATER, SpellElement.AIR, SpellElement.DEATH};
 
-    public static final double GATE_R = 44, BOOK_R = 70;
+    public static final double GATE_R = 44, BOOK_R = 70, DOMAIN_R = 300;
 
     // Efeito de cada tipo de nó.
     static final Map<String, Double> VALUES = Map.ofEntries(
             Map.entry("dmg", 0.03), Map.entry("mana", 0.03), Map.entry("cd", 0.03),
             Map.entry("focus", 0.10), Map.entry("mastery", 0.20), Map.entry("thrift", 0.12), Map.entry("haste", 0.12),
-            Map.entry("grade2", 0.0), Map.entry("grade3", 0.0));
+            Map.entry("grade2", 0.0), Map.entry("grade3", 0.0), Map.entry("domain", 0.0));
     static final Map<String, Integer> COSTS = Map.of("dmg", 1, "mana", 1, "cd", 1, "focus", 2, "grade2", 2,
-            "thrift", 2, "haste", 2, "grade3", 3, "mastery", 4);
+            "thrift", 2, "haste", 2, "grade3", 3, "mastery", 4, "domain", 6);
 
     /**
      * O desenho de cada ramo: "nome tipo u v ligações...", com u a distância ao centro e v o desvio para o lado
@@ -172,6 +172,9 @@ public final class SkillTree
                 for (int k = 4; k < p.length; k++)
                     b.link(id, p[k].equals("G") ? gate(i) : br + "." + p[k]);
             }
+            // A Expansão de Domínio fica na ponta do ramo, no lugar do ícone do elemento; só a da linhagem (Arcana) aparece e pode ser liberada.
+            b.node(br + ".domain", br, "domain", "domain", 0.0, e, false, DOMAIN_R * cos, DOMAIN_R * sin, 2, COSTS.get("domain"), br + ".mastery");
+            b.link(br + ".domain", br + ".mastery");
         }
 
         // ---- os patronos (página própria, em grade) ----

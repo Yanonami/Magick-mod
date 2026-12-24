@@ -1,0 +1,10 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": ["minecraft:windswept_forest", "minecraft:windswept_gravelly_hills", "minecraft:taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "minecraft:snowy_taiga"],
+  "spawners": {
+    "type": "magick:air_patron",
+    "weight": 2,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

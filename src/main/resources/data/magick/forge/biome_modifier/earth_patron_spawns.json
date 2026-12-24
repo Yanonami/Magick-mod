@@ -3,7 +3,7 @@
   "biomes": ["minecraft:cherry_grove", "minecraft:stony_peaks", "minecraft:windswept_hills", "minecraft:jagged_peaks"],
   "spawners": {
     "type": "magick:earth_patron",
-    "weight": 1,
+    "weight": 2,
     "minCount": 1,
     "maxCount": 1
   }

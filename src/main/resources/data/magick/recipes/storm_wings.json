@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["AIA", "EXE", "A A"],
+  "key": {"I": {"item": "magick:fulgurite_ingot"}, "E": {"item": "magick:storm_crystal"}, "X": {"item": "minecraft:elytra"}, "A": {"item": "minecraft:phantom_membrane"}},
+  "result": {"item": "magick:storm_wings"}
+}

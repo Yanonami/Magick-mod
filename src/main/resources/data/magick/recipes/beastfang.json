@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["EIE", "IXI", " S "],
+  "key": {
+    "I": {"item": "magick:terranite_ingot"},
+    "E": {"item": "magick:stone_heart"},
+    "X": {"item": "minecraft:bone"},
+    "S": {"item": "minecraft:stick"}
+  },
+  "result": {"item": "magick:beastfang"}
+}

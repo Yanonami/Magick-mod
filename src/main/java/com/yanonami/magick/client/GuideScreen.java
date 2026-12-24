@@ -194,6 +194,27 @@ public class GuideScreen extends Screen
         mobs.add(mob(ModItems.FROST_CAT_SPAWN_EGG.get().getDefaultInstance(), ModEntities.FROST_CAT.get(), "frost_cat", SpellElement.ICE, 40, 40f, 0));
         mobs.add(mob(ModItems.THUNDER_BARD_SPAWN_EGG.get().getDefaultInstance(), ModEntities.THUNDER_BARD.get(), "thunder_bard", SpellElement.LIGHTNING, 28, 20f, 0));
         mobs.add(mob(ModItems.MOSS_COLOSSUS_SPAWN_EGG.get().getDefaultInstance(), ModEntities.MOSS_COLOSSUS.get(), "moss_colossus", SpellElement.EARTH, 21, 25f, 0));
+        mobs.add(mob(ModItems.GEODE_TORTOISE_SPAWN_EGG.get().getDefaultInstance(), ModEntities.GEODE_TORTOISE.get(), "geode_tortoise", SpellElement.EARTH, 30));
+        mobs.add(mob(ModItems.MOLE_SAPPER_SPAWN_EGG.get().getDefaultInstance(), ModEntities.MOLE_SAPPER.get(), "mole_sapper", SpellElement.EARTH, 30));
+        mobs.add(mob(ModItems.SPARK_FERRET_SPAWN_EGG.get().getDefaultInstance(), ModEntities.SPARK_FERRET.get(), "spark_ferret", SpellElement.LIGHTNING, 44));
+        mobs.add(mob(ModItems.STORM_JELLY_SPAWN_EGG.get().getDefaultInstance(), ModEntities.STORM_JELLY.get(), "storm_jelly", SpellElement.LIGHTNING, 28));
+        mobs.add(mob(ModItems.RIME_WRAITH_SPAWN_EGG.get().getDefaultInstance(), ModEntities.RIME_WRAITH.get(), "rime_wraith", SpellElement.ICE, 28));
+        mobs.add(mob(ModItems.GLACIER_RAM_SPAWN_EGG.get().getDefaultInstance(), ModEntities.GLACIER_RAM.get(), "glacier_ram", SpellElement.ICE, 28));
+        mobs.add(mob(ModItems.REEF_CRAB_SPAWN_EGG.get().getDefaultInstance(), ModEntities.REEF_CRAB.get(), "reef_crab", SpellElement.WATER, 40));
+        mobs.add(mob(ModItems.ORBIT_MOTH_SPAWN_EGG.get().getDefaultInstance(), ModEntities.ORBIT_MOTH.get(), "orbit_moth", SpellElement.GRAVITY, 40));
+        mobs.add(mob(ModItems.SPORE_SHAMBLER_SPAWN_EGG.get().getDefaultInstance(), ModEntities.SPORE_SHAMBLER.get(), "spore_shambler", SpellElement.NATURE, 24));
+        mobs.add(mob(ModItems.SUN_STAG_SPAWN_EGG.get().getDefaultInstance(), ModEntities.SUN_STAG.get(), "sun_stag", SpellElement.LIGHT, 24));
+        mobs.add(mob(ModItems.KITE_SERPENT_SPAWN_EGG.get().getDefaultInstance(), ModEntities.KITE_SERPENT.get(), "kite_serpent", SpellElement.AIR, 30));
+        mobs.add(mob(ModItems.EMBER_SALAMANDER_SPAWN_EGG.get().getDefaultInstance(), ModEntities.EMBER_SALAMANDER.get(), "ember_salamander", SpellElement.FIRE, 36));
+        mobs.add(mob(ModItems.ABYSS_ANGLER_SPAWN_EGG.get().getDefaultInstance(), ModEntities.ABYSS_ANGLER.get(), "abyss_angler", SpellElement.WATER, 26));
+        mobs.add(mob(ModItems.BOULDER_ARMADILLO_SPAWN_EGG.get().getDefaultInstance(), ModEntities.BOULDER_ARMADILLO.get(), "boulder_armadillo", SpellElement.EARTH, 34));
+        mobs.add(mob(ModItems.THUNDER_CROW_SPAWN_EGG.get().getDefaultInstance(), ModEntities.THUNDER_CROW.get(), "thunder_crow", SpellElement.LIGHTNING, 34));
+        mobs.add(mob(ModItems.FROST_BEETLE_SPAWN_EGG.get().getDefaultInstance(), ModEntities.FROST_BEETLE.get(), "frost_beetle", SpellElement.ICE, 34));
+        mobs.add(mob(ModItems.VOID_SNAIL_SPAWN_EGG.get().getDefaultInstance(), ModEntities.VOID_SNAIL.get(), "void_snail", SpellElement.GRAVITY, 28));
+        mobs.add(mob(ModItems.GRAVE_VULTURE_SPAWN_EGG.get().getDefaultInstance(), ModEntities.GRAVE_VULTURE.get(), "grave_vulture", SpellElement.DEATH, 30));
+        mobs.add(mob(ModItems.MOSS_BOAR_SPAWN_EGG.get().getDefaultInstance(), ModEntities.MOSS_BOAR.get(), "moss_boar", SpellElement.NATURE, 28));
+        mobs.add(mob(ModItems.GLASS_SENTINEL_SPAWN_EGG.get().getDefaultInstance(), ModEntities.GLASS_SENTINEL.get(), "glass_sentinel", SpellElement.LIGHT, 22));
+        mobs.add(mob(ModItems.SKY_RAY_SPAWN_EGG.get().getDefaultInstance(), ModEntities.SKY_RAY.get(), "sky_ray", SpellElement.AIR, 22));
         mobs.add(mob(ModItems.VELMORATH_SPAWN_EGG.get().getDefaultInstance(), ModEntities.VELMORATH.get(), "velmorath", SpellElement.GRAVITY, 11));
         mobs.add(mob(ModItems.POMPOM_SPAWN_EGG.get().getDefaultInstance(), ModEntities.POMPOM.get(), "pompom", SpellElement.DEATH, 14));
         List<Link> mobLinks = new ArrayList<>();
@@ -253,6 +274,10 @@ public class GuideScreen extends Screen
         patronPages.add(textPage(fireFragment, "patron_conquest"));
         patronPages.add(textPage(new ItemStack(ModItems.SPELLBOOK.get()), "skill_trees"));
         patronLinks.add(new Link(fireFragment, Component.translatable("guide.magick.patron_conquest.title"), 0xE8B830, to(null, 0)));
+        // A Bússola de Patronos (logo depois da conquista e das árvores; os links contam com isso).
+        ItemStack compass = ModItems.PATRON_COMPASS.get().getDefaultInstance();
+        patronPages.add(textPage(compass, "patron_compass"));
+        patronLinks.add(new Link(compass, Component.translatable("guide.magick.patron_compass.title"), 0xE0B050, null));
         Object[][] patrons = {
                 {ModEntities.FIRE_PATRON.get(), "fire_patron", SpellElement.FIRE, ModItems.FIRE_PATRON_FRAGMENT.get()},
                 {ModEntities.WATER_PATRON.get(), "water_patron", SpellElement.WATER, ModItems.WATER_PATRON_FRAGMENT.get()},
@@ -260,7 +285,10 @@ public class GuideScreen extends Screen
                 {ModEntities.LIGHTNING_PATRON.get(), "lightning_patron", SpellElement.LIGHTNING, ModItems.LIGHTNING_PATRON_FRAGMENT.get()},
                 {ModEntities.ICE_PATRON.get(), "ice_patron", SpellElement.ICE, ModItems.ICE_PATRON_FRAGMENT.get()},
                 {ModEntities.GRAVITY_PATRON.get(), "gravity_patron", SpellElement.GRAVITY, ModItems.GRAVITY_PATRON_FRAGMENT.get()},
-                {ModEntities.DEATH_PATRON.get(), "death_patron", SpellElement.DEATH, ModItems.DEATH_PATRON_FRAGMENT.get()}};
+                {ModEntities.DEATH_PATRON.get(), "death_patron", SpellElement.DEATH, ModItems.DEATH_PATRON_FRAGMENT.get()},
+                {ModEntities.NATURE_PATRON.get(), "nature_patron", SpellElement.NATURE, ModItems.NATURE_PATRON_FRAGMENT.get()},
+                {ModEntities.LIGHT_PATRON.get(), "light_patron", SpellElement.LIGHT, ModItems.LIGHT_PATRON_FRAGMENT.get()},
+                {ModEntities.AIR_PATRON.get(), "air_patron", SpellElement.AIR, ModItems.AIR_PATRON_FRAGMENT.get()}};
         for (Object[] p : patrons)
         {
             @SuppressWarnings("unchecked")
@@ -269,7 +297,7 @@ public class GuideScreen extends Screen
             patronPages.add(creature(type, (String) p[1], element, 36, 35f, 0));
             patronLinks.add(new Link(((net.minecraft.world.item.Item) p[3]).getDefaultInstance(), type.getDescription(), element.glowColor(), null));
         }
-        // Quorvath, o Devorador: o pacto dos sete fragmentos e o grimório dos mortos.
+        // Quorvath, o Devorador: o pacto dos dez fragmentos e o grimório dos mortos.
         ItemStack star = new ItemStack(net.minecraft.world.item.Items.NETHER_STAR);
         patronPages.add(textPage(star, "quorvath"));
         patronLinks.add(new Link(star, ModEntities.QUORVATH.get().getDescription(), 0xB0122A, null));
@@ -281,6 +309,27 @@ public class GuideScreen extends Screen
         }
         View patronIndex = new View(List.of(index("guide.magick.tab.patrons", "guide.magick.patrons.text", patronLinks)), 0xE8B830, 4);
         topics.add(new Topic(Component.translatable("guide.magick.tab.patrons"), fireFragment, 0xE8B830, patronIndex));
+
+        // Expansões de Domínio: a página de abertura e uma por elemento (o ícone é a essência do elemento).
+        List<Spread> domainPages = new ArrayList<>();
+        List<Link> domainLinks = new ArrayList<>();
+        ItemStack domainIcon = new ItemStack(net.minecraft.world.item.Items.ENDER_EYE);
+        domainPages.add(textPage(domainIcon, "domains"));
+        domainLinks.add(new Link(domainIcon, Component.translatable("guide.magick.domains.title"), 0xB070FF, null));
+        for (SpellElement element : SpellElement.values())
+        {
+            ItemStack icon = ModItems.essence(element).getDefaultInstance();
+            domainPages.add(textPage(icon, "domain_" + element.id()));
+            domainLinks.add(new Link(icon, com.yanonami.magick.domain.Domains.name(element), element.glowColor(), null));
+        }
+        View domainView = new View(domainPages, 0xB070FF, 7);
+        for (int i = 0; i < domainLinks.size(); i++)
+        {
+            Link l = domainLinks.get(i);
+            domainLinks.set(i, new Link(l.icon(), l.name(), l.color(), to(domainView, i)));
+        }
+        topics.add(new Topic(Component.translatable("guide.magick.tab.domains"), domainIcon, 0xB070FF,
+                new View(List.of(index("guide.magick.tab.domains", "guide.magick.domains.index", domainLinks)), 0xB070FF, 7)));
 
         // Armaduras: um capítulo por elemento, com o minério (e a fundição) e o conjunto de armadura.
         List<Link> armorLinks = new ArrayList<>();
@@ -304,6 +353,12 @@ public class GuideScreen extends Screen
             int relicPage = pages.size();
             for (com.yanonami.magick.armor.Relic relic : relics)
                 pages.add(textAndRecipe(relic.id, relic.id, com.yanonami.magick.registry.ModMetals.RELICS.get(relic).get().getDefaultInstance()));
+            int jewelPage = pages.size();
+            for (com.yanonami.magick.jewel.JewelKind kind : com.yanonami.magick.jewel.JewelKind.values())
+            {
+                String jid = metal.id + "_" + kind.id;
+                pages.add(textAndRecipe(jid, jid, ModItems.jewel(kind, element).getDefaultInstance()));
+            }
             View armorPages = new View(pages, element.glowColor(), 5);
             List<Link> links = new ArrayList<>();
             links.add(new Link(ore, ore.getHoverName(), element.glowColor(), to(armorPages, 0)));
@@ -313,6 +368,11 @@ public class GuideScreen extends Screen
             {
                 ItemStack relic = com.yanonami.magick.registry.ModMetals.RELICS.get(relics.get(i)).get().getDefaultInstance();
                 links.add(new Link(relic, relic.getHoverName(), element.glowColor(), to(armorPages, relicPage + i)));
+            }
+            for (com.yanonami.magick.jewel.JewelKind kind : com.yanonami.magick.jewel.JewelKind.values())
+            {
+                ItemStack jewel = ModItems.jewel(kind, element).getDefaultInstance();
+                links.add(new Link(jewel, jewel.getHoverName(), element.glowColor(), to(armorPages, jewelPage + kind.ordinal())));
             }
             View chapter = new View(List.of(elementPage(element, Component.translatable("guide.magick.tab.armor"), links)), element.glowColor(), 5);
             armorLinks.add(new Link(set != null ? chest : ore, element.displayName(), element.glowColor(), to(chapter, 0)));

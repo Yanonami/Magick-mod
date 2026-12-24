@@ -3,7 +3,7 @@
   "biomes": ["minecraft:snowy_plains", "minecraft:ice_spikes", "minecraft:frozen_peaks", "minecraft:snowy_slopes", "minecraft:grove"],
   "spawners": {
     "type": "magick:ice_patron",
-    "weight": 1,
+    "weight": 2,
     "minCount": 1,
     "maxCount": 1
   }

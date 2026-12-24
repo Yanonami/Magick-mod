@@ -42,6 +42,16 @@ public class Weapons extends MobKit
         make("wind_harp", "WindHarp", Weapons::windHarp);
         make("azure_bow", "AzureBow", Weapons::azureBow);
         make("spine_lash", "SpineLash", Weapons::spineLash);
+        make("cinder_pike", "CinderPike", Weapons::cinderPike);
+        make("kraken_trident", "KrakenTrident", Weapons::krakenTrident);
+        make("beastfang", "Beastfang", Weapons::beastfang);
+        make("twin_volts", "TwinVolts", Weapons::twinVolts);
+        make("glacier_greatsword", "GlacierGreatsword", Weapons::glacierGreatsword);
+        make("void_glaive", "VoidGlaive", Weapons::voidGlaive);
+        make("grave_scythe", "GraveScythe", Weapons::graveScythe);
+        make("thorn_sabre", "ThornSabre", Weapons::thornSabre);
+        make("rune_rifle", "RuneRifle", Weapons::runeRifle);
+        make("folio_axe", "FolioAxe", Weapons::folioAxe);
     }
 
     static void make(String id, String cls, Forge forge) throws Exception
@@ -717,5 +727,303 @@ public class Weapons extends MobKit
             v = named("veil" + i, v, 0, i == 0 ? -6 : -3.8, 0, 0, 0, 0);
             up(v, 1, 4, 1, -0.1f, glowing(0xE05A4A, 0xB02A2A));
         }
+    }
+
+    // ========== Segunda leva: uma arma nova por elemento ==========
+
+    /** Lâmina reta afinando para a ponta: segmentos empilhados de largura "widths" (o primeiro na base). */
+    static Part blade(Part base, int[] widths, int h, int d, Painter paint)
+    {
+        Part p = base;
+        for (int i = 0; i < widths.length; i++)
+        {
+            if (i > 0)
+                p = at(p, 0, -h + 0.02, 0, 0, 0, 0);
+            up(p, widths[i], h, d, -i * 0.003f, paint);
+        }
+        return p;
+    }
+
+    static Painter edged(int body, int edge, int rune)
+    {
+        return (f, x, y, w, h) -> {
+            if (w < 2) return glow(edge);
+            if (x == w - 1 || x == 0) return glow(noise(edge, 4));
+            if ((f == Face.FRONT || f == Face.BACK) && x == w / 2 && y % 3 == 1) return glow(rune);
+            return noise(body, 7);
+        };
+    }
+
+    // ---------- Fogo: Pique de Cinzas (lança rubro-negra de ponta em brasa) ----------
+
+    static void cinderPike(Part root)
+    {
+        rod(root, -22, 2, 34, 2, 0f, wrap(0x1E1214, 0x5A1010));
+        for (int y : new int[] {-20, -8, 4})
+            rod(root, y, 3, 1, 3, 0f, DARK);
+        up(at(root, 0, 12, 0, 0, 0, 180), 2, 4, 2, 0f, glowing(0xFF6A1A, 0x8A1A08));
+        Part head = at(root, 0, -22, 0, 0, 0, 0);
+        rod(head, -2, 6, 2, 3, 0f, DARK);
+        Part tip = blade(at(head, 0, -2, 0, 0, 0, 0), new int[] {5, 5, 4, 3, 2, 1}, 3, 1, edged(0x2A0A0C, 0xFF8A2A, 0xFFD25A));
+        up(at(tip, 0, -2.8, 0, 0, 0, 0), 1, 3, 1, 0.1f, glowing(0xFFF0B0));
+        // Asas de lâmina dos lados do pescoço, curvadas para trás.
+        for (int s : new int[] {-1, 1})
+            curve(head, s * 2.5, -1, s * 115, s * 20, new int[] {3, 2, 1}, 4, 1, 0f, edged(0x3A0C0E, 0xFF5A1A, 0xFFB030));
+        for (int i = 0; i < 6; i++)
+            named("flame" + i, head, (i % 3 - 1) * 1.6, -3 - i * 1.6, 0, 0, 0, (i % 2 == 0 ? 1 : -1) * 18)
+                    .box(-0.5f, -3, -0.5f, 1, 3, 1, 0f, glowing(0xD8400C, 0xFF7418, 0xFFD25A));
+        for (int i = 0; i < 2; i++)
+            named("ribbon" + i, root, 0, -19, 0, 0, 0, i == 0 ? 160 : -160).box(-0.5f, 0, -0.5f, 1, 7, 1, -0.15f, glowing(0xA0180C, 0xFF6A1A));
+    }
+
+    // ---------- Água: Tridente do Kraken (dentes e tentáculos do abismo) ----------
+
+    static void krakenTrident(Part root)
+    {
+        rod(root, -20, 2, 32, 2, 0f, wrap(0x16304A, 0x0A1828));
+        for (int y : new int[] {-18, -6, 6})
+            rod(root, y, 3, 1, 3, 0f, SILVER);
+        Painter tooth = edged(0x1C5A7A, 0x7AF0FF, 0x2FE0C8);
+        Part head = at(root, 0, -20, 0, 0, 0, 0);
+        head.box(-4, -3, -1.5f, 8, 3, 3, 0f, wrap(0x2A7A9A, 0x134058));
+        // Olho no centro.
+        head.box(-1, -2.5f, -1.8f, 2, 2, 1, 0.05f, glowing(0xE0FFF0, 0x2FE0C8));
+        blade(at(head, 0, -3, 0, 0, 0, 0), new int[] {3, 3, 2, 2, 1}, 3, 1, tooth);
+        for (int s : new int[] {-1, 1})
+        {
+            Part prong = curve(head, s * 3.4, -2.5, s * 12, s * -6, new int[] {2, 2, 2, 1}, 3, 1, 0f, tooth);
+            up(at(prong, 0, -2.8, 0, 0, 0, s * -40), 1, 2, 1, 0f, SILVER);
+            // Tentáculos que pendem e balançam.
+            Part t = named("chain" + (s > 0 ? 0 : 4), head, s * 4, -1, 0, 0, 0, s * 150);
+            for (int i = 0; i < 3; i++)
+            {
+                up(t, 2 - i / 2, 3, 1, 0f, (f, x, y, w, h) -> x == 0 && y % 2 == 0 ? glow(0x7AF0FF) : noise(0x3A7AA0, 8));
+                t = named("chain" + ((s > 0 ? 1 : 5) + i), t, 0, -2.8, 0, 0, 0, s * 15);
+            }
+        }
+        named("orbit0", root, 3, -30, 0, 0, 0, 0).box(-0.5f, -0.5f, -0.5f, 1, 1, 1, 0.1f, glowing(0x9AF8FF));
+    }
+
+    // ---------- Terra: Presa da Fera (espada negra de presa, dentes na guarda) ----------
+
+    static void beastfang(Part root)
+    {
+        rod(root, -4, 2, 13, 2, 0f, wrap(0x2A2420, 0x4A3018));
+        rod(root, 9, 3, 2, 3, 0f, BRONZE);
+        Painter bone = (f, x, y, w, h) -> noise(x == 0 ? 0xF0E4C4 : 0xC8B48A, 7);
+        Part guard = at(root, 0, -4, 0, 0, 0, 0);
+        guard.box(-4, -2, -2, 8, 2, 4, 0f, metal(0x2A2622));
+        // Uma mandíbula de fera envolvendo a base da lâmina.
+        for (int s : new int[] {-1, 1})
+            for (int i = 0; i < 3; i++)
+                up(at(guard, s * (3.4 - i * 1.1), -1.6, 0, 0, 0, s * (30 - i * 12)), 1, 3 - i / 2, 1, 0f, bone);
+        guard.box(-1.5f, -2.2f, -2.3f, 1, 1, 1, 0f, glowing(0xFFB030));
+        guard.box(0.5f, -2.2f, -2.3f, 1, 1, 1, 0f, glowing(0xFFB030));
+        // Lâmina larga e negra, levemente curva, com o fio de âmbar.
+        Painter obsidian = (f, x, y, w, h) -> {
+            if (w < 2) return glow(0xFFC04A);
+            if (x == w - 1) return glow(noise(0xFFB030, 5));
+            if (x == 0) return noise(0x0E0C10, 3);
+            return Math.floorMod(x * 2 + y * 3, 11) == 0 ? glow(0xE07A1A) : noise(0x1E1A22, 6);
+        };
+        Part tip = curve(guard, 0.5, -2, 3, -3, new int[] {6, 6, 6, 5, 5, 4, 3, 2}, 4, 2, 0f, obsidian);
+        up(at(tip, 0, -3.6, 0, 0, 0, -12), 1, 3, 1, 0f, glowing(0xFFE08A));
+        // Dentes serrilhados nas costas.
+        for (int i = 0; i < 5; i++)
+            up(at(guard, -3 - i * 0.15, -5 - i * 4.4, 0, 0, 0, -55), 1, 2, 1, 0f, bone);
+    }
+
+    // ---------- Raio: Gêmeas Voltaicas (adaga vermelha e azul, com amuletos) ----------
+
+    static void dagger(Part p, int body, int edge)
+    {
+        p.box(-1, -1, -1, 2, 8, 2, 0f, wrap(0x1C1A24, body));
+        p.box(-3, -2, -1.5f, 6, 1, 3, 0f, SILVER);
+        Part tip = blade(at(p, 0, -2, 0, 0, 0, 0), new int[] {3, 3, 2, 2, 1}, 3, 1, edged(body, edge, 0xFFFFFF));
+        up(at(tip, 0, -2.8, 0, 0, 0, 0), 1, 1, 1, 0f, glowing(0xFFFFFF));
+    }
+
+    static void twinVolts(Part root)
+    {
+        dagger(at(root, 0, -3, 0, 0, 0, 0), 0xC0182A, 0xFF5A6A);
+        // A irmã azul flutua ao lado, de ponta para baixo.
+        Part sister = named("orbit0", root, 8, -4, 0, 0, 0, 200);
+        dagger(sister, 0x1A50D0, 0x6AC8FF);
+        // Amuletos pendurados no pomo.
+        Part cord = named("chain0", root, 0, 5, 0, 0, 0, 10);
+        cord.box(-0.5f, 0, -0.5f, 1, 4, 1, -0.2f, glowing(0xFFE86A));
+        Part charm = named("chain1", cord, 0, 3.6, 0, 0, 0, -10);
+        charm.box(-1, 0, -0.5f, 2, 2, 1, 0f, glowing(0xFF4A5A, 0x4AA0FF));
+        for (int i = 0; i < 3; i++)
+            named("orbit" + (i + 1), root, (i - 1) * 3, -16 - i, 0, 0, 0, 45).box(-0.5f, -0.5f, -0.5f, 1, 1, 1, 0f, glowing(i % 2 == 0 ? 0xFF5A6A : 0x6AC8FF));
+    }
+
+    // ---------- Gelo: Montanha Partida (espadão de geleira) ----------
+
+    static void glacierGreatsword(Part root)
+    {
+        rod(root, -6, 2, 18, 2, 0f, wrap(0x2A3A5A, 0xE0F0FF));
+        rod(root, 12, 3, 3, 3, 0.1f, glowing(0xC8F4FF, 0x5AB0F0));
+        Part guard = at(root, 0, -6, 0, 0, 0, 0);
+        guard.box(-6, -2, -2, 12, 2, 4, 0f, SILVER);
+        for (int s : new int[] {-1, 1})
+            up(at(guard, s * 6, -1, 0, 0, 0, s * 35), 2, 4, 2, 0f, glowing(0xE8FCFF, 0x8ACCF0));
+        Painter ice = (f, x, y, w, h) -> {
+            if (w < 2) return glow(0xF0FCFF);
+            if (x == 0 || x == w - 1) return glow(noise(0xD8F4FF, 4));
+            int k = Math.floorMod(x * 3 + y * 2, 7);
+            return k == 0 ? glow(0x9AE0FF) : noise(k < 3 ? 0x6AA8DC : 0x4A80C0, 6);
+        };
+        Part tip = blade(at(guard, 0, -2, 0, 0, 0, 0), new int[] {8, 8, 8, 7, 7, 6, 5, 3, 2}, 4, 2, ice);
+        up(at(tip, 0, -3.6, 0, 0, 0, 0), 1, 2, 1, 0f, glowing(0xFFFFFF));
+        // Cristais brotando da lâmina.
+        for (int i = 0; i < 5; i++)
+            for (int s : new int[] {-1, 1})
+                if ((i + (s > 0 ? 1 : 0)) % 2 == 0)
+                    up(at(guard, s * 4, -6 - i * 6, 0, 0, 0, s * 50), 2, 3 + i % 2, 1, 0.05f, glowing(0xF0FCFF, 0x8ACCF0, 0x4A90D0));
+        named("orbit0", root, -6, -30, 0, 0, 0, 45).box(-1, -1, -1, 2, 2, 2, 0f, glowing(0xE8FCFF));
+    }
+
+    // ---------- Gravidade: Glaive do Vazio (lâmina de olho e tentáculos) ----------
+
+    static void voidGlaive(Part root)
+    {
+        rod(root, -18, 2, 30, 2, 0f, wrap(0x1A1230, 0x4A2A80));
+        for (int y : new int[] {-16, -4, 8})
+            rod(root, y, 3, 1, 3, 0f, DARK);
+        Part head = at(root, 0, -18, 0, 0, 0, 0);
+        head.box(-2, -4, -2, 4, 4, 4, 0f, metal(0x2A1E44));
+        head.box(-1, -3, -2.3f, 2, 2, 1, 0.05f, glowing(0xFFE0FF, 0xB050FF));
+        Painter voidb = (f, x, y, w, h) -> {
+            if (w < 2) return glow(0xD8A0FF);
+            if (x == w - 1) return glow(noise(0xC070FF, 5));
+            return Math.floorMod(x + y * 4, 9) == 0 ? glow(0xFFFFFF) : noise(0x14081E, 4);
+        };
+        // Lâmina em foice que curva para o fio.
+        Part tip = curve(head, 1, -3.5, 10, 9, new int[] {5, 5, 5, 4, 4, 3, 2}, 4, 1, 0f, voidb);
+        up(at(tip, 0, -3.6, 0, 0, 0, 20), 1, 3, 1, 0f, glowing(0xFFFFFF));
+        // Espinho de trás.
+        curve(head, -2, -2, -70, -15, new int[] {2, 2, 1}, 3, 1, 0f, voidb);
+        // Anel de pontos em volta (gira).
+        Part halo = named("halo0", head, 0, -2, 0, 0, 0, 0);
+        for (int i = 0; i < 8; i++)
+        {
+            double a = i * 45;
+            at(halo, Math.sin(rad(a)) * 5, 0, Math.cos(rad(a)) * 5, 0, a, 0).box(-0.5f, -0.5f, -0.5f, 1, 1, 1, 0.1f, glowing(0xB050FF));
+        }
+        for (int i = 0; i < 3; i++)
+        {
+            Part t = named("ribbon" + i, head, (i - 1) * 1.4, 0, 0, 0, 0, 170 + (i - 1) * 15);
+            t.box(-0.5f, 0, -0.5f, 1, 6, 1, -0.15f, glowing(0x6A2AC0, 0x2A0A50));
+        }
+    }
+
+    // ---------- Morte: Foice do Colosso (foice de osso de um esqueleto gigante) ----------
+
+    static void graveScythe(Part root)
+    {
+        Painter bone = (f, x, y, w, h) -> noise(x == 0 ? 0xF4ECD8 : y % 4 == 0 ? 0x9A8468 : 0xD8C8A6, 7);
+        rod(root, -24, 2, 36, 2, 0f, (f, x, y, w, h) -> y % 6 == 0 ? noise(0x9A8468, 4) : bone.paint(f, x, y, w, h));
+        up(at(root, 0, 12, 0, 0, 0, 180), 2, 3, 2, 0f, glowing(0x6AF0C0, 0x1A6A50));
+        // Crânio no topo, de onde sai a lâmina.
+        Part skull = at(root, 0, -24, 0, 0, 0, 0);
+        skull.box(-3, -5, -3, 6, 5, 6, 0f, (f, x, y, w, h) -> f == Face.FRONT && y == 2 && (x == 1 || x == 4) ? glow(0x6AF0C0) : bone.paint(f, x, y, w, h));
+        Painter edge = (f, x, y, w, h) -> {
+            if (w < 2) return glow(0xB8FFE8);
+            if (x == w - 1) return glow(noise(0x9AF8D8, 4));
+            return Math.floorMod(x * 3 + y, 7) == 0 ? glow(0x4AD8A0) : noise(0xC8BCA0, 7);
+        };
+        // A lâmina sai para o fio e curva para baixo.
+        Part arc = curve(skull, 3, -3, 92, 22, new int[] {4, 4, 4, 3, 3, 2, 1}, 4, 1, 0f, edge);
+        up(at(arc, 0, -3.6, 0, 0, 0, 20), 1, 2, 1, 0f, glowing(0xFFFFFF));
+        // Costelas ao longo do cabo.
+        for (int i = 0; i < 4; i++)
+            for (int s : new int[] {-1, 1})
+                curve(root, s, -18 + i * 4, s * 70, s * 30, new int[] {1, 1}, 2, 1, 0f, bone);
+        for (int i = 0; i < 4; i++)
+            named("orbit" + i, skull, (i - 1.5) * 2.5, -7 - i % 2 * 2, 0, 0, 0, 0).box(-0.5f, -0.5f, -0.5f, 1, 1, 1, 0f, glowing(0x6AF0C0));
+    }
+
+    // ---------- Natureza: Sabre de Espinhos (rosa carmesim e lâmina verde-água) ----------
+
+    static void thornSabre(Part root)
+    {
+        rod(root, -4, 2, 13, 2, 0f, wrap(0x2A4A1A, 0x16280C));
+        rod(root, 9, 3, 2, 3, 0f, GOLD);
+        Part guard = at(root, 0, -4, 0, 0, 0, 0);
+        // A rosa como guarda.
+        Painter rose = (f, x, y, w, h) -> noise(y == 0 ? 0xF04A6A : 0xB0102E, 8);
+        for (int i = 0; i < 6; i++)
+        {
+            double a = i * 60;
+            Part p = named("petal" + i, guard, Math.sin(rad(a)) * 1.6, -1, Math.cos(rad(a)) * 1.6, 0, a, 0);
+            p.box(-1.5f, -1, -0.5f, 3, 3, 1, i * 0.01f, rose);
+        }
+        guard.box(-1, -2.5f, -1, 2, 2, 2, 0f, glowing(0xFFD0DA, 0xF04A6A));
+        Painter teal = edged(0x167A6A, 0x8AFFE0, 0x4AF0B0);
+        Part tip = curve(guard, 0, -2.5, 2, -4, new int[] {4, 4, 4, 4, 3, 3, 2, 1}, 4, 1, 0f, teal);
+        up(at(tip, 0, -3.6, 0, 0, 0, -10), 1, 2, 1, 0f, glowing(0xE8FFF4));
+        // Vinha com espinhos enrolada na lâmina.
+        for (int i = 0; i < 9; i++)
+        {
+            Part v = at(guard, (i % 2 == 0 ? -1.8 : 1.8), -4 - i * 3.3, 0, 0, i * 40, i % 2 == 0 ? 40 : -40);
+            up(v, 1, 3, 1, 0.02f, (f, x, y, w, h) -> noise(0x2A6A1A, 6));
+            up(at(v, 0, -1.5, 0, 0, 0, i % 2 == 0 ? -80 : 80), 1, 2, 1, 0f, (f, x, y, w, h) -> y == 0 ? 0xF4E8C8 : noise(0x5A8A2A, 5));
+        }
+    }
+
+    // ---------- Luz: Fuzil Rúnico (arma branca e vermelha com runas) ----------
+
+    static void runeRifle(Part root)
+    {
+        // Em pé na mão como as outras: o cano é a "lâmina", subindo para -Y.
+        Painter white = (f, x, y, w, h) -> f == Face.TOP ? noise(0xFFFFFF, 3) : noise(x == 0 ? 0xF4F0EA : 0xD8D2C8, 4);
+        Painter red = (f, x, y, w, h) -> noise(0xC8182A, 6);
+        rod(root, -2, 3, 9, 3, 0f, white);                       // cabo
+        rod(root, 7, 5, 3, 4, 0f, red);                          // coronha
+        Part body = at(root, 0, -2, 0, 0, 0, 0);
+        body.box(-3, -12, -2, 6, 12, 4, 0f, white);
+        body.box(-3.3f, -11, -1, 7, 1, 2, 0f, red);
+        body.box(2.6f, -9, -1.5f, 2, 5, 3, 0f, white);
+        body.box(-3.3f, -6, -2.3f, 1, 4, 1, 0f, red);
+        for (int i = 0; i < 3; i++)
+            body.box(1.5f, -7 + i * 2.2f, -2.3f, 1, 1, 1, 0f, glowing(0xFFD25A));
+        Painter barrel = (f, x, y, w, h) -> y % 5 == 2 ? glow(0xFF4A4A) : white.paint(f, x, y, w, h);
+        Part cano = at(body, 0, -12, 0, 0, 0, 0);
+        up(cano, 3, 14, 3, 0f, barrel);
+        // Anéis rúnicos em volta do cano, girando.
+        for (int i = 0; i < 3; i++)
+        {
+            Part halo = named("halo" + i, cano, 0, -4 - i * 4.5, 0, 90, 0, 0);
+            ring(halo, 0, 0, 2.4 - i * 0.3, 8, 1, 1, 1, 0f, glowing(i == 1 ? 0xFF5A5A : 0xFFE8A0));
+        }
+        up(at(cano, 0, -14, 0, 0, 0, 0), 4, 2, 4, 0f, red);
+        up(at(cano, 0, -15.8, 0, 0, 0, 0), 2, 1, 2, 0.05f, glowing(0xFFFFFF, 0xFF5A5A));
+        // Mira e lâmina de baioneta.
+        up(at(body, -3, -10, 0, 0, 0, -8), 1, 8, 1, 0f, glowing(0xFFF0E0, 0xFF5A5A));
+    }
+
+    // ---------- Ar: Machado de Fólios (machado de páginas de um livro ao vento) ----------
+
+    static void folioAxe(Part root)
+    {
+        rod(root, -18, 2, 30, 2, 0f, wrap(0x5A3A20, 0x3A2412));
+        for (int y : new int[] {-16, -4, 8})
+            rod(root, y, 3, 1, 3, 0f, GOLD);
+        // A cabeça é um livro aberto, de capa de couro e cantos de ouro.
+        Part head = at(root, 0, -16, 0, 0, 0, 0);
+        Painter cover = (f, x, y, w, h) -> edge(x, y, w, h) ? noise(0xD8A038, 4) : noise(0x2A6A5A, 6);
+        Painter paper = (f, x, y, w, h) -> f == Face.FRONT || f == Face.BACK ? (y % 2 == 1 && x > 0 && x < w - 1 ? noise(0x7A6A58, 4) : noise(0xF0E6CC, 4)) : noise(0xE0D4B4, 4);
+        head.box(0, -9, -1.5f, 9, 9, 1, 0f, cover);
+        head.box(0, -8.5f, -0.5f, 8, 8, 1, 0f, paper);
+        head.box(-7, -7, -1.5f, 7, 7, 1, 0f, cover);
+        head.box(-6.5f, -6.5f, -0.5f, 6, 6, 1, 0f, paper);
+        // O fio é a borda das páginas, brilhando de vento.
+        up(at(head, 9.2, 0, 0, 0, 0, 0), 1, 9, 2, 0f, glowing(0xF4FFFC, 0x9FF0DC));
+        // Páginas soltas flutuando (orbitam).
+        for (int i = 0; i < 4; i++)
+            named("orbit" + i, head, 4 + (i % 2) * 6, -12 - i * 2.2, 0, 10 * i, 25 * i, -20 + i * 15).box(-1.5f, -2, -0.2f, 3, 4, 1, -0.3f, paper);
+        for (int i = 0; i < 2; i++)
+            named("ribbon" + i, head, -1, 0, 0, 0, 0, 175 - i * 15).box(-0.5f, 0, -0.5f, 1, 7, 1, -0.2f, glowing(0x9FF0DC, 0x3AA088));
     }
 }

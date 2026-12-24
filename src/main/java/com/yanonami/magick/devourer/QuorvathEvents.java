@@ -109,6 +109,11 @@ public final class QuorvathEvents
         if (!(event.getEntity() instanceof ServerPlayer player) || event.getHand() != InteractionHand.MAIN_HAND
                 || !player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || !QuorvathData.has(player))
             return;
+        // Mesas, altares, baús...: o agachar + mão vazia é deles (pegar o livro da mesa de feitiçaria, por exemplo).
+        var clicked = player.level().getBlockState(event.getPos());
+        if (player.level().getBlockEntity(event.getPos()) != null
+                || Magick.MODID.equals(ForgeRegistries.BLOCKS.getKey(clicked.getBlock()).getNamespace()))
+            return;
         QuorvathEntity q = find(player);
         if (q != null && q.mode() == QuorvathEntity.RITE)
             player.displayClientMessage(Component.translatable("message.magick.quorvath.wait").withStyle(ChatFormatting.GRAY), true);

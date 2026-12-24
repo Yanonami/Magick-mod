@@ -1,0 +1,10 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": ["minecraft:desert", "minecraft:badlands", "minecraft:soul_sand_valley", "minecraft:dark_forest"],
+  "spawners": {
+    "type": "magick:grave_vulture",
+    "weight": 30,
+    "minCount": 1,
+    "maxCount": 2
+  }
+}

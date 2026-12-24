@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["III", "IEI"],
+  "key": { "I": { "item": "magick:terranite_ingot" }, "E": { "item": "magick:stone_heart" } },
+  "result": { "item": "magick:terranite_bracelet" }
+}

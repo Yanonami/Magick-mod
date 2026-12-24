@@ -3,8 +3,8 @@
   "biomes": ["minecraft:lush_caves", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "minecraft:jungle", "minecraft:dark_forest"],
   "spawners": {
     "type": "magick:moss_colossus",
-    "weight": 2,
+    "weight": 4,
     "minCount": 1,
-    "maxCount": 1
+    "maxCount": 2
   }
 }

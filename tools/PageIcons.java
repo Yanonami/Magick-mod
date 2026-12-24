@@ -490,6 +490,19 @@ public class PageIcons
                 "X.XX..XX.X",
                 ".X.XXXX.X.",
                 ".........."});
+        icons.put("patron_echo_page", new String[]{
+                "..X....X..",
+                ".X......X.",
+                "X..XXXX..X",
+                "X.X.XX.X.X",
+                "X..XXXX..X",
+                ".X......X.",
+                "..X....X..",
+                "....XX....",
+                "....XX....",
+                "...XXXX...",
+                "....XX....",
+                ".........."});
         icons.put("aurael_tears_page", new String[]{
                 "..XXXXXX..",
                 "..........",

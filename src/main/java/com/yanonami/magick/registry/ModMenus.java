@@ -15,6 +15,8 @@ public final class ModMenus
 
     public static final RegistryObject<MenuType<SpellbookMenu>> SPELLBOOK =
             MENUS.register("spellbook", () -> IForgeMenuType.create(SpellbookMenu::new));
+    public static final RegistryObject<MenuType<com.yanonami.magick.menu.JewelMenu>> JEWELS =
+            MENUS.register("jewels", () -> IForgeMenuType.create(com.yanonami.magick.menu.JewelMenu::new));
 
     private ModMenus() {}
 

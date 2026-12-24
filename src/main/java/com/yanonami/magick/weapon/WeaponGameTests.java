@@ -105,6 +105,24 @@ public final class WeaponGameTests
     }
 
     /** Um jogador na beira do piso de teste, olhando para (5.5, 2, 6.5). */
+    /** A postura da Montanha Partida anula o golpe e devolve um contra-ataque. */
+    @GameTest(template = "test_floor", batch = "parry")
+    public static void parry(GameTestHelper helper)
+    {
+        ServerPlayer player = caster(helper);
+        Husk husk = helper.spawnWithNoFreeWill(EntityType.HUSK, new Vec3(5.5, 2, 4.5));
+        player.setItemInHand(InteractionHand.MAIN_HAND, ModWeapons.WEAPONS.get(ArcaneWeapon.GLACIER_GREATSWORD).get().getDefaultInstance());
+        player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        helper.runAfterDelay(3, () -> {
+            // O jogador de mentira é imune a tudo (o evento de ataque nem chega a rodar): chama o contra-ataque direto.
+            helper.assertTrue(WeaponStrikeEntity.parry(player, husk), "o golpe não foi anulado");
+            helper.assertTrue(!WeaponStrikeEntity.parry(player, husk), "anulou duas vezes");
+            helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "sem contra-ataque");
+            player.discard();
+            helper.succeed();
+        });
+    }
+
     public static ServerPlayer caster(GameTestHelper helper)
     {
         // O jogador de mentira do Minecraft não tem canal de rede e quebra com os pacotes do mod; o do Forge serve.

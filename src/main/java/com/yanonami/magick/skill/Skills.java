@@ -203,7 +203,7 @@ public final class Skills
         SpellElement e = elementOf(spell);
         if (e == null)
             return spell.cooldownTicks();
-        double cut = sum(view(p), SkillTree.elementBranch(e), "cd", "haste");
+        double cut = sum(view(p), SkillTree.elementBranch(e), "cd", "haste") + com.yanonami.magick.jewel.JewelBonuses.cooldownCut(p);
         return (int) Math.round(spell.cooldownTicks() * (1 - Math.min(0.6, cut)));
     }
 
@@ -348,6 +348,8 @@ public final class Skills
         Set<String> have = nodes(p);
         if (have.contains(id) || id.equals(SkillTree.CORE) || !SkillTree.reachable(n, have::contains))
             return;
+        if (n.kind().equals("domain") && !com.yanonami.magick.domain.Domains.ownBloodline(p, n.element()))
+            return;
         int free;
         if (n.patron())
         {
@@ -372,7 +374,8 @@ public final class Skills
     public static void applyMana(ServerPlayer p)
     {
         Predicate<String> has = view(p);
-        ManaCapability.get(p).ifPresent(mana -> mana.setBonus(bonusMana(has) + com.yanonami.magick.armor.ArmorBonuses.bonusMana(p), bonusRegen(has)));
+        ManaCapability.get(p).ifPresent(mana -> mana.setBonus(bonusMana(has) + com.yanonami.magick.armor.ArmorBonuses.bonusMana(p) + com.yanonami.magick.jewel.JewelBonuses.bonusMana(p),
+                bonusRegen(has) + com.yanonami.magick.jewel.JewelBonuses.bonusRegen(p)));
     }
 
     public static void sync(ServerPlayer p)

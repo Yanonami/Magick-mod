@@ -1,0 +1,10 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": ["minecraft:badlands", "minecraft:eroded_badlands", "minecraft:wooded_badlands", "minecraft:desert", "minecraft:nether_wastes", "minecraft:basalt_deltas"],
+  "spawners": {
+    "type": "magick:ember_salamander",
+    "weight": 30,
+    "minCount": 1,
+    "maxCount": 2
+  }
+}

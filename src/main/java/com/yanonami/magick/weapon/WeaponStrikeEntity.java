@@ -111,6 +111,15 @@ public class WeaponStrikeEntity extends ForbiddenEffectEntity
                 strike.aim(flat);
             }
             case UMBRA_ROSE -> strike.setup(caster, caster.position());
+            case CINDER_PIKE, KRAKEN_TRIDENT, GLACIER_GREATSWORD, VOID_GLAIVE, GRAVE_SCYTHE, THORN_SABRE, FOLIO_AXE -> {
+                strike.setup(caster, caster.position());
+                strike.aim(flat);
+            }
+            case BEASTFANG -> {
+                strike.setup(caster, caster.position().add(flat.scale(2.5)));
+                strike.aim(flat);
+            }
+            case RUNE_RIFLE -> strike.setup(caster, caster.getEyePosition().add(look.scale(1.5)).add(0, 0.6, 0));
             case SPINE_LASH -> {
                 strike.setup(caster, caster.position());
                 strike.hooked = grabbable(caster);
@@ -133,6 +142,16 @@ public class WeaponStrikeEntity extends ForbiddenEffectEntity
             case WIND_HARP -> SoundEvents.PHANTOM_FLAP;
             case AZURE_BOW -> SoundEvents.ARROW_SHOOT;
             case SPINE_LASH -> SoundEvents.SKELETON_HURT;
+            case CINDER_PIKE -> SoundEvents.FIRECHARGE_USE;
+            case KRAKEN_TRIDENT -> SoundEvents.ELDER_GUARDIAN_CURSE;
+            case BEASTFANG -> SoundEvents.RAVAGER_ROAR;
+            case TWIN_VOLTS -> SoundEvents.TRIDENT_THUNDER;
+            case GLACIER_GREATSWORD -> SoundEvents.GLASS_BREAK;
+            case VOID_GLAIVE -> SoundEvents.ENDERMAN_TELEPORT;
+            case GRAVE_SCYTHE -> SoundEvents.WITHER_SKELETON_AMBIENT;
+            case THORN_SABRE -> SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES;
+            case RUNE_RIFLE -> SoundEvents.BEACON_POWER_SELECT;
+            case FOLIO_AXE -> SoundEvents.BOOK_PAGE_TURN;
         }, 1f, 1f);
     }
 
@@ -189,6 +208,8 @@ public class WeaponStrikeEntity extends ForbiddenEffectEntity
         entityData.define(OWNER, 0);
         entityData.define(STATE, 0);
         entityData.define(AIM, new Vector3f(0, 0, 1));
+        for (EntityDataAccessor<Integer> t : TARGETS)
+            entityData.define(t, 0);
     }
 
     public ArcaneWeapon weapon()
@@ -248,6 +269,16 @@ public class WeaponStrikeEntity extends ForbiddenEffectEntity
             case WIND_HARP -> harp(server, owner);
             case AZURE_BOW -> arrow(server, owner);
             case SPINE_LASH -> puppet(server, owner);
+            case CINDER_PIKE -> pike(server, owner);
+            case KRAKEN_TRIDENT -> kraken(server, owner);
+            case BEASTFANG -> bite(server, owner);
+            case TWIN_VOLTS -> tether(server, owner);
+            case GLACIER_GREATSWORD -> stance(server, owner);
+            case VOID_GLAIVE -> lift(server, owner);
+            case GRAVE_SCYTHE -> sentence(server, owner);
+            case THORN_SABRE -> drain(server, owner);
+            case RUNE_RIFLE -> turret(server, owner);
+            case FOLIO_AXE -> flight(server, owner);
         }
     }
 
@@ -642,6 +673,368 @@ public class WeaponStrikeEntity extends ForbiddenEffectEntity
     {
         if (owner instanceof Player p && p.isUsingItem() && p.getUseItem().getItem() instanceof WeaponItem)
             p.stopUsingItem();
+    }
+
+    // ---------- segunda leva: mecânicas próprias ----------
+
+    public static final int JAW_BITE1 = 8, JAW_BITE2 = 20, LIFT_END = 28, SLAM = 30, MARK_BLOW = 60, TURRET_EVERY = 8, BLADE_FLY = 7;
+    /** Alvos mostrados pelo desenho (tentáculos, vinhas, marcas, os erguidos). */
+    @SuppressWarnings("unchecked")
+    private static final EntityDataAccessor<Integer>[] TARGETS = new EntityDataAccessor[5];
+    static
+    {
+        for (int i = 0; i < TARGETS.length; i++)
+            TARGETS[i] = SynchedEntityData.defineId(WeaponStrikeEntity.class, EntityDataSerializers.INT);
+    }
+
+    private final List<LivingEntity> held = new java.util.ArrayList<>();
+    private final java.util.Map<LivingEntity, Double> liftedFrom = new java.util.HashMap<>();
+
+    public @Nullable LivingEntity target(int i)
+    {
+        return level().getEntity(entityData.get(TARGETS[i])) instanceof LivingEntity e && e.isAlive() ? e : null;
+    }
+
+    public static int targetSlots()
+    {
+        return TARGETS.length;
+    }
+
+    private void showTargets(List<LivingEntity> list)
+    {
+        for (int i = 0; i < TARGETS.length; i++)
+            entityData.set(TARGETS[i], i < list.size() ? list.get(i).getId() : 0);
+    }
+
+    private List<LivingEntity> nearest(ServerLevel server, double radius, int max)
+    {
+        List<LivingEntity> found = foes(server, position(), radius);
+        found.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(this)));
+        return new java.util.ArrayList<>(found.subList(0, Math.min(max, found.size())));
+    }
+
+    private static void launch(Entity e, Vec3 v)
+    {
+        e.setDeltaMovement(v);
+        e.hurtMarked = true;
+        e.fallDistance = 0;
+    }
+
+    /** Salto com o pique: o dono voa em arco queimando quem toca e cai cravando a lança; o chão fica em chamas. */
+    private void pike(ServerLevel server, Entity owner)
+    {
+        if (state() == 0)
+        {
+            setPos(owner.position());
+            if (tickCount == 1)
+                launch(owner, aim().multiply(1, 0, 1).normalize().scale(1.1).add(0, 0.95, 0));
+            owner.fallDistance = 0;
+            server.sendParticles(ParticleTypes.FLAME, getX(), getY() + 0.3, getZ(), 4, 0.2, 0.2, 0.2, 0.01);
+            for (LivingEntity e : foes(server, position(), 1.8))
+                if (hit.add(e.getId()))
+                {
+                    strike(e, owner, 5f);
+                    e.setSecondsOnFire(3);
+                }
+            if (tickCount > 4 && owner.onGround() || tickCount > 40)
+            {
+                entityData.set(STATE, tickCount);
+                for (LivingEntity e : foes(server, position(), 4.5))
+                {
+                    strike(e, owner, 12f);
+                    e.setSecondsOnFire(5);
+                    shove(e, e.position().subtract(position()), 0.8, 0.5);
+                }
+                SpellFx.impact(server, SpellElement.FIRE, position().add(0, 0.3, 0), 2f);
+                server.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + 0.3, getZ(), 2, 0.5, 0.1, 0.5, 0);
+                sound(SoundEvents.GENERIC_EXPLODE, 1.2f, 1.2f);
+            }
+            return;
+        }
+        if (tickCount % 3 == 0)
+            server.sendParticles(ParticleTypes.FLAME, getX(), getY() + 0.1, getZ(), 10, 2.2, 0.05, 2.2, 0.01);
+        if (tickCount % 10 == 0)
+            for (LivingEntity e : foes(server, position(), 3.2))
+            {
+                strike(e, owner, 2f);
+                e.setSecondsOnFire(3);
+            }
+    }
+
+    /** Tentáculos saem das costas do dono, agarram até três inimigos que chegarem perto e os batem no chão. */
+    private void kraken(ServerLevel server, Entity owner)
+    {
+        setPos(owner.position());
+        held.removeIf(e -> !e.isAlive());
+        if (held.size() < 3)
+            for (LivingEntity e : nearest(server, 5.5, 3))
+                if (held.size() < 3 && !held.contains(e))
+                {
+                    held.add(e);
+                    sound(SoundEvents.SQUID_SQUIRT, 1f, 0.6f);
+                }
+        showTargets(held);
+        for (int i = 0; i < held.size(); i++)
+        {
+            LivingEntity e = held.get(i);
+            double a = tickCount * 0.1 + i * Math.PI * 2 / 3;
+            Vec3 spot = position().add(Math.cos(a) * 3, 2 + Math.sin(tickCount * 0.3 + i) * 0.4, Math.sin(a) * 3);
+            pull(e, spot.subtract(e.position()), 0.7);
+            if ((tickCount + i * 8) % 24 == 0)
+            {
+                strike(e, owner, 6f);
+                server.sendParticles(ParticleTypes.SPLASH, e.getX(), e.getY(0.5), e.getZ(), 20, 0.4, 0.4, 0.4, 0.2);
+                sound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 0.7f, 0.8f);
+            }
+        }
+        if (tickCount == weapon().life - 1)
+            for (LivingEntity e : held)
+                shove(e, e.position().subtract(position()), 1.2, 0.4);
+    }
+
+    /** Uma mandíbula de fera feita de presas morde duas vezes à frente: atordoa e, na segunda, cura o dono. */
+    private void bite(ServerLevel server, Entity owner)
+    {
+        if (tickCount != JAW_BITE1 && tickCount != JAW_BITE2)
+            return;
+        boolean second = tickCount == JAW_BITE2;
+        int n = 0;
+        for (LivingEntity e : foes(server, position(), 3))
+        {
+            strike(e, owner, second ? 11f : 9f);
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 5));
+            e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 1));
+            pull(e, position().subtract(e.position()), 0.4);
+            n++;
+        }
+        if (second && owner instanceof LivingEntity living)
+            living.heal(Math.min(6, n * 2));
+        server.sendParticles(SpellFx.shockwave(SpellElement.EARTH, true, 1.2f), getX(), getY() + 1, getZ(), 1, 0, 0, 0, 0);
+        sound(SoundEvents.EVOKER_FANGS_ATTACK, 1.4f, 0.6f);
+        sound(SoundEvents.RAVAGER_ATTACK, 1f, second ? 0.8f : 1f);
+    }
+
+    /** A gêmea azul é lançada e crava: um raio liga ela ao dono e fere quem cruzar; no fim o dono salta até ela. */
+    private void tether(ServerLevel server, Entity owner)
+    {
+        if (!anchored && (!advance(aim().scale(1.5)) || tickCount >= BLADE_FLY))
+        {
+            anchored = true;
+            sound(SoundEvents.TRIDENT_HIT_GROUND, 1f, 1.4f);
+        }
+        Vec3 from = chest(owner), to = position();
+        if (tickCount % 5 == 0)
+        {
+            for (LivingEntity e : foes(server, from.lerp(to, 0.5), from.distanceTo(to) / 2 + 2))
+                if (e.getBoundingBox().inflate(0.5).clip(from, to).isPresent() || e.distanceToSqr(to) < 2.5)
+                {
+                    strike(e, owner, 4f);
+                    e.addEffect(new MobEffectInstance(com.yanonami.magick.registry.ModEffects.ELECTROCUTED.get(), 40, 0));
+                }
+            sound(SoundEvents.BEEHIVE_WORK, 0.8f, 2f);
+        }
+        if (tickCount == weapon().life - 1 && owner instanceof ServerPlayer p)
+        {
+            Vec3 at = position();
+            for (Vec3 tryAt : new Vec3[] {at, at.add(0, 1, 0), at.subtract(aim().normalize())})
+                if (fits(server, p, tryAt))
+                {
+                    p.teleportTo(tryAt.x, tryAt.y, tryAt.z);
+                    p.fallDistance = 0;
+                    SpellFx.impact(server, SpellElement.LIGHTNING, tryAt.add(0, 1, 0), 1.4f);
+                    sound(SoundEvents.LIGHTNING_BOLT_THUNDER, 0.5f, 1.8f);
+                    break;
+                }
+        }
+    }
+
+    /** Postura de geleira: se o dono for atacado, o golpe é anulado e o atacante leva o contra-ataque. Senão, estoura em gelo. */
+    private void stance(ServerLevel server, Entity owner)
+    {
+        setPos(owner.position());
+        if (state() > 0)
+        {
+            if (tickCount - state() > 14)
+                discard();
+            return;
+        }
+        if (owner instanceof LivingEntity living)
+            living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 1, true, false));
+        if (tickCount % 4 == 0)
+            server.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 1, getZ(), 6, 0.8, 0.8, 0.8, 0.01);
+        if (tickCount != weapon().life - 1)
+            return;
+        for (LivingEntity e : foes(server, position(), 4.5))
+        {
+            strike(e, owner, 7f);
+            e.setTicksFrozen(Math.max(e.getTicksFrozen(), 160));
+        }
+        SpellFx.impact(server, SpellElement.ICE, position().add(0, 1, 0), 1.6f);
+        sound(SoundEvents.GLASS_BREAK, 1.2f, 0.8f);
+    }
+
+    /** Chamado quando "victim" vai levar um golpe: se está na postura da Montanha Partida, contra-ataca e anula. */
+    public static boolean parry(LivingEntity victim, @Nullable Entity attacker)
+    {
+        if (!(victim.level() instanceof ServerLevel server))
+            return false;
+        for (WeaponStrikeEntity s : server.getEntitiesOfClass(WeaponStrikeEntity.class, victim.getBoundingBox().inflate(2),
+                s -> s.weapon() == ArcaneWeapon.GLACIER_GREATSWORD && s.state() == 0 && s.entityData.get(OWNER) == victim.getId()))
+        {
+            s.entityData.set(STATE, Math.max(1, s.tickCount));
+            if (attacker instanceof LivingEntity foe)
+            {
+                s.strike(foe, victim, 16f);
+                foe.setTicksFrozen(Math.max(foe.getTicksFrozen(), 300));
+                foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 4));
+                SpellFx.impact(server, SpellElement.ICE, foe.getBoundingBox().getCenter(), 1.4f);
+            }
+            s.sound(SoundEvents.ANVIL_LAND, 0.8f, 1.6f);
+            s.sound(SoundEvents.GLASS_BREAK, 1.2f, 0.6f);
+            return true;
+        }
+        return false;
+    }
+
+    /** Ergue os inimigos em volta no ar e depois os esmaga contra o chão: quanto mais alto, mais dói. */
+    private void lift(ServerLevel server, Entity owner)
+    {
+        setPos(owner.position());
+        if (tickCount == 1)
+        {
+            for (LivingEntity e : nearest(server, 7, 5))
+                liftedFrom.put(e, e.getY());
+            showTargets(List.copyOf(liftedFrom.keySet()));
+        }
+        for (LivingEntity e : liftedFrom.keySet())
+        {
+            if (!e.isAlive())
+                continue;
+            if (tickCount < LIFT_END)
+            {
+                launch(e, new Vec3(0, 0.32 * yielding(e), 0));
+                if (tickCount % 3 == 0)
+                    server.sendParticles(ParticleTypes.REVERSE_PORTAL, e.getX(), e.getY(), e.getZ(), 4, 0.3, 0.1, 0.3, 0.02);
+            }
+            else if (tickCount < SLAM)
+                launch(e, Vec3.ZERO);
+            else if (tickCount == SLAM)
+            {
+                double h = Math.max(0, e.getY() - liftedFrom.get(e));
+                strike(e, owner, 6f + (float) h * 1.8f);
+                launch(e, new Vec3(0, -3, 0));
+            }
+        }
+        if (tickCount == SLAM)
+        {
+            SpellFx.impact(server, SpellElement.GRAVITY, position().add(0, 0.5, 0), 2f);
+            sound(SoundEvents.WARDEN_SONIC_BOOM, 0.7f, 1.4f);
+        }
+    }
+
+    /** Marca até cinco inimigos com uma caveira; depois a foice desce em todos: quanto mais feridos, mais dói. */
+    private void sentence(ServerLevel server, Entity owner)
+    {
+        setPos(owner.position());
+        if (tickCount == 1)
+        {
+            held.addAll(nearest(server, 12, 5));
+            showTargets(held);
+            sound(SoundEvents.WITHER_SKELETON_AMBIENT, 1.4f, 0.5f);
+        }
+        if (tickCount % 4 == 0)
+            for (LivingEntity e : held)
+                if (e.isAlive())
+                    server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, e.getX(), e.getY() + e.getBbHeight() + 0.6, e.getZ(), 2, 0.1, 0.1, 0.1, 0.01);
+        if (tickCount != MARK_BLOW)
+            return;
+        for (LivingEntity e : held)
+        {
+            if (!e.isAlive())
+                continue;
+            strike(e, owner, Math.min(30f, 6f + (e.getMaxHealth() - e.getHealth()) * 0.35f));
+            server.sendParticles(ParticleTypes.SOUL, e.getX(), e.getY(0.6), e.getZ(), 12, 0.3, 0.4, 0.3, 0.05);
+            if (e.isDeadOrDying() && owner instanceof LivingEntity living)
+                living.heal(4f);
+        }
+        sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.6f, 0.5f);
+        sound(SoundEvents.WITHER_BREAK_BLOCK, 0.6f, 1.4f);
+    }
+
+    /** Vinhas ligam o dono a até três inimigos e bebem a vida deles para ele. */
+    private void drain(ServerLevel server, Entity owner)
+    {
+        setPos(owner.position());
+        if (tickCount == 1)
+            held.addAll(nearest(server, 10, 3));
+        held.removeIf(e -> !e.isAlive() || e.distanceTo(owner) > 14);
+        showTargets(held);
+        if (tickCount % 10 != 0)
+            return;
+        for (LivingEntity e : held)
+        {
+            strike(e, owner, 3f);
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 3));
+            if (owner instanceof LivingEntity living)
+                living.heal(1.5f);
+            Vec3 a = e.getBoundingBox().getCenter(), b = chest(owner);
+            for (int k = 1; k < 6; k++)
+            {
+                Vec3 p = a.lerp(b, k / 6.0);
+                server.sendParticles(ParticleTypes.COMPOSTER, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+            }
+        }
+        if (!held.isEmpty())
+            sound(SoundEvents.GRASS_BREAK, 0.8f, 0.7f);
+    }
+
+    /** O fuzil vira uma torreta de runas no ar, que atira sozinha no inimigo mais perto. */
+    private void turret(ServerLevel server, Entity owner)
+    {
+        if (tickCount % TURRET_EVERY != 2)
+            return;
+        LivingEntity best = null;
+        for (LivingEntity e : nearest(server, 16, 8))
+            if (level().clip(new ClipContext(position(), chest(e), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS)
+            {
+                best = e;
+                break;
+            }
+        if (best == null)
+            return;
+        aim(chest(best).subtract(position()));
+        entityData.set(STATE, tickCount);
+        strike(best, owner, best.isInvertedHealAndHarm() ? 7f : 4.5f);
+        best.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60));
+        SpellFx.impact(server, SpellElement.LIGHT, chest(best), 0.6f);
+        sound(SoundEvents.BEACON_POWER_SELECT, 0.6f, 1.8f);
+    }
+
+    /** As páginas erguem o dono e o deixam planar; enquanto isso disparam sozinhas no inimigo mais perto. */
+    private void flight(ServerLevel server, Entity owner)
+    {
+        setPos(owner.position());
+        if (tickCount == 1)
+            launch(owner, owner.getDeltaMovement().multiply(1, 0, 1).add(0, 1.0, 0));
+        if (owner instanceof LivingEntity living)
+            living.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 10, 0, true, false));
+        owner.fallDistance = 0;
+        if (tickCount % 6 != 0)
+            return;
+        List<LivingEntity> near = nearest(server, 12, 1);
+        showTargets(near);
+        for (LivingEntity e : near)
+        {
+            strike(e, owner, 3.5f);
+            shove(e, e.position().subtract(owner.position()), 0.3, 0.1);
+            Vec3 a = chest(owner), b = e.getBoundingBox().getCenter();
+            for (int k = 1; k < 6; k++)
+            {
+                Vec3 p = a.lerp(b, k / 6.0);
+                server.sendParticles(ParticleTypes.CLOUD, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+            }
+            sound(SoundEvents.BOOK_PAGE_TURN, 1.2f, 1.3f);
+        }
     }
 
     // ---------- ajudas ----------

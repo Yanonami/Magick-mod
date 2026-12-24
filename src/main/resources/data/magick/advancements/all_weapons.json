@@ -21,6 +21,16 @@
     "prism_axe": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:prism_axe"]}]}},
     "wind_harp": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:wind_harp"]}]}},
     "azure_bow": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:azure_bow"]}]}},
-    "spine_lash": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:spine_lash"]}]}}
+    "spine_lash": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:spine_lash"]}]}},
+    "cinder_pike": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:cinder_pike"]}]}},
+    "kraken_trident": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:kraken_trident"]}]}},
+    "beastfang": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:beastfang"]}]}},
+    "twin_volts": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:twin_volts"]}]}},
+    "glacier_greatsword": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:glacier_greatsword"]}]}},
+    "void_glaive": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:void_glaive"]}]}},
+    "grave_scythe": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:grave_scythe"]}]}},
+    "thorn_sabre": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:thorn_sabre"]}]}},
+    "rune_rifle": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:rune_rifle"]}]}},
+    "folio_axe": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["magick:folio_axe"]}]}}
   }
 }

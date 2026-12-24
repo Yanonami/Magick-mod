@@ -144,6 +144,17 @@ public class PatronShotEntity extends ThrowableItemProjectile
                 living.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 1), owner);
                 living.addEffect(new MobEffectInstance(ModEffects.DECAY.get(), 80, 0), owner);
             }
+            case NATURE -> living.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 1), owner);
+            case LIGHT -> {
+                living.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0), owner);
+                if (living.isInvertedHealAndHarm())
+                    living.setSecondsOnFire(4);
+            }
+            case AIR -> {
+                Vec3 push = getDeltaMovement().multiply(1, 0, 1).normalize();
+                living.setDeltaMovement(living.getDeltaMovement().add(push.x * 0.8, 0.6, push.z * 0.8));
+                living.hurtMarked = true;
+            }
             default -> {}
         }
     }

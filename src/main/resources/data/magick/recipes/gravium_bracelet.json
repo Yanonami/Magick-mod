@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["III", "IEI"],
+  "key": { "I": { "item": "magick:gravium_ingot" }, "E": { "item": "magick:void_core" } },
+  "result": { "item": "magick:gravium_bracelet" }
+}

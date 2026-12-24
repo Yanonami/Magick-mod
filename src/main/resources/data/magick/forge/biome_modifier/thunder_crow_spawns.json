@@ -1,0 +1,10 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": ["minecraft:plains", "minecraft:windswept_hills", "minecraft:meadow", "minecraft:dark_forest"],
+  "spawners": {
+    "type": "magick:thunder_crow",
+    "weight": 30,
+    "minCount": 1,
+    "maxCount": 2
+  }
+}
