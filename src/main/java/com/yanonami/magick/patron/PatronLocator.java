@@ -86,9 +86,51 @@ public final class PatronLocator
         Predicate<Holder<Biome>> match = b -> spawns(b, element);
         Pair<BlockPos, Holder<Biome>> found = player.serverLevel().findClosestBiome3d(match, player.blockPosition(), REGION_RADIUS, 32, 64);
         if (found == null)
+            found = player.serverLevel().findClosestBiome3d(match, player.blockPosition(), FAR_RADIUS, 96, 64);
+        if (found == null)
             return null;
         SpellElement el = element != null ? element : elementOf(found.getSecond());
         return el == null ? null : new Target(Vec3.atCenterOf(found.getFirst()), el, null, found.getSecond());
+    }
+
+    /** Busca mais longa (mais espaçada) quando a primeira não acha a região. */
+    public static final int FAR_RADIUS = 6000;
+
+    /**
+     * Acha e mostra; se não houver nada nesta dimensão, diz em que dimensão o patrono vive (assim sempre há uma resposta).
+     */
+    public static void report(ServerPlayer player, @Nullable SpellElement element)
+    {
+        Target t = find(player, element);
+        if (t != null)
+        {
+            show(player, t);
+            return;
+        }
+        Component who = element == null ? Component.translatable("message.magick.locate.any")
+                : Component.translatable("entity.magick." + element.id() + "_patron");
+        Component where = homeDimension(player.serverLevel(), element);
+        player.displayClientMessage(where == null
+                ? Component.translatable("message.magick.locate.none", who).withStyle(ChatFormatting.GRAY)
+                : Component.translatable("message.magick.locate.elsewhere", who, where).withStyle(ChatFormatting.YELLOW), true);
+    }
+
+    /** Em que dimensão (Mundo Normal, Nether ou Fim) há algum bioma onde o patrono nasce, sem ser a atual. */
+    public static @Nullable Component homeDimension(ServerLevel level, @Nullable SpellElement element)
+    {
+        var biomes = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        String[][] dims = {{"overworld", "minecraft:is_overworld"}, {"nether", "minecraft:is_nether"}, {"end", "minecraft:is_end"}};
+        String here = level.dimension() == net.minecraft.world.level.Level.NETHER ? "nether" : level.dimension() == net.minecraft.world.level.Level.END ? "end" : "overworld";
+        for (String[] d : dims)
+        {
+            if (d[0].equals(here))
+                continue;
+            var tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BIOME, new net.minecraft.resources.ResourceLocation(d[1]));
+            for (Holder<Biome> b : biomes.getTagOrEmpty(tag))
+                if (spawns(b, element))
+                    return Component.translatable("message.magick.locate.dim." + d[0]);
+        }
+        return null;
     }
 
     /** Mostra o achado: mensagem (nome, distância e direção), um rastro de luz para lá e o patrono brilhando. */

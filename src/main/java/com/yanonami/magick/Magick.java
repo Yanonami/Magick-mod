@@ -67,6 +67,7 @@ public class Magick
         ModBlockEntities.register(modEventBus);
         ModMenus.register(modEventBus);
         ModEntities.register(modEventBus);
+        com.yanonami.magick.world.ModStructures.register(modEventBus);
         ModEffects.register(modEventBus);
         ModParticles.register(modEventBus);
 

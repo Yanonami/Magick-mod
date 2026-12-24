@@ -1,0 +1,4 @@
+{
+  "structures": [{"structure": "magick:monster_nest", "weight": 1}],
+  "placement": {"type": "minecraft:random_spread", "spacing": 30, "separation": 12, "salt": 70412338}
+}

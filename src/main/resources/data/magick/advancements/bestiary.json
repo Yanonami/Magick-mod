@@ -29,6 +29,7 @@
     "void_snail": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:void_snail"}}},
     "grave_vulture": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:grave_vulture"}}},
     "moss_boar": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:moss_boar"}}},
+    "wizard": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:wizard"}}},
     "glass_sentinel": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:glass_sentinel"}}},
     "sky_ray": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:sky_ray"}}},
     "soup_golem": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "magick:soup_golem"}}},

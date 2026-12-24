@@ -1,0 +1,4 @@
+{
+  "structures": [{"structure": "magick:mage_school", "weight": 1}],
+  "placement": {"type": "minecraft:random_spread", "spacing": 60, "separation": 26, "salt": 70412335}
+}

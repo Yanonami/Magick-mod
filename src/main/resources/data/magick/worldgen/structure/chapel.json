@@ -1,0 +1,8 @@
+{
+  "type": "magick:magick",
+  "kind": "chapel",
+  "biomes": "#magick:has_structure/chapel",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}

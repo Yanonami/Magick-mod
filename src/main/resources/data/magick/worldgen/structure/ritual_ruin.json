@@ -1,0 +1,8 @@
+{
+  "type": "magick:magick",
+  "kind": "ritual_ruin",
+  "biomes": "#magick:has_structure/ritual_ruin",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

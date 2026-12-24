@@ -84,12 +84,7 @@ public class PatronCompassItem extends Item
                 level.playSound(null, sp.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.6f, 1.4f);
             }
         }
-        PatronLocator.Target t = PatronLocator.find(sp, element);
-        if (t == null)
-            sp.displayClientMessage(Component.translatable("message.magick.locate.none",
-                    Component.translatable("entity.magick." + element.id() + "_patron")).withStyle(ChatFormatting.GRAY), true);
-        else
-            PatronLocator.show(sp, t);
+        PatronLocator.report(sp, element);
         return InteractionResultHolder.consume(stack);
     }
 

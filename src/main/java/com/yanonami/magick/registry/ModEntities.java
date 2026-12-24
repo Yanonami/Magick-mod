@@ -722,6 +722,12 @@ public final class ModEntities
                     .clientTrackingRange(10)
                     .build("sky_ray"));
 
+    public static final RegistryObject<EntityType<com.yanonami.magick.entity.WizardEntity>> WIZARD = ENTITIES.register("wizard",
+            () -> EntityType.Builder.of(com.yanonami.magick.entity.WizardEntity::new, MobCategory.CREATURE)
+                    .sized(0.6f, 1.95f)
+                    .clientTrackingRange(10)
+                    .build("wizard"));
+
     /** A quarta leva de magias (qual delas vem nos dados sincronizados). */
     public static final RegistryObject<EntityType<com.yanonami.magick.entity.SpellworkEntity>> SPELLWORK = ENTITIES.register("spellwork",
             () -> EntityType.Builder.<com.yanonami.magick.entity.SpellworkEntity>of(com.yanonami.magick.entity.SpellworkEntity::new, MobCategory.MISC)

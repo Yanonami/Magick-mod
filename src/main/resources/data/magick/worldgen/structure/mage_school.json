@@ -1,0 +1,8 @@
+{
+  "type": "magick:magick",
+  "kind": "mage_school",
+  "biomes": "#magick:has_structure/mage_school",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}

@@ -1,0 +1,8 @@
+{
+  "type": "magick:magick",
+  "kind": "witch_hut",
+  "biomes": "#magick:has_structure/witch_hut",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}

@@ -1,0 +1,4 @@
+{
+  "structures": [{"structure": "magick:ritual_ruin", "weight": 1}],
+  "placement": {"type": "minecraft:random_spread", "spacing": 32, "separation": 12, "salt": 70412331}
+}

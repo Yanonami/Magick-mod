@@ -1,0 +1,8 @@
+{
+  "type": "magick:magick",
+  "kind": "dragon_bones",
+  "biomes": "#magick:has_structure/dragon_bones",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

@@ -40,10 +40,6 @@ public class PatronEchoSpell implements Spell
         level.playSound(null, caster.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1f, 1.5f);
         for (PatronEntity p : level.getEntitiesOfClass(PatronEntity.class, caster.getBoundingBox().inflate(REVEAL), p -> !p.isBonded()))
             p.addEffect(new MobEffectInstance(MobEffects.GLOWING, 600, 0, false, false));
-        PatronLocator.Target t = PatronLocator.find(caster, null);
-        if (t == null)
-            caster.displayClientMessage(Component.translatable("message.magick.locate.nothing").withStyle(ChatFormatting.GRAY), true);
-        else
-            PatronLocator.show(caster, t);
+        PatronLocator.report(caster, null);
     }
 }

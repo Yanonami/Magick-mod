@@ -317,6 +317,8 @@ public final class ModItems
             () -> new ForgeSpawnEggItem(ModEntities.VOID_SNAIL, 0x14101E, 0xE070FF, new Item.Properties()));
     public static final RegistryObject<Item> GRAVE_VULTURE_SPAWN_EGG = ITEMS.register("grave_vulture_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.GRAVE_VULTURE, 0x2E2622, 0x6AFFB0, new Item.Properties()));
+    public static final RegistryObject<Item> WIZARD_SPAWN_EGG = ITEMS.register("wizard_spawn_egg",
+            () -> new ForgeSpawnEggItem(ModEntities.WIZARD, 0x3A2A5A, 0xE0C060, new Item.Properties()));
     public static final RegistryObject<Item> MOSS_BOAR_SPAWN_EGG = ITEMS.register("moss_boar_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.MOSS_BOAR, 0x4A8A30, 0xE06AA0, new Item.Properties()));
     public static final RegistryObject<Item> GLASS_SENTINEL_SPAWN_EGG = ITEMS.register("glass_sentinel_spawn_egg",

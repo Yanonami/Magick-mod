@@ -1,0 +1,8 @@
+{
+  "type": "magick:magick",
+  "kind": "wizard_village",
+  "biomes": "#magick:has_structure/wizard_village",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}

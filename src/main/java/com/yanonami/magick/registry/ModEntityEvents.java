@@ -55,6 +55,7 @@ public final class ModEntityEvents
         event.put(ModEntities.FROST_BEETLE.get(), com.yanonami.magick.entity.FrostBeetleEntity.createAttributes().build());
         event.put(ModEntities.VOID_SNAIL.get(), com.yanonami.magick.entity.VoidSnailEntity.createAttributes().build());
         event.put(ModEntities.GRAVE_VULTURE.get(), com.yanonami.magick.entity.GraveVultureEntity.createAttributes().build());
+        event.put(ModEntities.WIZARD.get(), com.yanonami.magick.entity.WizardEntity.createAttributes().build());
         event.put(ModEntities.MOSS_BOAR.get(), com.yanonami.magick.entity.MossBoarEntity.createAttributes().build());
         event.put(ModEntities.GLASS_SENTINEL.get(), com.yanonami.magick.entity.GlassSentinelEntity.createAttributes().build());
         event.put(ModEntities.SKY_RAY.get(), com.yanonami.magick.entity.SkyRayEntity.createAttributes().build());
