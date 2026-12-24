@@ -3,16 +3,16 @@ package com.yanonami.magick.client;
 import com.yanonami.magick.Magick;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Desenha a mana no canto superior direito: 10 bolinhas azuis, cada uma valendo
+ * Desenha a mana logo acima da barra de fome: 10 bolinhas azuis, cada uma valendo
  * 1/10 da mana máxima (20 de 200). Uma bolinha parcialmente cheia enche de baixo para cima.
  */
 @Mod.EventBusSubscriber(modid = Magick.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -40,7 +40,7 @@ public final class ManaHudOverlay
     @SubscribeEvent
     public static void onRegisterOverlays(RegisterGuiOverlaysEvent event)
     {
-        event.registerAboveAll("mana", ManaHudOverlay::render);
+        event.registerAbove(VanillaGuiOverlay.FOOD_LEVEL.id(), "mana", ManaHudOverlay::render);
     }
 
     private static void render(ForgeGui gui, GuiGraphics graphics, float partialTick, int screenWidth, int screenHeight)
@@ -56,9 +56,9 @@ public final class ManaHudOverlay
         float perOrb = maxMana / (float) ORBS;
         int mana = ClientManaData.getMana();
 
-        // Escala a partir do canto superior direito, para continuar encostado no canto.
+        // Alinhada à direita da barra de fome, uma linha acima dela; o que vem depois (bolhas de ar) sobe mais uma.
         graphics.pose().pushPose();
-        graphics.pose().translate(screenWidth - MARGIN, MARGIN + effectIconsOffset(player), 0);
+        graphics.pose().translate(screenWidth / 2f + 91, screenHeight - gui.rightHeight + 1, 0);
         graphics.pose().scale(SCALE, SCALE, 1f);
 
         for (int i = 0; i < ORBS; i++)
@@ -69,6 +69,7 @@ public final class ManaHudOverlay
         }
 
         graphics.pose().popPose();
+        gui.rightHeight += 10;
     }
 
     private static void drawOrb(GuiGraphics graphics, int x, int y, int filledRows)
@@ -89,26 +90,5 @@ public final class ManaHudOverlay
     private static void fillRow(GuiGraphics graphics, int x, int y, int[] span, int color)
     {
         graphics.fill(x + span[0], y, x + span[0] + span[1], y + 1, color);
-    }
-
-    /** O vanilla desenha os ícones de efeitos no mesmo canto; desce as bolinhas para não ficar por cima deles. */
-    private static int effectIconsOffset(Player player)
-    {
-        boolean beneficial = false;
-        boolean harmful = false;
-        for (MobEffectInstance effect : player.getActiveEffects())
-        {
-            if (!effect.showIcon())
-                continue;
-            if (effect.getEffect().isBeneficial())
-                beneficial = true;
-            else
-                harmful = true;
-        }
-        if (harmful)
-            return 52;
-        if (beneficial)
-            return 26;
-        return 0;
     }
 }

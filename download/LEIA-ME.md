@@ -1,6 +1,6 @@
-# Magick: download para testar
+# Arcana: download para testar
 
-Arquivo do mod: **[Magick-1.0.0-forge-1.20.1.jar](Magick-1.0.0-forge-1.20.1.jar)** (abra o link e clique em "Download raw file").
+Arquivo do mod: **[Arcana-1.0.0-forge-1.20.1.jar](Arcana-1.0.0-forge-1.20.1.jar)** (abra o link e clique em "Download raw file").
 
 ## Como instalar
 
@@ -15,4 +15,4 @@ O mod não precisa de nenhum outro mod. Para jogar junto num servidor, o servido
 ## Por onde começar
 
 - Faça o **Compêndio Arcano**: ele explica as magias, os blocos, as criaturas e os patronos.
-- Tudo do mod fica na aba criativa **Magick**.
+- Tudo do mod fica na aba criativa **Arcana**.

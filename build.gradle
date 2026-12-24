@@ -9,7 +9,7 @@ version = mod_version
 group = mod_group_id
 
 base {
-    archivesName = mod_id
+    archivesName = "arcana"
 }
 
 // Mojang ships Java 17 to end users in 1.18+, so your mod should target Java 17.
@@ -86,6 +86,11 @@ minecraft {
             property 'forge.enabledGameTestNamespaces', mod_id
             // Memória do Minecraft ao rodar o jogo de teste.
             jvmArgs '-Xmx9G', '-Xms2G'
+            // ./gradlew runClient -Pshowcase: abre o mundo "Vitrine" e tira as fotos de divulgação (client/Showcase).
+            if (project.hasProperty('showcase')) {
+                property 'magick.showcase', 'true'
+                args '--quickPlaySingleplayer', 'Vitrine', '--width', '1920', '--height', '1080'
+            }
         }
 
         server {
