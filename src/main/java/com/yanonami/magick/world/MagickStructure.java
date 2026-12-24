@@ -52,7 +52,8 @@ public class MagickStructure extends Structure
         }
         if (hi - lo > kind.slope || lo < ctx.chunkGenerator().getSeaLevel())
             return Optional.empty();
-        BlockPos at = new BlockPos(x, gen.getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, ctx.heightAccessor(), ctx.randomState()), z);
+        // O piso toma o lugar do bloco da superfície (a altura do mapa é o primeiro ar, um acima), então fica rente ao chão.
+        BlockPos at = new BlockPos(x, gen.getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, ctx.heightAccessor(), ctx.randomState()) - 1, z);
         return Optional.of(new GenerationStub(at, b -> b.addPiece(new MagickPiece(kind, at, seed))));
     }
 

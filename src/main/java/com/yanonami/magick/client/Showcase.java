@@ -179,6 +179,7 @@ public final class Showcase
             {
                 ArmorStand s = hands(p, id);
                 s.setInvisible(true);
+                s.setRightArmPose(new net.minecraft.core.Rotations(-90, 0, 0));   // braço para a frente: a arma fica de pé
                 list.add(s);
             }
             lineup(p, list, 0.45);
@@ -211,10 +212,10 @@ public final class Showcase
             cmd(p, "time set " + time);
             BlockPos base = plains(level, studio.offset(500 * (slot + 1), 0, (slot % 2) * 500));
             // Constrói a peça direto (o /place refaz a checagem de terreno plano do mundo original e recusa quase tudo).
-            int x = (base.getX() & ~15) + 8, z = (base.getZ() & ~15) + 8, y = ground(level, x, z);
+            int x = (base.getX() & ~15) + 8, z = (base.getZ() & ~15) + 8, y = ground(level, x, z) - 1;
             boolean drape = id.equals("ritual_ruin");
             if (!drape)
-                flatten(level, x, z, (int) (radius * 1.6) + 14, y);   // cobre também o lugar da câmera (sem árvore na frente)
+                flatten(level, x, z, (int) (radius * 1.6) + 14, y + 1);   // cobre também o lugar da câmera (sem árvore na frente)
             BlockPos origin = new BlockPos(x, y, z);
             new com.yanonami.magick.world.MagickPiece(com.yanonami.magick.world.Blueprint.byId(id), origin, x * 31L + z).postProcess(level, level.structureManager(),
                     level.getChunkSource().getGenerator(), level.random,
